@@ -24,6 +24,8 @@ export async function loadRawCatalogData(gameType: 'masters' | 'fusion'): Promis
         { fs14Data },
         { fwPromosExtraData },
         { fwEnergyMarkersExtraData },
+        { fwEventsExtraData },
+        { fwCollectiblesExtraData },
       ] = await Promise.all([
         import('../data/fusion_world'),
         import('../data/st01'),
@@ -33,8 +35,10 @@ export async function loadRawCatalogData(gameType: 'masters' | 'fusion'): Promis
         import('../data/fs14'),
         import('../data/fw_promos_extra'),
         import('../data/fw_energy_markers_extra'),
+        import('../data/fw_events_extra'),
+        import('../data/fw_collectibles_extra'),
       ]);
-      const combined = `${fusionWorldData}\n${st01Data}\n${fb11Data}\n${fb12Data}\n${fs13Data}\n${fs14Data}\n${fwPromosExtraData}\n${fwEnergyMarkersExtraData}`;
+      const combined = `${fusionWorldData}\n${st01Data}\n${fb11Data}\n${fb12Data}\n${fs13Data}\n${fs14Data}\n${fwPromosExtraData}\n${fwEnergyMarkersExtraData}\n${fwEventsExtraData}\n${fwCollectiblesExtraData}`;
       rawCatalogCache.fusion = combined;
       return combined;
     }
