@@ -1,5 +1,3 @@
-import ExcelJS from 'exceljs';
-import { saveAs } from 'file-saver';
 import { TurtleEvent, TurtleUserInfo } from './types';
 import { PlayerStanding } from './standingsEngine';
 
@@ -16,6 +14,10 @@ export async function exportTournamentPrizesExcel({
   usersInfo,
   lang
 }: ExportPrizesParams): Promise<void> {
+  const [{ default: ExcelJS }, { saveAs }] = await Promise.all([
+    import('exceljs'),
+    import('file-saver')
+  ]);
   const isEs = lang === 'es';
   const workbook = new ExcelJS.Workbook();
   workbook.creator = 'Turtle School - Dragon Ball Super Card Game';
