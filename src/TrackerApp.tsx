@@ -5,6 +5,7 @@ import { IMAGE_OVERRIDES } from './config/imageOverrides';
 import { LEGAL_STATUS_MAP } from './config/legalStatus';
 import { FW_SET_REPRINT_MAP } from './config/reprintMap';
 import { loadRawCatalogData } from './utils/catalogLoader';
+import { getOptimizedCardImageUrl, handleCardImageError } from './utils/imageOptimizer';
 import { DonutChart } from './components/DonutChart';
 import { 
   Search, 
@@ -6246,8 +6247,9 @@ const CardListItem = React.memo(({
     >
       <div className={`relative ${isHorizontal ? 'w-24 h-14' : 'w-12 h-16'} rounded-lg overflow-hidden flex-shrink-0 border border-gray-100 shadow-sm bg-gray-50`}>
         <img 
-          src={card?.imageUrl || `https://picsum.photos/seed/${card?.id}/400/600`} 
+          src={getOptimizedCardImageUrl(card?.imageUrl, 160) || `https://picsum.photos/seed/${card?.id}/400/600`} 
           alt={card.name}
+          onError={(e) => handleCardImageError(e, card)}
           loading="lazy"
           decoding="async"
           className={`w-full h-full object-cover ${isOwned || isSelected ? 'grayscale-0' : 'grayscale'}`}
@@ -6331,7 +6333,8 @@ const CardItem = React.memo(({
   isSelected,
   isMultiSelectMode,
   onLongPress,
-  onSelect
+  onSelect,
+  priority = false
 }: { 
   card: Card, 
   quantity?: number, 
@@ -6340,13 +6343,13 @@ const CardItem = React.memo(({
   isSelected?: boolean,
   isMultiSelectMode?: boolean,
   onLongPress?: (id: string) => void,
-  onSelect?: (id: string) => void
+  onSelect?: (id: string) => void,
+  priority?: boolean
 }) => {
   const isHorizontal = isHorizontalFormat(card);
   const isOwned = quantity && quantity > 0;
   const target = getTargetQuantity(card, collectionGoal);
   const isPlaysetComplete = quantity && quantity >= target;
-  const [imageLoaded, setImageLoaded] = useState(false);
   
   const timerRef = useRef<NodeJS.Timeout | null>(null);
   const isLongPressActive = useRef(false);
@@ -6381,6 +6384,8 @@ const CardItem = React.memo(({
     }
   };
 
+  const imgSrc = getOptimizedCardImageUrl(card?.imageUrl, isHorizontal ? 480 : 280) || `https://picsum.photos/seed/${card?.id}/400/600`;
+
   return (
     <div
       onMouseDown={handleMouseDown}
@@ -6389,34 +6394,23 @@ const CardItem = React.memo(({
       onTouchEnd={handleMouseUp}
       onClick={handleClick}
       onContextMenu={(e) => e.preventDefault()}
-      className={`relative cursor-pointer group transition-all duration-300 select-none ${isSelected ? 'z-10 scale-95' : 'hover:scale-105'} ${isHorizontal ? 'col-span-2' : ''}`}
+      style={{ contentVisibility: 'auto', containIntrinsicSize: isHorizontal ? '320px 180px' : '160px 240px' }}
+      className={`relative cursor-pointer group transition-transform duration-150 select-none ${isSelected ? 'z-10 scale-95' : 'hover:scale-105'} ${isHorizontal ? 'col-span-2' : ''}`}
     >
-      <div className={`relative ${isHorizontal ? 'aspect-video' : 'aspect-[2/3]'} rounded-xl overflow-hidden shadow-2xl transition-all duration-300 ${
+      <div className={`relative ${isHorizontal ? 'aspect-video' : 'aspect-[2/3]'} rounded-xl overflow-hidden shadow-xl transition-shadow duration-150 ${
         isSelected 
           ? 'ring-4 ring-orange-500 ring-offset-2 ring-offset-black shadow-[0_0_30px_rgba(249,115,22,0.3)]' 
           : 'ring-1 ring-white/10 group-hover:ring-white/30'
       }`}>
         <div className="relative w-full h-full overflow-hidden bg-[#1E1E1E]">
           <img 
-            src={card?.imageUrl || `https://picsum.photos/seed/${card?.id}/400/600`} 
+            src={imgSrc}
             alt={card.name}
-            onLoad={() => setImageLoaded(true)}
-            onError={(e) => {
-              const target = e.target as HTMLImageElement;
-              const isEnergyMarker = card.cardNumber.startsWith('E-') || card.cardNumber.startsWith('E01-') || card.cardNumber.startsWith('E02-') || card.cardNumber.startsWith('E03-') || card.cardNumber.startsWith('M-') || /^[EM]\d+/.test(card.cardNumber);
-              if (isEnergyMarker) {
-                target.src = 'https://static.fw.dbscards.fr/cards/common/back-energy.webp';
-              } else {
-                const baseNum = card.cardNumber.split('_')[0];
-                const fallbackUrl = `https://www.dbs-cardgame.com/images/cardlist/cardimg/${baseNum}.png`;
-                if (target.src !== fallbackUrl) {
-                  target.src = fallbackUrl;
-                }
-              }
-            }}
-            loading="lazy"
+            onError={(e) => handleCardImageError(e, card)}
+            loading={priority ? 'eager' : 'lazy'}
+            fetchPriority={priority ? 'high' : 'auto'}
             decoding="async"
-            className={`w-full h-full object-cover transition-all duration-500 ${imageLoaded ? 'opacity-100' : 'opacity-0'} ${
+            className={`w-full h-full object-cover ${
               isSelected || isOwned ? 'grayscale-0' : 'grayscale opacity-40'
             } ${isSelected ? 'brightness-125' : ''}`}
             referrerPolicy="no-referrer"
@@ -12905,7 +12899,8 @@ export default function TrackerApp() {
                         isMultiSelectMode={isMultiSelectMode}
                         onLongPress={handleLongPress}
                         onSelect={toggleCardSelection}
-                        onClick={setSelectedCard} 
+                        onClick={setSelectedCard}
+                        priority={idx < 16}
                       />
                     ) : (
                       <CardListItem
@@ -13826,7 +13821,8 @@ export default function TrackerApp() {
                         isMultiSelectMode={isMultiSelectMode}
                         onLongPress={handleLongPress}
                         onSelect={toggleCardSelection}
-                        onClick={setSelectedCard} 
+                        onClick={setSelectedCard}
+                        priority={idx < 15}
                       />
                     ))}
                   </div>
