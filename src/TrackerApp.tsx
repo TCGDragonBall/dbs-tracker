@@ -202,8 +202,10 @@ const SET_BG: Record<string, string> = {
   'SB01': 'https://www.dbs-cardgame.com/fw/bccard/en/news/2025/05/02/nBCg0NGTfrlDxjTh/SB01.png',
   'SB02': 'https://www.dbs-cardgame.com/fw/bccard/en/news/2025/07/15/juWqXLzujCKVtKRM/SB02.png',
   'ST01': 'https://www.dbs-cardgame.com/fw/bccard/en/news/2026/04/16/wjNNKPFHb03XRs2y/ST01.png',
+  'ST02': 'https://www.dbs-cardgame.com/fw/bccard/en/news/2026/11/18/hfxUVBCMR68IfqOB/ST02.png',
   'FB10': 'https://www.dbs-cardgame.com/fw/bccard/en/news/2026/03/06/JS4ULo0ymDGIxniT/FB10_en.png',
   'FB11': 'https://www.dbs-cardgame.com/fw/bccard/en/news/2026/07/13/2673kgarRaFRw5Vt/FB11_en.png',
+  'FB12': 'https://www.dbs-cardgame.com/fw/bccard/en/news/2026/09/18/zKs7xaZyT9WHv4Wn/FB12_en.png',
   'PM01': 'https://www.dbs-cardgame.com/fw/bccard/en/news/2025/11/19/VqCUMN4dxFjbIcp6/thumbnail_en.webp',
   'PM02': 'https://www.dbs-cardgame.com/fw/bccard/jp/news/2024/09/03/h5ChG0qML4QTah6S/FW_DB40th_PlayMat_dummy_s.png',
   'SL04': 'https://www.dbs-cardgame.com/fw/bccard/jp/news/2026/01/21/IeDlRDboddQ4vqy1/thumbnail.png',
@@ -1366,9 +1368,11 @@ const FUSION_EXPANSION_GROUPS: ExpansionGroup[] = [
       { id: 'FB09', label: 'FB09: DUAL EVOLUTION', sub: 'Main Set', locked: false },
       { id: 'FB10', label: 'FB10: CROSS FORCE', sub: 'Main Set', locked: false },
       { id: 'FB11', label: 'FB11: BRIGHTNESS OF HOPE', sub: 'Main Set', locked: false },
+      { id: 'FB12', label: 'FB12: REACH THE GOD', sub: 'Main Set', locked: false },
       { id: 'SB01', label: 'SB01: Manga booster 01', sub: 'Special Set', locked: false },
       { id: 'SB02', label: 'SB02: Manga booster 02', sub: 'Special Set', locked: false },
       { id: 'ST01', label: 'ST01: STORY BOOSTER 01', sub: 'Special Set', locked: false },
+      { id: 'ST02', label: 'ST02: STORY BOOSTER 02 (Próximamente)', sub: 'Special Set', locked: true },
     ]
   },
   {
