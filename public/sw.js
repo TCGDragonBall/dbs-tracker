@@ -1,13 +1,18 @@
 // Persistent Cache-First Service Worker ONLY for external card images.
 // Never intercepts HTML, JS, CSS, Firebase Auth, or Firestore API requests.
 
-const CACHE_NAME = 'dbs-card-images-v1';
+const CACHE_NAME = 'dbs-card-images-v2';
 const MAX_CACHE_ENTRIES = 2500;
 
+// CORS-verified proxy hosts where we can validate HTTP 200 + image/* before caching
+const CORS_IMAGE_HOSTS = new Set([
+  'wsrv.nl',
+]);
+
+// Other external image hosts cached normally (excluding www.dbs-cardgame.com which
+// intermittently returns HTTP 502 Proxy Error as opaque responses on no-cors img tags)
 const IMAGE_HOSTS = new Set([
   'wsrv.nl',
-  'www.dbs-cardgame.com',
-  'dbs-cardgame.com',
   'dragonball.center',
   'www.dragonball.center',
   'static.fw.dbscards.fr',
@@ -58,12 +63,23 @@ self.addEventListener('fetch', (event) => {
 
   event.respondWith(
     caches.open(CACHE_NAME).then(async (cache) => {
-      const cached = await cache.match(req);
+      const cached = await cache.match(req.url);
       if (cached) return cached;
+
+      if (CORS_IMAGE_HOSTS.has(url.hostname)) {
+        const corsResp = await fetch(req.url, { mode: 'cors', credentials: 'omit' });
+        const contentType = corsResp.headers.get('content-type') || '';
+        if (corsResp.ok && contentType.startsWith('image/')) {
+          cache.put(req.url, corsResp.clone()).then(() => {
+            if (Math.random() < 0.02) pruneCache(cache);
+          }).catch(() => {});
+        }
+        return corsResp;
+      }
 
       const response = await fetch(req);
       if (response && (response.ok || response.type === 'opaque')) {
-        cache.put(req, response.clone()).then(() => {
+        cache.put(req.url, response.clone()).then(() => {
           if (Math.random() < 0.02) pruneCache(cache);
         }).catch(() => {});
       }

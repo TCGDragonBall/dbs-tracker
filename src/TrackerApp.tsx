@@ -190,6 +190,8 @@ const SET_BG: Record<string, string> = {
   'FS10': 'https://www.dbs-cardgame.com/fw/bccard/en/news/2025/05/21/6M1LHunLr3sp5zNe/FS10_en.png',
   'FS11': 'https://www.dbs-cardgame.com/fw/bccard/en/news/2026/01/07/zbWLU6s5chJjCGWi/FS11.png',
   'FS12': 'https://www.dbs-cardgame.com/fw/bccard/en/news/2026/01/07/8QtfKLrXGRlNkKvE/FS12_jp.png',
+  'FS13': 'https://www.dbs-cardgame.com/fw/bccard/en/news/2026/09/18/SA1wBMurvV6uVjGQ/FS13_en.png',
+  'FS14': 'https://www.dbs-cardgame.com/fw/bccard/en/news/2026/09/18/Tj5jL1Y4zubSjCnS/FS14_en.png',
   'FB01': 'https://www.dbs-cardgame.com/fw/bccard/en/news/2024/10/31/jvH8MiiPf2XJ2dGV/FB01.png',
   'FB02': 'https://www.dbs-cardgame.com/fw/bccard/en/news/2024/10/31/M7HClkTQ56OBGybA/FB02_en.png',
   'FB03': 'https://www.dbs-cardgame.com/fw/bccard/en/news/2024/10/31/srq3Ydq35EDVEdoE/FB03_en.png',
@@ -753,6 +755,8 @@ const SET_BG_POS: Record<string, string> = {
   'FS10': 'bg-[50%_50%]',
   'FS11': 'bg-[50%_50%]',
   'FS12': 'bg-[50%_50%]',
+  'FS13': 'bg-[50%_50%]',
+  'FS14': 'bg-[50%_50%]',
   'FB01': 'bg-[50%_50%]',
   'FB02': 'bg-[50%_50%]',
   'FB03': 'bg-[50%_50%]',
@@ -1390,6 +1394,8 @@ const FUSION_EXPANSION_GROUPS: ExpansionGroup[] = [
       { id: 'FS10', label: 'EX Giblet', sub: 'Starter Deck', locked: false },
       { id: 'FS11', label: 'FS11: THE PHASE OF EVOLUTION', sub: 'Starter Deck', locked: false },
       { id: 'FS12', label: 'FS12: THE BEAT OF KI', sub: 'Starter Deck', locked: false },
+      { id: 'FS13', label: 'FS13: THE SAIYAN RAISED ON EARTH', sub: 'Starter Deck', locked: false },
+      { id: 'FS14', label: 'FS14: THE PRINCE OF SAIYAN', sub: 'Starter Deck', locked: false },
     ]
   },
   {
@@ -12513,7 +12519,14 @@ export default function TrackerApp() {
                           {bgImage && (
                             <>
                               <img 
-                                src={bgImage || null}
+                                src={getOptimizedCardImageUrl(bgImage, 500) || null}
+                                onError={(e) => {
+                                  const t = e.currentTarget;
+                                  if (t.dataset.fallbackStage !== 'direct' && bgImage && t.src !== bgImage) {
+                                    t.dataset.fallbackStage = 'direct';
+                                    t.src = bgImage;
+                                  }
+                                }}
                                 loading="lazy"
                                 decoding="async"
                                 alt=""
@@ -12758,7 +12771,18 @@ export default function TrackerApp() {
                                    <div key={item.id} className="relative bg-[#1E1E1E] rounded-2xl border border-white/5 overflow-hidden shadow-2xl">
                                      {bgImage && (
                                        <img 
-                                         src={bgImage || null}
+                                         src={getOptimizedCardImageUrl(bgImage, 500) || null}
+                                         onError={(e) => {
+                                           const t = e.currentTarget;
+                                           const stage = t.dataset.fallbackStage || '';
+                                           if (stage === '' && bgImage && t.src !== bgImage) {
+                                             t.dataset.fallbackStage = 'direct';
+                                             t.src = bgImage;
+                                           } else if (stage !== 'card' && cardFallback && cardFallback !== bgImage) {
+                                             t.dataset.fallbackStage = 'card';
+                                             t.src = getOptimizedCardImageUrl(cardFallback, 500) || cardFallback;
+                                           }
+                                         }}
                                          loading="lazy"
                                          decoding="async"
                                          alt=""

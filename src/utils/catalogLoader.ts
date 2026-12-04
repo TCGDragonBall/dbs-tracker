@@ -15,13 +15,15 @@ export async function loadRawCatalogData(gameType: 'masters' | 'fusion'): Promis
 
   const loader = (async () => {
     if (gameType === 'fusion') {
-      const [{ fusionWorldData }, { st01Data }, { fb11Data }, { fb12Data }] = await Promise.all([
+      const [{ fusionWorldData }, { st01Data }, { fb11Data }, { fb12Data }, { fs13Data }, { fs14Data }] = await Promise.all([
         import('../data/fusion_world'),
         import('../data/st01'),
         import('../data/fb11'),
         import('../data/fb12'),
+        import('../data/fs13'),
+        import('../data/fs14'),
       ]);
-      const combined = `${fusionWorldData}\n${st01Data}\n${fb11Data}\n${fb12Data}`;
+      const combined = `${fusionWorldData}\n${st01Data}\n${fb11Data}\n${fb12Data}\n${fs13Data}\n${fs14Data}`;
       rawCatalogCache.fusion = combined;
       return combined;
     }
