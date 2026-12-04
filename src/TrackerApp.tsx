@@ -81,7 +81,7 @@ import { useAuth } from './AuthContext';
 import emailjs from '@emailjs/browser';
 
 
-const APP_VERSION = '5.4.4';
+const APP_VERSION = '5.5.0';
 
 const CATEGORY_BG: Record<string, string> = {
   'box': '/fondobox.jpg',
@@ -15877,10 +15877,10 @@ export default function TrackerApp() {
                   <div className="flex justify-center py-8">
                     <div className="w-6 h-6 border-2 border-blue-500 border-t-transparent rounded-full animate-spin" />
                   </div>
-                ) : changelogEntries.slice(0, showChangelogOnEntry ? 3 : 10).map((entry, idx) => (
+                ) : changelogEntries.slice(0, showChangelogOnEntry ? 1 : 10).map((entry, idx, arr) => (
                   <div key={entry.version} className="relative pl-8">
                     {/* Timeline Line */}
-                    {(idx !== (showChangelogOnEntry ? 2 : changelogEntries.length - 1)) && (
+                    {(idx !== arr.length - 1) && (
                       <div className="absolute left-0 top-2 bottom-[-40px] w-0.5 bg-white/5 ml-[7px]" />
                     )}
                     {/* Timeline Dot */}

@@ -6,6 +6,45 @@ export interface ChangelogEntry {
 
 export const CHANGELOG: ChangelogEntry[] = [
   {
+    version: '5.5.0',
+    date: '4 de diciembre de 2026',
+    changes: [
+      {
+        es: 'Nuevas colecciones de Booster Box en Fusion World: FB11: BRIGHTNESS OF HOPE (162 cartas) y FB12: REACH THE GOD (150 cartas), además de ST02: STORY BOOSTER 02 como Próximamente.',
+        en: 'New Fusion World Booster Box sets: FB11: BRIGHTNESS OF HOPE (162 cards) and FB12: REACH THE GOD (150 cards), plus ST02: STORY BOOSTER 02 marked as Coming Soon.'
+      },
+      {
+        es: 'Nuevos Starter Decks en Fusion World: FS13: THE SAIYAN RAISED ON EARTH (36 cartas) y FS14: THE PRINCE OF SAIYAN (36 cartas).',
+        en: 'New Fusion World Starter Decks: FS13: THE SAIYAN RAISED ON EARTH (36 cards) and FS14: THE PRINCE OF SAIYAN (36 cards).'
+      },
+      {
+        es: 'Actualización de Promotion Cards (FP-094 a FP-112) y más de 75 Energy Markers nuevos en Fusion World (E-126 a E-212, incluyendo variantes Alt).',
+        en: 'Updated Fusion World Promotion Cards (FP-094 to FP-112) and over 75 new Energy Markers (E-126 to E-212, including Alt variants).'
+      },
+      {
+        es: 'Nuevos Store Events y Release Events: Release Event FB11 y FB12, Tournament Pack 12 y 13 (Store Tournament 2026 Vol.4 y 2027 Vol.1), Ultimate Battle 2026 Vol.4 y Bandai Card Games Fest 26-27.',
+        en: 'New Store Events and Release Events: FB11 & FB12 Release Events, Tournament Pack 12 & 13 (Store Tournament 2026 Vol.4 & 2027 Vol.1), Ultimate Battle 2026 Vol.4, and Bandai Card Games Fest 26-27.'
+      },
+      {
+        es: 'Championship 26-27 completo: Limited Pack 26/27 Wave 2 (20 cartas Alt-Art), Wave 2 Top Cards y Playmat, Finals 26-27 y Grand Finals 26-27 (cartas Top, Trophy y Playmats).',
+        en: 'Complete Championship 26-27 lineup: Limited Pack 26/27 Wave 2 (20 Alt-Art cards), Wave 2 Top Cards & Playmat, 26-27 Finals, and 26-27 Grand Finals (Top, Trophy cards, and Playmats).'
+      },
+      {
+        es: 'Coleccionismo y Accesorios: Premium Card Collection Vol.3 (PCC03), Official Playmat & Card Set Limited Edition 02 (PM03 + E-173), Sleeves Limited Edition 05 (Broly) y 06 (Vegeta), Energy Marker Pack Judge Edition 01 (JEM01) y nuevos Playmats de Championship 26-27.',
+        en: 'Collectibles & Accessories: Premium Card Collection Vol.3 (PCC03), Official Playmat & Card Set Limited Edition 02 (PM03 + E-173), Sleeves Limited Edition 05 (Broly) & 06 (Vegeta), Energy Marker Pack Judge Edition 01 (JEM01), and new Championship 26-27 Playmats.'
+      },
+      {
+        es: 'Corregido el fallo de visualización del fondo en Manga Booster 02 (SB02) y mejorada la estabilidad de carga de las portadas de sets.',
+        en: 'Fixed the broken background image in Manga Booster 02 (SB02) and improved loading reliability for set covers.'
+      },
+      {
+        es: 'Mejoras generales de rendimiento y velocidad de carga en toda la aplicación.',
+        en: 'General performance and loading speed improvements across the application.'
+      }
+    ]
+  },
+
+  {
     version: '4.1.15',
     date: '1 de agosto de 2026',
     changes: [
