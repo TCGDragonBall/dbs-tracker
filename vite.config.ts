@@ -15,7 +15,7 @@ export default defineConfig(({ mode }) => {
         output: {
           manualChunks(id) {
             if (id.includes("/src/data/")) {
-              if (id.includes("fusion_world") || id.includes("st01")) return "data-fusion";
+              if (id.includes("fusion_world") || id.includes("st01") || id.includes("fb11")) return "data-fusion";
               if (id.includes("promos")) return "data-promos";
               if (id.includes("expansions") || id.includes("starters") || id.includes("experts")) return "data-expansions";
               const m = id.match(/\/bt(\d+)\.ts$/);
