@@ -82,6 +82,8 @@ const CareerMode = lazy(() => import('./components/career/CareerMode').then(m =>
 const LegalPolicyModal = lazy(() => import('./components/LegalPolicyModal').then(m => ({ default: m.LegalPolicyModal })));
 const StatsDashboard = lazy(() => import('./components/StatsDashboard').then(m => ({ default: m.StatsDashboard })));
 const AchievementsHub = lazy(() => import('./components/AchievementsHub').then(m => ({ default: m.AchievementsHub })));
+const EpicPullCelebration = lazy(() => import('./components/EpicPullCelebration').then(m => ({ default: m.EpicPullCelebration })));
+import { getEpicPullTier, type CelebrationPayload } from './utils/celebrationHelpers';
 import { DEFAULT_DRAGON_PREFS, DRAGON_AURA_STYLES, type DragonPrefs, type MedalRarity } from './config/dragonPrefs';
 import { db, auth, googleProvider, handleFirestoreError, OperationType, isQuotaError } from './firebase';
 import { signInWithPopup, signOut, signInWithEmailAndPassword, createUserWithEmailAndPassword } from 'firebase/auth';
@@ -8613,6 +8615,13 @@ export default function TrackerApp() {
         }
       }
 
+      if (!isDeletion && updatedCardIds.length > 0) {
+        const bulkQtyVal = collectionGoal === 'player' ? bulkQuantity : 1;
+        const nextInvMap = new Map<string, number>(exactInventoryMap);
+        updatedCardIds.forEach(cid => nextInvMap.set(cid, bulkQtyVal));
+        evaluateCelebration(updatedCardIds, exactInventoryMap, nextInvMap, true);
+      }
+
       setInventory(newInventory);
       setIsMultiSelectMode(false);
       setSelectedCardIds(new Set());
@@ -9132,6 +9141,137 @@ export default function TrackerApp() {
       updateProfileFields({ [`dragonPrefs.${gameType}`]: next });
     }
   }, [gameType, user]);
+
+  const [activeCelebration, setActiveCelebration] = useState<CelebrationPayload | null>(null);
+  const [celebrationsEnabled, setCelebrationsEnabled] = useState<boolean>(() => {
+    try {
+      return safeStorage.getItem('dbs_celebrations_enabled') !== 'false';
+    } catch {
+      return true;
+    }
+  });
+
+  const toggleCelebrationsEnabled = useCallback((next: boolean) => {
+    setCelebrationsEnabled(next);
+    safeStorage.setItem('dbs_celebrations_enabled', String(next));
+    if (!next) setActiveCelebration(null);
+  }, []);
+
+  const evaluateCelebration = useCallback((
+    affectedCardIds: string[],
+    prevInvMap: Map<string, number>,
+    nextInvMap: Map<string, number>,
+    isBulk: boolean
+  ) => {
+    if (!celebrationsEnabled || affectedCardIds.length === 0) return;
+
+    const affectedSet = new Set(affectedCardIds);
+    const primaryCard = cards.find(c => c.id === affectedCardIds[0]);
+
+    // 1. Check if any set just crossed from <100% to 100% mastered (highest priority)
+    const candidateSets: { id: string; label: string; setCards: Card[] }[] = [];
+    const seenSetIds = new Set<string>();
+
+    const tryPushSet = (setId: string, fallbackLabel?: string) => {
+      if (!setId || setId === 'all' || seenSetIds.has(setId)) return;
+      const setCards =
+        cachedCategoryCards.setMap.get(setId + '_sub') ||
+        cachedCategoryCards.setMap.get(setId) ||
+        [];
+      if (setCards.length === 0) return;
+      if (!setCards.some(c => affectedSet.has(c.id))) return;
+      seenSetIds.add(setId);
+      let label = fallbackLabel || setId;
+      for (const grp of currentGroups) {
+        for (const item of grp.items) {
+          if (item.id === setId) {
+            label = item.sub ? `${item.label} — ${item.sub}` : item.label;
+            break;
+          }
+          if (item.subItems) {
+            const sub = item.subItems.find(s => s.id === setId);
+            if (sub) {
+              label = sub.sub ? `${sub.label} — ${sub.sub}` : sub.label;
+              break;
+            }
+          }
+        }
+      }
+      candidateSets.push({ id: setId, label, setCards });
+    };
+
+    if (filters.expansion && filters.expansion !== 'all') {
+      tryPushSet(filters.expansion);
+    }
+    if (primaryCard?.expansion) {
+      tryPushSet(primaryCard.expansion);
+    }
+    if (candidateSets.length === 0) {
+      for (const grp of currentGroups) {
+        for (const item of grp.items) {
+          if (item.subItems && item.subItems.length > 0) {
+            for (const sub of item.subItems) {
+              tryPushSet(sub.id, sub.sub ? `${sub.label} — ${sub.sub}` : sub.label);
+            }
+          } else {
+            tryPushSet(item.id, item.sub ? `${item.label} — ${item.sub}` : item.label);
+          }
+        }
+      }
+    }
+
+    for (const candidate of candidateSets) {
+      const before = getDeduplicatedStats(candidate.setCards, prevInvMap, collectionGoal);
+      const after = getDeduplicatedStats(candidate.setCards, nextInvMap, collectionGoal);
+      if (before.total > 0 && before.owned < before.total && after.owned >= after.total) {
+        setActiveCelebration({
+          kind: 'set_complete',
+          setId: candidate.id,
+          setLabel: candidate.label,
+          totalCards: after.total,
+          setBgUrl: SET_BG[candidate.id],
+          finalCard: primaryCard
+            ? {
+                id: primaryCard.id,
+                cardNumber: primaryCard.cardNumber,
+                name: primaryCard.name,
+                rarity: primaryCard.rarity,
+                expansion: primaryCard.expansion,
+                imageUrl: primaryCard.imageUrl,
+                type: primaryCard.type,
+              }
+            : undefined,
+          collectionGoal,
+          gameType,
+        });
+        return;
+      }
+    }
+
+    // 2. For single-card first-time additions only, check Epic / Legendary / Divine Pull
+    if (!isBulk && primaryCard) {
+      const prevQty = prevInvMap.get(primaryCard.id) || 0;
+      const nextQty = nextInvMap.get(primaryCard.id) || 0;
+      if (prevQty === 0 && nextQty > 0) {
+        const tier = getEpicPullTier(primaryCard);
+        if (tier) {
+          setActiveCelebration({
+            kind: 'pull',
+            tier,
+            card: {
+              id: primaryCard.id,
+              cardNumber: primaryCard.cardNumber,
+              name: primaryCard.name,
+              rarity: primaryCard.rarity,
+              expansion: primaryCard.expansion,
+              imageUrl: primaryCard.imageUrl,
+              type: primaryCard.type,
+            },
+          });
+        }
+      }
+    }
+  }, [celebrationsEnabled, cards, cachedCategoryCards, currentGroups, filters.expansion, collectionGoal, gameType]);
 
   const handleReturnToOrigin = useCallback(() => {
     const origin = returnOrigin;
@@ -11012,6 +11152,13 @@ export default function TrackerApp() {
         newInventoryState = updated;
         return updated;
       });
+
+      const prevQty = exactInventoryMap.get(cardId) || 0;
+      if (delta > 0) {
+        const nextInvMap = new Map<string, number>(exactInventoryMap);
+        nextInvMap.set(cardId, prevQty + delta);
+        evaluateCelebration([cardId], exactInventoryMap, nextInvMap, false);
+      }
 
       if (!existingItem) {
         if (delta > 0) {
@@ -14686,6 +14833,37 @@ export default function TrackerApp() {
                     </p>
                   </div>
 
+                  {/* Epic Pull & 100% Set Celebrations Toggle */}
+                  <div className="p-5 bg-white/5 rounded-2xl border border-white/5 flex items-center justify-between gap-4">
+                    <div className="flex items-center gap-4 min-w-0">
+                      <div className="p-2 bg-amber-500/10 rounded-lg text-amber-400 shrink-0"><Sparkles size={20} /></div>
+                      <div className="min-w-0">
+                        <span className="font-bold text-white block text-sm">
+                          {lang === 'es' ? 'Celebraciones de Pull Épico y Set 100%' : 'Epic Pull & 100% Set Celebrations'}
+                        </span>
+                        <span className="text-[10px] text-gray-400 block leading-snug mt-0.5">
+                          {lang === 'es'
+                            ? 'Efecto holográfico al registrar SCR/GDR/SPR/Alt-Art y tarjeta PNG al completar un set.'
+                            : 'Holographic highlight for SCR/GDR/SPR/Alt-Art pulls and PNG card on 100% set mastery.'}
+                        </span>
+                      </div>
+                    </div>
+                    <button
+                      type="button"
+                      onClick={() => toggleCelebrationsEnabled(!celebrationsEnabled)}
+                      className={`relative w-12 h-7 rounded-full transition-colors shrink-0 cursor-pointer ${
+                        celebrationsEnabled ? 'bg-amber-500' : 'bg-white/15'
+                      }`}
+                      aria-label={lang === 'es' ? 'Alternar celebraciones' : 'Toggle celebrations'}
+                    >
+                      <span
+                        className={`absolute top-1 left-1 w-5 h-5 rounded-full bg-white shadow transition-transform ${
+                          celebrationsEnabled ? 'translate-x-5' : 'translate-x-0'
+                        }`}
+                      />
+                    </button>
+                  </div>
+
                   <div className="p-5 bg-white/5 rounded-2xl border border-white/5 space-y-4">
                     <div className="flex items-center gap-4 text-gray-400">
                       <div className="p-2 bg-white/5 rounded-lg"><Globe size={20} /></div>
@@ -17077,6 +17255,20 @@ export default function TrackerApp() {
             onClose={() => setActivePolicyDoc(null)} 
             onChangeDoc={(doc) => setActivePolicyDoc(doc)}
             lang={lang} 
+          />
+        </Suspense>
+      )}
+
+      {/* EPIC PULL & 100% SET MASTERED CELEBRATION OVERLAY */}
+      {activeCelebration && (
+        <Suspense fallback={null}>
+          <EpicPullCelebration
+            celebration={activeCelebration}
+            lang={lang}
+            userName={profile?.displayName || user?.displayName || user?.email?.split('@')[0] || (lang === 'es' ? 'Coleccionista' : 'Collector')}
+            activeDragonAura={dragonPrefs.activeDragonAura}
+            onClose={() => setActiveCelebration(null)}
+            onDisableCelebrations={() => toggleCelebrationsEnabled(false)}
           />
         </Suspense>
       )}
