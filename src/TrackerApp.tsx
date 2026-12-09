@@ -7,13 +7,14 @@ import { FW_SET_REPRINT_MAP } from './config/reprintMap';
 import { loadRawCatalogData } from './utils/catalogLoader';
 import { getOptimizedCardImageUrl, handleCardImageError } from './utils/imageOptimizer';
 import { DonutChart } from './components/DonutChart';
-import { QuickFilterBar, COLOR_DOT_STYLES, type CardFilterState, type AltFilterMode, type SortByMode, type OwnedFilterMode } from './components/QuickFilterBar';
+import { QuickFilterBar, COLOR_DOT_STYLES, type CardFilterState, type AltFilterMode, type SortByMode, type OwnedFilterMode, type GridDensity } from './components/QuickFilterBar';
 import { 
   Search, 
   Filter, 
   LayoutGrid, 
   List,
   ArrowUpDown,
+  ArrowUp,
   Sparkles,
   User, 
   TrendingUp, 
@@ -6691,35 +6692,103 @@ const WantsIcon = ({ active, size = 24 }: { active?: boolean, size?: number }) =
   </div>
 );
 
-  const Navbar = ({ activeTab, handleTabChange, lang }: { 
+  const Navbar = ({ activeTab, handleTabChange, lang, gameType }: { 
     activeTab: string, 
     handleTabChange: (t: string) => void,
-    lang: 'es' | 'en'
+    lang: 'es' | 'en',
+    gameType?: 'masters' | 'fusion'
   }) => {
     const t = translations[lang];
+    const navTabs = [
+      { id: 'home', icon: HomeIcon, label: t.home },
+      { id: 'collection', icon: CollectionIcon, label: t.collection },
+      { id: 'wants', icon: WantsIcon, label: t.wants },
+      { id: 'search', icon: SearchIcon, label: t.search },
+      { id: 'career', icon: CareerIcon, label: t.career || 'Career' },
+      { id: 'stats', icon: StatsIcon, label: t.stats },
+    ];
+
     return (
-      <nav className="fixed bottom-0 left-0 right-0 bg-[#1E1E1E]/90 backdrop-blur-xl border-t border-white/5 px-2 py-3 z-50 flex justify-between items-center w-full mx-auto rounded-t-3xl shadow-[0_-4px_20px_rgba(0,0,0,0.5)] sm:max-w-none sm:rounded-none">
-        {[
-          { id: 'home', icon: HomeIcon, label: t.home },
-          { id: 'collection', icon: CollectionIcon, label: t.collection },
-          { id: 'wants', icon: WantsIcon, label: t.wants },
-          { id: 'search', icon: SearchIcon, label: t.search },
-          { id: 'career', icon: CareerIcon, label: t.career || 'Career' },
-          { id: 'stats', icon: StatsIcon, label: t.stats },
-        ].map((tab) => (
+      <>
+        {/* Mobile & Tablet Bottom Navigation (< lg) */}
+        <nav className="lg:hidden fixed bottom-0 left-0 right-0 bg-[#1E1E1E]/90 backdrop-blur-xl border-t border-white/5 px-2 py-3 z-50 flex justify-between items-center w-full mx-auto rounded-t-3xl shadow-[0_-4px_20px_rgba(0,0,0,0.5)] sm:max-w-none sm:rounded-none">
+          {navTabs.map((tab) => (
+            <button
+              key={tab.id}
+              id={`tour-nav-${tab.id}`}
+              onClick={() => handleTabChange(tab.id)}
+              className={`flex flex-1 flex-col items-center justify-center gap-1 transition-colors px-1 ${activeTab === tab.id ? 'text-orange-500' : 'text-white/70'}`}
+            >
+              <div className={`transition-all duration-300 ${activeTab === tab.id ? 'scale-110' : ''}`}>
+                <tab.icon size={24} active={activeTab === tab.id} />
+              </div>
+              <span className="text-[8px] sm:text-[9px] font-black uppercase tracking-wider text-center line-clamp-1">{tab.label}</span>
+            </button>
+          ))}
+        </nav>
+
+        {/* Desktop Left Sidebar (lg+) */}
+        <aside className="hidden lg:flex fixed left-0 top-0 bottom-0 w-20 xl:w-56 bg-[#161616]/95 backdrop-blur-xl border-r border-white/5 z-50 flex-col py-5 px-2.5 xl:px-4 select-none">
           <button
-            key={tab.id}
-            id={`tour-nav-${tab.id}`}
-            onClick={() => handleTabChange(tab.id)}
-            className={`flex flex-1 flex-col items-center justify-center gap-1 transition-colors px-1 ${activeTab === tab.id ? 'text-orange-500' : 'text-white/70'}`}
+            onClick={() => handleTabChange('home')}
+            className="flex items-center justify-center xl:justify-start gap-3 px-2 py-2 mb-6 rounded-2xl hover:bg-white/5 transition-colors text-left"
           >
-            <div className={`transition-all duration-300 ${activeTab === tab.id ? 'scale-110' : ''}`}>
-              <tab.icon size={24} active={activeTab === tab.id} />
+            <div className={`w-9 h-9 rounded-xl flex items-center justify-center shrink-0 border ${
+              gameType === 'fusion'
+                ? 'bg-cyan-500/15 border-cyan-500/30 text-cyan-400'
+                : 'bg-orange-500/15 border-orange-500/30 text-orange-400'
+            }`}>
+              <Zap size={18} />
             </div>
-            <span className="text-[8px] sm:text-[9px] font-black uppercase tracking-wider text-center line-clamp-1">{tab.label}</span>
+            <div className="hidden xl:block min-w-0">
+              <p className="text-sm font-black text-white uppercase italic tracking-tight leading-none">DBS Tracker</p>
+              <p className={`text-[9px] font-black uppercase tracking-widest mt-1 ${
+                gameType === 'fusion' ? 'text-cyan-400' : 'text-orange-400'
+              }`}>
+                {gameType === 'fusion' ? 'Fusion World' : 'Masters'}
+              </p>
+            </div>
           </button>
-        ))}
-      </nav>
+
+          <nav className="flex-1 flex flex-col gap-1.5">
+            {navTabs.map((tab) => {
+              const isActive = activeTab === tab.id;
+              return (
+                <button
+                  key={tab.id}
+                  onClick={() => handleTabChange(tab.id)}
+                  title={tab.label}
+                  className={`flex flex-col xl:flex-row items-center justify-center xl:justify-start gap-1 xl:gap-3 px-2 xl:px-3.5 py-2.5 xl:py-3 rounded-2xl border transition-all ${
+                    isActive
+                      ? 'bg-orange-500/15 border-orange-500/30 text-orange-400 shadow-sm'
+                      : 'bg-transparent border-transparent text-gray-400 hover:bg-white/5 hover:text-white'
+                  }`}
+                >
+                  <div className={`transition-transform duration-200 shrink-0 ${isActive ? 'scale-105' : ''}`}>
+                    <tab.icon size={22} active={isActive} />
+                  </div>
+                  <span className="text-[9px] xl:text-xs font-black uppercase tracking-wider truncate">
+                    {tab.label}
+                  </span>
+                </button>
+              );
+            })}
+          </nav>
+
+          <div className="pt-4 border-t border-white/5 flex items-center justify-center xl:justify-between px-2">
+            <span className="text-[9px] font-black uppercase tracking-widest text-gray-600">v{APP_VERSION}</span>
+            <button
+              onClick={() => handleTabChange('profile')}
+              className={`hidden xl:inline-flex items-center gap-1.5 text-[10px] font-black uppercase tracking-wider transition-colors ${
+                activeTab === 'profile' ? 'text-orange-400' : 'text-gray-500 hover:text-white'
+              }`}
+            >
+              <Settings size={13} />
+              <span>{t.profile || 'Perfil'}</span>
+            </button>
+          </div>
+        </aside>
+      </>
     );
   };
 
@@ -9562,6 +9631,29 @@ export default function TrackerApp() {
   useEffect(() => {
     safeStorage.setItem('cardViewMode', viewMode);
   }, [viewMode]);
+  const [gridDensity, setGridDensity] = useState<GridDensity>(() => {
+    const saved = safeStorage.getItem('gridDensity');
+    return (saved === 'large' || saved === 'compact' || saved === 'normal') ? saved : 'normal';
+  });
+  useEffect(() => {
+    safeStorage.setItem('gridDensity', gridDensity);
+  }, [gridDensity]);
+  const getCardGridClass = useCallback((density: GridDensity) => {
+    if (density === 'large') return 'grid grid-cols-3 sm:grid-cols-4 md:grid-cols-4 lg:grid-cols-5 xl:grid-cols-6 gap-3.5 relative pb-8';
+    if (density === 'compact') return 'grid grid-cols-5 sm:grid-cols-6 md:grid-cols-7 lg:grid-cols-9 xl:grid-cols-10 gap-2 relative pb-8';
+    return 'grid grid-cols-4 sm:grid-cols-5 md:grid-cols-6 lg:grid-cols-7 xl:grid-cols-8 gap-3 relative pb-8';
+  }, []);
+  const [isDesktop, setIsDesktop] = useState(() => (typeof window !== 'undefined' ? window.innerWidth >= 1024 : false));
+  useEffect(() => {
+    if (typeof window === 'undefined' || !window.matchMedia) return;
+    const mq = window.matchMedia('(min-width: 1024px)');
+    const onChange = (e: MediaQueryListEvent) => setIsDesktop(e.matches);
+    setIsDesktop(mq.matches);
+    mq.addEventListener('change', onChange);
+    return () => mq.removeEventListener('change', onChange);
+  }, []);
+  const setHeaderRef = useRef<HTMLDivElement | null>(null);
+  const [isSetHeaderSticky, setIsSetHeaderSticky] = useState(false);
   const [collectionAltMode, setCollectionAltMode] = useState<AltFilterMode>('all');
   const [searchAltMode, setSearchAltMode] = useState<AltFilterMode>('all');
   const activeAltMode = activeTab === 'search' ? searchAltMode : collectionAltMode;
@@ -9719,6 +9811,27 @@ export default function TrackerApp() {
       window.scrollTo({ top: 0, behavior: 'smooth' });
     }
   }, [filters.expansion]);
+
+  // Lightweight sticky mini-bar trigger when scrolling down long sets
+  useEffect(() => {
+    if (activeTab !== 'collection' || filters.expansion === 'Todos') {
+      setIsSetHeaderSticky(false);
+      return;
+    }
+    const el = setHeaderRef.current;
+    if (!el || typeof IntersectionObserver === 'undefined') {
+      setIsSetHeaderSticky(false);
+      return;
+    }
+    const observer = new IntersectionObserver(
+      ([entry]) => {
+        setIsSetHeaderSticky(!entry.isIntersecting && entry.boundingClientRect.top < 80);
+      },
+      { rootMargin: '-64px 0px 0px 0px', threshold: 0 }
+    );
+    observer.observe(el);
+    return () => observer.disconnect();
+  }, [activeTab, filters.expansion]);
 
   const handleTabChange = (tabId: string) => {
     startTransition(() => {
@@ -12402,7 +12515,7 @@ export default function TrackerApp() {
   }
 
   return (
-    <div className="min-h-screen bg-[#121212] text-gray-100 pb-32 font-sans">
+    <div className="min-h-screen bg-[#121212] text-gray-100 pb-32 lg:pb-10 lg:pl-20 xl:pl-56 font-sans">
       {/* Quota Exceeded Warning - Only visible to owner */}
       {isQuotaExceeded && user?.email === 'anulix1983@gmail.com' && (
         <div className="fixed top-0 inset-x-0 z-[1000] flex flex-col items-center">
@@ -12497,8 +12610,8 @@ export default function TrackerApp() {
       </AnimatePresence>
 
       {/* Header */}
-      <header className="fixed top-0 left-0 right-0 bg-[#1E1E1E]/80 backdrop-blur-md z-40 border-b border-white/5 px-4 py-3 max-w-md mx-auto rounded-b-2xl shadow-xl sm:max-w-none sm:rounded-none">
-        <div className="flex justify-between items-center w-full">
+      <header className="fixed top-0 left-0 right-0 lg:left-20 xl:left-56 bg-[#1E1E1E]/85 backdrop-blur-md z-40 border-b border-white/5 px-4 sm:px-6 lg:px-8 py-3 max-w-md mx-auto rounded-b-2xl shadow-xl sm:max-w-none sm:rounded-none">
+        <div className="flex justify-between items-center w-full max-w-7xl mx-auto">
           <div className="flex items-center gap-2">
             {activeTab === 'collection' && (currentCollectionCategory !== null || filters.expansion !== 'Todos') && (
               <button 
@@ -12546,26 +12659,24 @@ export default function TrackerApp() {
               </button>
             )}
 
-            {!(activeTab === 'collection' && (currentCollectionCategory !== null || filters.expansion !== 'Todos')) && (
-              <button 
-                onClick={() => {
-                  const newType = gameType === 'masters' ? 'fusion' : 'masters';
-                  setGameType(newType);
-                  safeStorage.setItem('gameType', newType);
-                  safeStorage.setItem('lastGameSelectionDate', new Date().toDateString());
-                }}
-                className={`flex items-center gap-1.5 px-3 py-1.5 rounded-full border transition-all ${
-                  gameType === 'fusion' 
-                    ? 'bg-cyan-500/10 border-cyan-500/30 text-cyan-500' 
-                    : 'bg-orange-500/10 border-orange-500/30 text-orange-500'
-                }`}
-              >
-                <Zap size={12} />
-                <span className="text-[10px] font-black uppercase tracking-tight">
-                  {gameType === 'fusion' ? 'Fusion World' : 'Masters'}
-                </span>
-              </button>
-            )}
+            <button 
+              onClick={() => {
+                const newType = gameType === 'masters' ? 'fusion' : 'masters';
+                setGameType(newType);
+                safeStorage.setItem('gameType', newType);
+                safeStorage.setItem('lastGameSelectionDate', new Date().toDateString());
+              }}
+              className={`${activeTab === 'collection' && (currentCollectionCategory !== null || filters.expansion !== 'Todos') ? 'hidden sm:flex' : 'flex'} items-center gap-1.5 px-3 py-1.5 rounded-full border transition-all ${
+                gameType === 'fusion' 
+                  ? 'bg-cyan-500/10 border-cyan-500/30 text-cyan-500' 
+                  : 'bg-orange-500/10 border-orange-500/30 text-orange-500'
+              }`}
+            >
+              <Zap size={12} />
+              <span className="text-[10px] font-black uppercase tracking-tight">
+                {gameType === 'fusion' ? 'Fusion World' : 'Masters'}
+              </span>
+            </button>
 
             {/* Goal Toggle Mini */}
             <button 
@@ -12625,9 +12736,9 @@ export default function TrackerApp() {
               initial={{ height: 0, opacity: 0 }}
               animate={{ height: "auto", opacity: 1 }}
               exit={{ height: 0, opacity: 0 }}
-              className="overflow-hidden w-full"
+              className="overflow-hidden w-full max-w-7xl mx-auto"
             >
-              <div className="pt-3 pb-1 px-6">
+              <div className="pt-3 pb-1 px-2 sm:px-6">
                 <div className="relative">
                   <input 
                     type="text"
@@ -12670,7 +12781,77 @@ export default function TrackerApp() {
         </AnimatePresence>
       </header>
 
-      <main className="pt-20 px-4 max-w-5xl mx-auto">
+      {/* Compact Sticky Mini-Bar when scrolling down inside a long Collection set */}
+      <AnimatePresence>
+        {isSetHeaderSticky && activeTab === 'collection' && filters.expansion !== 'Todos' && !isSearchOpen && (
+          <motion.div
+            initial={{ y: -16, opacity: 0 }}
+            animate={{ y: 0, opacity: 1 }}
+            exit={{ y: -16, opacity: 0 }}
+            transition={{ duration: 0.16 }}
+            className="fixed top-[65px] left-0 right-0 lg:left-20 xl:left-56 z-30 bg-[#161616]/95 backdrop-blur-xl border-b border-white/10 shadow-lg"
+          >
+            <div className="max-w-7xl mx-auto px-3.5 sm:px-6 lg:px-8 py-2 flex items-center justify-between gap-2">
+              <div className="flex items-center gap-2 min-w-0 flex-1">
+                <span className="text-xs font-black text-white uppercase italic truncate">
+                  {getExpansionName(filters.expansion)}
+                </span>
+                {currentSetHeaderStats && (
+                  <span className="text-[10px] font-black text-orange-400 bg-orange-500/10 border border-orange-500/20 px-1.5 py-0.5 rounded-md shrink-0 leading-none">
+                    {currentSetHeaderStats.owned}/{currentSetHeaderStats.total}
+                  </span>
+                )}
+              </div>
+
+              <div className="flex items-center gap-1.5 shrink-0">
+                <button
+                  onClick={() => setFilters(prev => ({ ...prev, owned: prev.owned === 'not-owned' ? 'all' : 'not-owned' }))}
+                  className={`px-2 py-1 rounded-lg text-[10px] font-black uppercase tracking-wider border transition-all ${
+                    filters.owned === 'not-owned'
+                      ? 'bg-orange-500 text-white border-orange-400'
+                      : 'bg-white/5 text-gray-400 border-white/10 hover:text-white'
+                  }`}
+                >
+                  {lang === 'es' ? 'Faltan' : 'Missing'}
+                </button>
+                <button
+                  onClick={() => setIsFilterSheetOpen(true)}
+                  className={`relative p-1.5 rounded-lg border transition-all ${
+                    activeFilterBadgeCount > 0
+                      ? 'bg-orange-500/15 text-orange-400 border-orange-500/40'
+                      : 'bg-white/5 text-gray-400 border-white/10 hover:text-white'
+                  }`}
+                  title={t.filters}
+                >
+                  <Filter size={14} />
+                  {activeFilterBadgeCount > 0 && (
+                    <span className="absolute -top-1.5 -right-1.5 min-w-[15px] h-[15px] px-0.5 rounded-full bg-orange-500 text-white text-[8px] font-black flex items-center justify-center border border-[#161616]">
+                      {activeFilterBadgeCount}
+                    </span>
+                  )}
+                </button>
+                <button
+                  onClick={() => window.scrollTo({ top: 0, behavior: 'smooth' })}
+                  className="p-1.5 rounded-lg bg-white/5 border border-white/10 text-gray-400 hover:text-white transition-all"
+                  title={lang === 'es' ? 'Subir arriba' : 'Back to top'}
+                >
+                  <ArrowUp size={14} />
+                </button>
+              </div>
+            </div>
+            {currentSetHeaderStats && (
+              <div className="w-full h-0.5 bg-black/50">
+                <div
+                  className="h-full bg-gradient-to-r from-orange-500 to-amber-400 transition-all duration-300"
+                  style={{ width: `${currentSetHeaderStats.pct}%` }}
+                />
+              </div>
+            )}
+          </motion.div>
+        )}
+      </AnimatePresence>
+
+      <main className={`pt-20 px-3.5 sm:px-6 lg:px-8 mx-auto ${(activeTab === 'collection' || activeTab === 'search') ? 'max-w-7xl' : 'max-w-5xl'}`}>
         {activeTab === 'home' && (
           <div className="space-y-4">
             <Dashboard 
@@ -12762,7 +12943,7 @@ export default function TrackerApp() {
               <div className="space-y-8">
                 {currentCollectionCategory === null ? (
                   /* Level 0: Main Categories */
-                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 pt-4">
+                  <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 pt-4">
                     {currentCategories.map(cat => {
                       let bgImage = CATEGORY_BG[cat.id];
                       if (!bgImage && cat.categories) {
@@ -12851,11 +13032,13 @@ export default function TrackerApp() {
                           </div>
 
                           {!isLocked && (
-                            <div className="relative z-10 w-full flex items-center justify-between mt-auto pt-2 border-t border-white/5">
-                              <span className="text-[11px] font-bold text-gray-400 uppercase tracking-wider">{lang === 'es' ? 'PROGRESO' : 'PROGRESS'}</span>
-                              <div className="flex items-center gap-3">
+                            <div className="relative z-10 w-full flex items-center justify-between gap-2 mt-auto pt-2 border-t border-white/5">
+                              <span className="text-[10px] font-bold text-gray-400 uppercase tracking-wider">
+                                {catOwned}/{catTotal}
+                              </span>
+                              <div className="flex items-center gap-2.5">
                                 <p className="text-sm font-black text-white">{catProgress}%</p>
-                                <div className="w-24 h-2 bg-gray-800 rounded-full overflow-hidden border border-white/5">
+                                <div className="w-20 h-2 bg-gray-800 rounded-full overflow-hidden border border-white/5">
                                   <div className="h-full bg-gradient-to-r from-orange-500 to-amber-500" style={{ width: `${catProgress}%` }} />
                                 </div>
                               </div>
@@ -12883,7 +13066,7 @@ export default function TrackerApp() {
                       : category.categories;
 
                     return (
-                      <div className={`grid ${(isStoreEvents || isChampionship || isColeccionismo) ? 'grid-cols-1' : 'grid-cols-2'} gap-4`}>
+                      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
                         {subcategories.map(sub => {
                           const expansionItem = isColeccionismo 
                             ? currentGroups.find(g => g.category === 'Coleccionismo')?.items.find(i => i.label === sub)
@@ -12952,7 +13135,14 @@ export default function TrackerApp() {
                               {subBgImage && (
                                 <>
                                   <img 
-                                    src={subBgImage || null}
+                                    src={getOptimizedCardImageUrl(subBgImage, 500) || null}
+                                    onError={(e) => {
+                                      const target = e.currentTarget;
+                                      if (target.dataset.fallbackStage !== 'direct' && subBgImage && target.src !== subBgImage) {
+                                        target.dataset.fallbackStage = 'direct';
+                                        target.src = subBgImage;
+                                      }
+                                    }}
                                     loading="lazy"
                                     decoding="async"
                                     alt=""
@@ -12970,11 +13160,13 @@ export default function TrackerApp() {
                               </div>
 
                               {!isLocked && (
-                                <div className="relative z-10 w-full flex items-center justify-between mt-auto pt-2 border-t border-white/5">
-                                  <span className="text-[11px] font-bold text-gray-400 uppercase tracking-wider">{lang === 'es' ? 'PROGRESO' : 'PROGRESS'}</span>
-                                  <div className="flex items-center gap-3">
+                                <div className="relative z-10 w-full flex items-center justify-between gap-2 mt-auto pt-2 border-t border-white/5">
+                                  <span className="text-[10px] font-bold text-gray-400 uppercase tracking-wider">
+                                    {subOwned}/{subTotal} {lang === 'es' ? 'cartas' : 'cards'}
+                                  </span>
+                                  <div className="flex items-center gap-2.5">
                                     <p className="text-sm font-black text-white">{subProgress}%</p>
-                                    <div className="w-24 h-2 bg-gray-800 rounded-full overflow-hidden border border-white/5">
+                                    <div className="w-20 h-2 bg-gray-800 rounded-full overflow-hidden border border-white/5">
                                       <div className="h-full bg-gradient-to-r from-orange-500 to-amber-500" style={{ width: `${subProgress}%` }} />
                                     </div>
                                   </div>
@@ -13031,7 +13223,7 @@ export default function TrackerApp() {
                           if (!activeGroup || activeGroup.items.length === 0) return null;
 
                           return (
-                            <div className="space-y-3">
+                            <div className="grid grid-cols-1 lg:grid-cols-2 gap-3 items-start">
                                {activeGroup.items.map((item, index) => {
                                  const cardsInSet = cachedCategoryCards.setMap.get(item.id + '_sub') || cachedCategoryCards.setMap.get(item.id) || [];
 
@@ -13120,8 +13312,11 @@ export default function TrackerApp() {
                                        <div className="flex items-center gap-4">
                                          {!item.locked && (
                                             <div className="text-right">
-                                              <p className="text-[11px] font-black text-gray-400">{progress}%</p>
-                                              <div className="w-16 h-1.5 bg-gray-800 rounded-full mt-1 overflow-hidden">
+                                              <p className="text-[11px] font-black text-gray-300">
+                                                <span className="text-[10px] font-bold text-gray-500 mr-1.5">{ownedInSet}/{neededInSet}</span>
+                                                {progress}%
+                                              </p>
+                                              <div className="w-16 h-1.5 bg-gray-800 rounded-full mt-1 overflow-hidden ml-auto">
                                                 <div className="h-full bg-orange-500" style={{ width: `${progress}%` }} />
                                               </div>
                                             </div>
@@ -13180,7 +13375,7 @@ export default function TrackerApp() {
                       </div>
             ) : (
               <div className="space-y-3">
-                <div className="bg-[#1E1E1E] rounded-2xl border border-white/5 shadow-xl overflow-hidden">
+                <div ref={setHeaderRef} className="bg-[#1E1E1E] rounded-2xl border border-white/5 shadow-xl overflow-hidden">
                   <div className="px-3.5 pt-3 pb-2.5 space-y-2">
                     <div className="flex items-center justify-between gap-2">
                       <button
@@ -13295,9 +13490,12 @@ export default function TrackerApp() {
                   }}
                   totalInScope={currentSetHeaderStats?.rawCount}
                   visibleCount={filteredCards.length}
+                  gridDensity={gridDensity}
+                  setGridDensity={setGridDensity}
+                  viewMode={viewMode}
                 />
 
-                <div className={viewMode === 'grid' ? "grid grid-cols-4 sm:grid-cols-5 md:grid-cols-6 lg:grid-cols-8 gap-3 relative pb-8" : "flex flex-col gap-2 relative pb-8"}>
+                <div className={viewMode === 'grid' ? getCardGridClass(gridDensity) : "flex flex-col gap-2 relative pb-8"}>
                   {isRendering && (
                     <div className="fixed bottom-10 left-1/2 -translate-x-1/2 z-50 bg-black/80 backdrop-blur-md px-6 py-3 rounded-full border border-orange-500/30 flex items-center gap-3 shadow-xl shadow-black/50 pointer-events-none">
                       <div className="w-5 h-5 border-2 border-orange-500 border-t-transparent rounded-full animate-spin" />
@@ -14294,6 +14492,9 @@ export default function TrackerApp() {
               expansionLabel={getExpansionName(searchFilters.expansion)}
               onClearExpansion={() => setSearchFilters(prev => ({ ...prev, expansion: 'Todos' }))}
               visibleCount={globalSearchResults.length}
+              gridDensity={gridDensity}
+              setGridDensity={setGridDensity}
+              viewMode={viewMode}
             />
 
             {deferredSearchQuery.trim().length < 2 && !hasActiveFilters ? (
@@ -14342,7 +14543,7 @@ export default function TrackerApp() {
                 )}
 
                 {globalSearchResults.length > 0 ? (
-                  <div className={viewMode === 'grid' ? "grid grid-cols-3 sm:grid-cols-4 md:grid-cols-5 lg:grid-cols-6 gap-3 pb-8" : "flex flex-col gap-2 pb-8"}>
+                  <div className={viewMode === 'grid' ? getCardGridClass(gridDensity) : "flex flex-col gap-2 pb-8"}>
                     {globalSearchResults.slice(0, isRendering ? renderCount : globalSearchResults.length).map((card, idx) => (
                       viewMode === 'grid' ? (
                         <CardItem 
@@ -15576,16 +15777,16 @@ export default function TrackerApp() {
               animate={{ opacity: 1 }}
               exit={{ opacity: 0 }}
               onClick={() => setIsExpansionSheetOpen(false)}
-              className="fixed inset-0 bg-black/50 backdrop-blur-sm z-[70]"
+              className="fixed inset-0 bg-black/50 lg:bg-black/25 backdrop-blur-sm lg:backdrop-blur-[1px] z-[70]"
             />
             <motion.div
-              initial={{ y: "100%" }}
-              animate={{ y: 0 }}
-              exit={{ y: "100%" }}
-              transition={{ type: "spring", damping: 25, stiffness: 200 }}
-              className="fixed bottom-0 left-0 right-0 bg-[#1E1E1E] rounded-t-[32px] z-[80] px-4 py-6 sm:p-8 pb-10 shadow-2xl max-w-md mx-auto sm:max-w-2xl h-[80vh] overflow-y-auto border-t border-white/10"
+              initial={isDesktop ? { x: "100%" } : { y: "100%" }}
+              animate={isDesktop ? { x: 0 } : { y: 0 }}
+              exit={isDesktop ? { x: "100%" } : { y: "100%" }}
+              transition={{ type: "spring", damping: 28, stiffness: 260 }}
+              className="fixed bottom-0 left-0 right-0 lg:top-0 lg:left-auto lg:w-[420px] xl:w-[440px] bg-[#1E1E1E] rounded-t-[32px] lg:rounded-none z-[80] px-4 py-6 sm:p-7 pb-10 shadow-2xl max-w-md mx-auto sm:max-w-2xl lg:max-w-none h-[80vh] lg:h-full overflow-y-auto border-t lg:border-t-0 lg:border-l border-white/10"
             >
-              <div className="w-12 h-1.5 bg-white/10 rounded-full mx-auto mb-6 sticky top-0" />
+              <div className="lg:hidden w-12 h-1.5 bg-white/10 rounded-full mx-auto mb-6 sticky top-0" />
               <div className="flex items-center justify-between mb-6 sticky top-0 bg-[#1E1E1E] z-10 py-1">
                 <h3 className="text-xl font-black text-white uppercase italic">{t.collection}</h3>
                 <button
@@ -15707,16 +15908,16 @@ export default function TrackerApp() {
               animate={{ opacity: 1 }}
               exit={{ opacity: 0 }}
               onClick={() => setIsFilterSheetOpen(false)}
-              className="fixed inset-0 bg-black/50 backdrop-blur-sm z-[70]"
+              className="fixed inset-0 bg-black/50 lg:bg-black/25 backdrop-blur-sm lg:backdrop-blur-[1px] z-[70]"
             />
             <motion.div
-              initial={{ y: "100%" }}
-              animate={{ y: 0 }}
-              exit={{ y: "100%" }}
-              transition={{ type: "spring", damping: 25, stiffness: 200 }}
-              className="fixed bottom-0 left-0 right-0 bg-[#1E1E1E] rounded-t-[32px] z-[80] px-4 py-6 sm:p-8 pb-8 shadow-2xl max-w-md mx-auto sm:max-w-2xl max-h-[85vh] flex flex-col border-t border-white/10"
+              initial={isDesktop ? { x: "100%" } : { y: "100%" }}
+              animate={isDesktop ? { x: 0 } : { y: 0 }}
+              exit={isDesktop ? { x: "100%" } : { y: "100%" }}
+              transition={{ type: "spring", damping: 28, stiffness: 260 }}
+              className="fixed bottom-0 left-0 right-0 lg:top-0 lg:left-auto lg:w-[420px] xl:w-[440px] bg-[#1E1E1E] rounded-t-[32px] lg:rounded-none z-[80] px-4 py-6 sm:p-7 pb-8 shadow-2xl max-w-md mx-auto sm:max-w-2xl lg:max-w-none max-h-[85vh] lg:max-h-none lg:h-full flex flex-col border-t lg:border-t-0 lg:border-l border-white/10"
             >
-              <div className="w-12 h-1.5 bg-white/10 rounded-full mx-auto mb-5 shrink-0" />
+              <div className="lg:hidden w-12 h-1.5 bg-white/10 rounded-full mx-auto mb-5 shrink-0" />
               <div className="flex justify-between items-center mb-5 shrink-0">
                 <div className="flex items-center gap-2.5">
                   <h3 className="text-xl font-black text-white uppercase italic">{t.filters}</h3>
@@ -16098,6 +16299,28 @@ export default function TrackerApp() {
                     ))}
                   </div>
                 </div>
+
+                {/* Grid Density */}
+                <div className="space-y-2.5">
+                  <p className="text-[10px] font-black text-gray-500 uppercase tracking-widest px-1">
+                    {lang === 'es' ? 'Tamaño de cuadrícula' : 'Grid Size'}
+                  </p>
+                  <div className="grid grid-cols-3 gap-2">
+                    {([
+                      { id: 'large', label: lang === 'es' ? 'Grande' : 'Large' },
+                      { id: 'normal', label: lang === 'es' ? 'Estándar' : 'Standard' },
+                      { id: 'compact', label: lang === 'es' ? 'Compacto' : 'Compact' }
+                    ] as { id: GridDensity; label: string }[]).map(d => (
+                      <button
+                        key={d.id}
+                        onClick={() => setGridDensity(d.id)}
+                        className={`px-3 py-2 rounded-xl text-xs font-bold border transition-all ${gridDensity === d.id ? 'bg-orange-500 text-white border-orange-500' : 'bg-white/5 text-gray-400 border-white/5 hover:text-white hover:bg-white/10'}`}
+                      >
+                        {d.label}
+                      </button>
+                    ))}
+                  </div>
+                </div>
               </div>
 
               <div className="pt-4 border-t border-white/5 shrink-0">
@@ -16161,7 +16384,7 @@ export default function TrackerApp() {
         )}
       </AnimatePresence>
 
-      <Navbar activeTab={activeTab} handleTabChange={handleTabChange} lang={lang} />
+      <Navbar activeTab={activeTab} handleTabChange={handleTabChange} lang={lang} gameType={gameType} />
 
       {/* Multi-Select Helper Pill when active with 0 selected */}
       <AnimatePresence>
@@ -16170,7 +16393,7 @@ export default function TrackerApp() {
             initial={{ y: 80, opacity: 0 }}
             animate={{ y: 0, opacity: 1 }}
             exit={{ y: 80, opacity: 0 }}
-            className="fixed bottom-24 left-1/2 -translate-x-1/2 z-[90] w-[94%] max-w-md"
+            className="fixed bottom-24 lg:bottom-6 left-1/2 lg:left-[calc(50%+2.5rem)] xl:left-[calc(50%+7rem)] -translate-x-1/2 z-[90] w-[94%] max-w-md"
           >
             <div className="bg-[#1a1a1a]/95 backdrop-blur-xl border border-orange-500/30 px-4 py-3 rounded-2xl shadow-2xl flex items-center justify-between gap-3">
               <div className="flex items-center gap-2.5 min-w-0">
@@ -16214,7 +16437,7 @@ export default function TrackerApp() {
             initial={{ y: 100, opacity: 0 }}
             animate={{ y: 0, opacity: 1 }}
             exit={{ y: 100, opacity: 0 }}
-            className="fixed bottom-24 left-1/2 -translate-x-1/2 z-[90] w-[95%] max-w-lg"
+            className="fixed bottom-24 lg:bottom-6 left-1/2 lg:left-[calc(50%+2.5rem)] xl:left-[calc(50%+7rem)] -translate-x-1/2 z-[90] w-[95%] max-w-lg"
           >
             <div className="bg-[#1a1a1a]/95 backdrop-blur-xl border border-orange-500/30 p-4 rounded-3xl shadow-2xl flex flex-col gap-4">
               <div className="flex items-center justify-between px-2">

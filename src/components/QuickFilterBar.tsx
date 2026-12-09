@@ -4,6 +4,7 @@ import { X, ArrowUpDown, Sparkles } from 'lucide-react';
 export type OwnedFilterMode = 'all' | 'owned' | 'not-owned' | 'duplicates';
 export type AltFilterMode = 'all' | 'base' | 'only-alts';
 export type SortByMode = 'index' | 'name' | 'rarity' | 'missing-first' | 'quantity';
+export type GridDensity = 'large' | 'normal' | 'compact';
 
 export interface CardFilterState {
   rarities: string[];
@@ -49,6 +50,9 @@ interface QuickFilterBarProps {
   totalInScope?: number;
   visibleCount: number;
   showAltControls?: boolean;
+  gridDensity?: GridDensity;
+  setGridDensity?: (density: GridDensity) => void;
+  viewMode?: 'grid' | 'list';
 }
 
 export const QuickFilterBar: React.FC<QuickFilterBarProps> = ({
@@ -72,6 +76,9 @@ export const QuickFilterBar: React.FC<QuickFilterBarProps> = ({
   totalInScope,
   visibleCount,
   showAltControls = true,
+  gridDensity = 'normal',
+  setGridDensity,
+  viewMode = 'grid',
 }) => {
   const ownedOptions: { id: OwnedFilterMode; label: string }[] = [
     { id: 'all', label: lang === 'es' ? 'Todas' : 'All' },
@@ -278,21 +285,49 @@ export const QuickFilterBar: React.FC<QuickFilterBarProps> = ({
           </div>
         )}
 
-        {/* Quick Sort selector */}
-        <div className="inline-flex items-center gap-1 bg-[#1E1E1E] border border-white/5 rounded-xl px-2.5 py-1.5 ml-auto">
-          <ArrowUpDown size={12} className="text-gray-500 shrink-0" />
-          <select
-            value={sortBy}
-            onChange={(e) => setSortBy(e.target.value as SortByMode)}
-            aria-label={lang === 'es' ? 'Ordenar por' : 'Sort by'}
-            className="bg-transparent text-[10px] font-black uppercase tracking-wider text-gray-300 outline-none cursor-pointer pr-0.5"
-          >
-            {sortOptions.map((opt) => (
-              <option key={opt.id} value={opt.id} className="bg-[#1E1E1E] text-white">
-                {opt.label}
-              </option>
-            ))}
-          </select>
+        {/* Right controls: Grid density (when in grid view) + Sort selector */}
+        <div className="inline-flex items-center gap-2 ml-auto">
+          {setGridDensity && viewMode === 'grid' && (
+            <div
+              className="inline-flex items-center bg-[#1E1E1E] border border-white/5 rounded-xl p-1"
+              title={lang === 'es' ? 'Tamaño de cuadrícula' : 'Grid size'}
+            >
+              {([
+                { id: 'large', label: lang === 'es' ? 'G' : 'L', title: lang === 'es' ? 'Cartas grandes' : 'Large cards' },
+                { id: 'normal', label: 'M', title: lang === 'es' ? 'Tamaño estándar' : 'Standard size' },
+                { id: 'compact', label: lang === 'es' ? 'P' : 'S', title: lang === 'es' ? 'Compacto' : 'Compact' },
+              ] as { id: GridDensity; label: string; title: string }[]).map((d) => (
+                <button
+                  key={d.id}
+                  onClick={() => setGridDensity(d.id)}
+                  title={d.title}
+                  className={`px-2 py-1 rounded-lg text-[10px] font-black uppercase transition-all ${
+                    gridDensity === d.id
+                      ? 'bg-white/15 text-white'
+                      : 'text-gray-500 hover:text-gray-300'
+                  }`}
+                >
+                  {d.label}
+                </button>
+              ))}
+            </div>
+          )}
+
+          <div className="inline-flex items-center gap-1 bg-[#1E1E1E] border border-white/5 rounded-xl px-2.5 py-1.5">
+            <ArrowUpDown size={12} className="text-gray-500 shrink-0" />
+            <select
+              value={sortBy}
+              onChange={(e) => setSortBy(e.target.value as SortByMode)}
+              aria-label={lang === 'es' ? 'Ordenar por' : 'Sort by'}
+              className="bg-transparent text-[10px] font-black uppercase tracking-wider text-gray-300 outline-none cursor-pointer pr-0.5"
+            >
+              {sortOptions.map((opt) => (
+                <option key={opt.id} value={opt.id} className="bg-[#1E1E1E] text-white">
+                  {opt.label}
+                </option>
+              ))}
+            </select>
+          </div>
         </div>
       </div>
 
