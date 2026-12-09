@@ -1,6 +1,21 @@
 export type MedalRarity = 'bronze' | 'silver' | 'gold' | 'platinum' | 'divine';
 export type DragonId = 'shenron' | 'porunga' | 'super-shenron';
-export type DragonWishId = 'dragon_aura' | 'extra_pins' | 'dragon_radar' | 'dragon_titles';
+export type DragonWishId =
+  | 'shenron_aura'
+  | 'shenron_radar'
+  | 'shenron_titles'
+  | 'porunga_aura'
+  | 'porunga_vitrina'
+  | 'porunga_titles'
+  | 'super_aura'
+  | 'super_seal'
+  | 'super_titles'
+  // Legacy compatibility IDs
+  | 'dragon_aura'
+  | 'extra_pins'
+  | 'dragon_radar'
+  | 'dragon_titles';
+
 export type DragonAuraId = 'none' | 'shenron' | 'porunga' | 'super-shenron';
 
 export interface DragonPrefs {
@@ -17,6 +32,40 @@ export const DEFAULT_DRAGON_PREFS: DragonPrefs = {
   dragonWishes: [],
   activeDragonAura: 'none',
   equippedTitle: '',
+};
+
+export const DRAGON_ARTWORKS: Record<DragonId, {
+  imageUrl: string;
+  fallbackUrl: string;
+  objectPos: string;
+  glowColor: string;
+  ringGradient: string;
+  badgeText: string;
+}> = {
+  shenron: {
+    imageUrl: 'https://www.dbs-cardgame.com/images/cardlist/cardimg/BT21-147.png',
+    fallbackUrl: 'https://www.dbs-cardgame.com/images/cardlist/cardimg/BT21-147.png',
+    objectPos: '50% 18%',
+    glowColor: 'rgba(16, 185, 129, 0.6)',
+    ringGradient: 'from-emerald-400 via-amber-300 to-emerald-600',
+    badgeText: 'SHENRON',
+  },
+  porunga: {
+    imageUrl: 'https://www.dbs-cardgame.com/images/cardlist/cardimg/TB3-066_SPR.png',
+    fallbackUrl: 'https://www.dbs-cardgame.com/images/cardlist/cardimg/TB3-066.png',
+    objectPos: '50% 22%',
+    glowColor: 'rgba(45, 212, 191, 0.6)',
+    ringGradient: 'from-teal-300 via-emerald-400 to-cyan-600',
+    badgeText: 'PORUNGA',
+  },
+  'super-shenron': {
+    imageUrl: 'https://www.dbs-cardgame.com/images/cardlist/cardimg/BT23-139.png',
+    fallbackUrl: 'https://www.dbs-cardgame.com/images/cardlist/cardimg/BT23-139.png',
+    objectPos: '50% 20%',
+    glowColor: 'rgba(251, 191, 36, 0.72)',
+    ringGradient: 'from-amber-300 via-yellow-400 to-purple-500',
+    badgeText: 'SUPER SHENRON',
+  },
 };
 
 export const DRAGON_AURA_STYLES: Record<DragonAuraId, {

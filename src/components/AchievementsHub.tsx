@@ -26,6 +26,7 @@ import {
 } from 'lucide-react';
 import { getOptimizedCardImageUrl, handleCardImageError } from '../utils/imageOptimizer';
 import {
+  DRAGON_ARTWORKS,
   DRAGON_AURA_STYLES,
   MEDAL_RARITY_META,
   type MedalRarity,
@@ -215,6 +216,79 @@ const DragonBallOrb: React.FC<{
         ))}
       </svg>
     </button>
+  );
+};
+
+const DragonPortrait: React.FC<{
+  dragonId: DragonId;
+  size?: 'xs' | 'sm' | 'md' | 'lg';
+  animated?: boolean;
+}> = ({ dragonId, size = 'md', animated = false }) => {
+  const art = DRAGON_ARTWORKS[dragonId];
+  const dims =
+    size === 'xs'
+      ? 'w-6 h-6'
+      : size === 'sm'
+      ? 'w-12 h-12'
+      : size === 'lg'
+      ? 'w-36 h-36 sm:w-44 sm:h-44'
+      : 'w-14 h-14 sm:w-16 sm:h-16';
+
+  return (
+    <div className={`relative ${dims} rounded-full shrink-0 flex items-center justify-center`}>
+      {/* Unique animated outer halo per dragon */}
+      {animated && (
+        <>
+          <div
+            className="absolute -inset-2 rounded-full blur-xl opacity-70 animate-pulse pointer-events-none"
+            style={{ backgroundColor: art.glowColor }}
+          />
+          {dragonId === 'super-shenron' && (
+            <motion.div
+              animate={{ rotate: 360 }}
+              transition={{ repeat: Infinity, duration: 10, ease: 'linear' }}
+              className="absolute -inset-1.5 rounded-full border-2 border-dashed border-amber-300/70 pointer-events-none"
+            />
+          )}
+          {dragonId === 'porunga' && (
+            <motion.div
+              animate={{ scale: [1, 1.12, 1], opacity: [0.65, 0.25, 0.65] }}
+              transition={{ repeat: Infinity, duration: 2.2, ease: 'easeInOut' }}
+              className="absolute -inset-1.5 rounded-full border-2 border-teal-300/60 pointer-events-none"
+            />
+          )}
+          {dragonId === 'shenron' && (
+            <motion.div
+              animate={{ scale: [1, 1.08, 1], opacity: [0.8, 0.35, 0.8] }}
+              transition={{ repeat: Infinity, duration: 1.8, ease: 'easeInOut' }}
+              className="absolute -inset-1 rounded-full border-2 border-emerald-400/70 pointer-events-none"
+            />
+          )}
+        </>
+      )}
+
+      {/* Metallic gradient ring */}
+      <div
+        className={`relative w-full h-full rounded-full p-[2px] bg-gradient-to-tr ${art.ringGradient} shadow-lg`}
+        style={{ boxShadow: size === 'xs' ? undefined : `0 0 18px ${art.glowColor}` }}
+      >
+        <div className="w-full h-full rounded-full overflow-hidden bg-black relative">
+          <img
+            src={getOptimizedCardImageUrl(art.imageUrl, size === 'lg' ? 480 : 240)}
+            alt={art.badgeText}
+            loading="lazy"
+            referrerPolicy="no-referrer"
+            onError={(e) => {
+              const el = e.currentTarget;
+              if (el.src !== art.fallbackUrl) el.src = art.fallbackUrl;
+            }}
+            style={{ objectPosition: art.objectPos }}
+            className="w-full h-full object-cover scale-[1.45]"
+          />
+          <div className="absolute inset-0 bg-gradient-to-t from-black/35 via-transparent to-transparent pointer-events-none" />
+        </div>
+      </div>
+    </div>
   );
 };
 
@@ -420,9 +494,9 @@ export const AchievementsHub: React.FC<AchievementsHubProps> = ({
       {
         id: 'super-shenron',
         name: 'Super Shenron',
-        realmES: 'Multiverso · Todos los Deseos',
-        realmEN: 'Multiverse · All Wishes',
-        wishAllowance: 4,
+        realmES: 'Multiverso · 3 Deseos Divinos',
+        realmEN: 'Multiverse · 3 Divine Wishes',
+        wishAllowance: 3,
         apReward: 500,
         accentText: 'text-amber-300',
         accentBg: 'bg-amber-500/15 border-amber-400/40',
@@ -443,27 +517,37 @@ export const AchievementsHub: React.FC<AchievementsHubProps> = ({
     ];
   }, [dragonMetrics, gameType]);
 
-  // Max wish allowance earned across ready/summoned dragons
-  const maxWishesAllowed = useMemo(() => {
-    let maxW = 0;
-    dragons.forEach((d) => {
-      const allLit = d.balls.every((b) => b.done);
-      if (allLit || dragonPrefs.summonedDragons.includes(d.id)) {
-        maxW = Math.max(maxW, d.wishAllowance);
-      }
-    });
-    return maxW;
-  }, [dragons, dragonPrefs.summonedDragons]);
+  const DRAGON_WISH_IDS: Record<DragonId, DragonWishId[]> = {
+    shenron: ['shenron_aura', 'shenron_radar', 'shenron_titles'],
+    porunga: ['porunga_aura', 'porunga_vitrina', 'porunga_titles'],
+    'super-shenron': ['super_aura', 'super_seal', 'super_titles'],
+  };
 
   const unlockedDragons = useMemo(
     () => dragons.filter((d) => d.balls.every((b) => b.done) || dragonPrefs.summonedDragons.includes(d.id)),
     [dragons, dragonPrefs.summonedDragons]
   );
 
-  const hasDragonRadar = dragonPrefs.dragonWishes.includes('dragon_radar');
-  const hasExtraPins = dragonPrefs.dragonWishes.includes('extra_pins');
-  const hasDragonAuraWish = dragonPrefs.dragonWishes.includes('dragon_aura');
-  const hasDragonTitlesWish = dragonPrefs.dragonWishes.includes('dragon_titles');
+  const hasDragonRadar =
+    dragonPrefs.dragonWishes.includes('shenron_radar') ||
+    dragonPrefs.dragonWishes.includes('dragon_radar');
+  const hasExtraPins =
+    dragonPrefs.dragonWishes.includes('porunga_vitrina') ||
+    dragonPrefs.dragonWishes.includes('extra_pins');
+  const hasShenronAura =
+    dragonPrefs.dragonWishes.includes('shenron_aura') ||
+    (dragonPrefs.dragonWishes.includes('dragon_aura') && unlockedDragons.some((d) => d.id === 'shenron'));
+  const hasPorungaAura =
+    dragonPrefs.dragonWishes.includes('porunga_aura') ||
+    (dragonPrefs.dragonWishes.includes('dragon_aura') && unlockedDragons.some((d) => d.id === 'porunga'));
+  const hasSuperAura =
+    dragonPrefs.dragonWishes.includes('super_aura') ||
+    (dragonPrefs.dragonWishes.includes('dragon_aura') && unlockedDragons.some((d) => d.id === 'super-shenron'));
+  const hasShenronTitles =
+    dragonPrefs.dragonWishes.includes('shenron_titles') ||
+    dragonPrefs.dragonWishes.includes('dragon_titles');
+  const hasPorungaTitles = dragonPrefs.dragonWishes.includes('porunga_titles');
+  const hasSuperTitles = dragonPrefs.dragonWishes.includes('super_titles');
   const maxPins = hasExtraPins ? 5 : 3;
 
   // Achievement Points & Rarity summary
@@ -502,7 +586,7 @@ export const AchievementsHub: React.FC<AchievementsHubProps> = ({
     return { totalAP, earnedAP, unlockedCount, totalCount: evaluatedAchievements.length, byRarity, hunterLevel, levelProgressPct };
   }, [evaluatedAchievements, dragons, dragonPrefs.summonedDragons]);
 
-  // Unlockable official titles (from unlocked achievements + Dragon Titles wish)
+  // Unlockable official titles (from unlocked achievements + Dragon-specific Titles wishes)
   const unlockedTitles = useMemo(() => {
     const titles: { title: string; source: string }[] = [];
     for (const item of evaluatedAchievements) {
@@ -513,32 +597,46 @@ export const AchievementsHub: React.FC<AchievementsHubProps> = ({
         });
       }
     }
-    if (hasDragonTitlesWish || dragonPrefs.summonedDragons.includes('shenron')) {
+    if (hasShenronTitles) {
       titles.push({
         title: lang === 'es' ? 'Invocador de Shenron' : 'Shenron Summoner',
         source: 'Shenron',
       });
-    }
-    if (hasDragonTitlesWish) {
       titles.push({
         title: lang === 'es' ? 'Guardián de las 7 Esferas' : 'Keeper of the 7 Dragon Balls',
-        source: lang === 'es' ? 'Deseo del Dragón' : 'Dragon Wish',
+        source: 'Shenron',
       });
     }
-    if (dragonPrefs.summonedDragons.includes('porunga')) {
+    if (hasPorungaTitles) {
       titles.push({
         title: lang === 'es' ? 'Elegido de Namek' : 'Chosen of Namek',
         source: 'Porunga',
       });
+      titles.push({
+        title: lang === 'es' ? 'Favorito de Porunga' : "Porunga's Chosen",
+        source: 'Porunga',
+      });
+      titles.push({
+        title: lang === 'es' ? 'Guerrero Namekiano' : 'Namekian Warrior',
+        source: 'Porunga',
+      });
     }
-    if (dragonPrefs.summonedDragons.includes('super-shenron')) {
+    if (hasSuperTitles) {
       titles.push({
         title: lang === 'es' ? 'Soberano del Multiverso' : 'Multiverse Sovereign',
         source: 'Super Shenron',
       });
+      titles.push({
+        title: lang === 'es' ? 'Dios de los Dragones' : 'Dragon of the Gods',
+        source: 'Super Shenron',
+      });
+      titles.push({
+        title: lang === 'es' ? 'Deseo Absoluto' : 'Absolute Wish',
+        source: 'Super Shenron',
+      });
     }
     return titles;
-  }, [evaluatedAchievements, lang, hasDragonTitlesWish, dragonPrefs.summonedDragons]);
+  }, [evaluatedAchievements, lang, hasShenronTitles, hasPorungaTitles, hasSuperTitles]);
 
   // "Almost There" top 4 achievements (20%..99% and not hidden locked)
   const almostThere = useMemo(() => {
@@ -606,29 +704,43 @@ export const AchievementsHub: React.FC<AchievementsHubProps> = ({
     }
     window.setTimeout(() => {
       setSummonStage('wish');
-    }, 1150);
+    }, 1250);
   };
 
-  const handleToggleWish = (wishId: DragonWishId) => {
+  const handleToggleWish = (dragonId: DragonId, wishId: DragonWishId) => {
+    const dragonObj = dragons.find((d) => d.id === dragonId);
+    if (!dragonObj) return;
+    const pool = DRAGON_WISH_IDS[dragonId];
+    const limit = dragonObj.wishAllowance; // Shenron = 1, Porunga = 3, Super Shenron = 3
     const active = dragonPrefs.dragonWishes.includes(wishId);
-    let nextWishes: DragonWishId[];
+
+    const otherDragonWishes = dragonPrefs.dragonWishes.filter((w) => !pool.includes(w));
+    const currentDragonActive = dragonPrefs.dragonWishes.filter((w) => pool.includes(w));
+
+    let nextForDragon: DragonWishId[];
     if (active) {
-      nextWishes = dragonPrefs.dragonWishes.filter((w) => w !== wishId);
+      nextForDragon = currentDragonActive.filter((w) => w !== wishId);
+    } else if (currentDragonActive.length >= limit) {
+      nextForDragon = [...currentDragonActive.slice(currentDragonActive.length - limit + 1), wishId];
     } else {
-      if (maxWishesAllowed <= 0) return;
-      if (dragonPrefs.dragonWishes.length >= maxWishesAllowed) {
-        nextWishes = [...dragonPrefs.dragonWishes.slice(1), wishId];
-      } else {
-        nextWishes = [...dragonPrefs.dragonWishes, wishId];
-      }
+      nextForDragon = [...currentDragonActive, wishId];
     }
 
+    const nextWishes = [...otherDragonWishes, ...nextForDragon];
+
     let nextAura = dragonPrefs.activeDragonAura;
-    if (wishId === 'dragon_aura' && !active) {
-      const bestDragon = unlockedDragons[unlockedDragons.length - 1]?.id || 'shenron';
-      nextAura = bestDragon;
-    } else if (wishId === 'dragon_aura' && active) {
-      nextAura = 'none';
+    if (!active && wishId === 'shenron_aura') nextAura = 'shenron';
+    else if (!active && wishId === 'porunga_aura') nextAura = 'porunga';
+    else if (!active && wishId === 'super_aura') nextAura = 'super-shenron';
+    else if (
+      (nextAura === 'shenron' && !nextWishes.includes('shenron_aura')) ||
+      (nextAura === 'porunga' && !nextWishes.includes('porunga_aura')) ||
+      (nextAura === 'super-shenron' && !nextWishes.includes('super_aura'))
+    ) {
+      if (nextWishes.includes('super_aura')) nextAura = 'super-shenron';
+      else if (nextWishes.includes('porunga_aura')) nextAura = 'porunga';
+      else if (nextWishes.includes('shenron_aura')) nextAura = 'shenron';
+      else nextAura = 'none';
     }
 
     onUpdateDragonPrefs({
@@ -801,16 +913,21 @@ export const AchievementsHub: React.FC<AchievementsHubProps> = ({
       {/* ================= THE 3 ETERNAL DRAGONS ALTAR ================= */}
       <div className={`bg-[#171A18] rounded-3xl border p-5 sm:p-6 shadow-2xl space-y-5 relative overflow-hidden ${currentDragon.borderGlow}`}>
         <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
-          <div>
-            <h3 className="text-sm sm:text-base font-black text-white uppercase italic tracking-tight flex items-center gap-2">
-              <span className="text-lg">🐉</span>
-              <span>{lang === 'es' ? 'Altar de las 7 Bolas de Dragón' : 'Altar of the 7 Dragon Balls'}</span>
-            </h3>
-            <p className="text-xs text-gray-400 mt-0.5">
-              {lang === 'es'
-                ? 'Ilumina las 7 esferas de cada dragón para invocarlo y desbloquear deseos permanentes.'
-                : 'Light up all 7 Dragon Balls to summon each dragon and unlock permanent wishes.'}
-            </p>
+          <div className="flex items-center gap-3.5">
+            <DragonPortrait dragonId={currentDragon.id} size="md" animated />
+            <div>
+              <h3 className="text-sm sm:text-base font-black text-white uppercase italic tracking-tight flex items-center gap-2">
+                <span>{currentDragon.name}</span>
+                <span className={`text-[10px] not-italic px-2 py-0.5 rounded-lg border font-bold ${currentDragon.accentBg} ${currentDragon.accentText}`}>
+                  {lang === 'es' ? currentDragon.realmES : currentDragon.realmEN}
+                </span>
+              </h3>
+              <p className="text-xs text-gray-400 mt-0.5">
+                {lang === 'es'
+                  ? 'Ilumina sus 7 esferas para invocarlo y elegir deseos exclusivos de este dragón.'
+                  : 'Light up all 7 Dragon Balls to summon this dragon and claim its exclusive wishes.'}
+              </p>
+            </div>
           </div>
 
           {/* 3-Dragon Selector */}
@@ -825,11 +942,13 @@ export const AchievementsHub: React.FC<AchievementsHubProps> = ({
                     setSelectedDragon(d.id);
                     setSelectedBallStar(1);
                   }}
-                  className={`px-3 py-2 rounded-xl text-[10px] sm:text-xs font-black uppercase tracking-wider transition-all cursor-pointer flex items-center justify-center gap-1.5 ${
+                  className={`px-2.5 py-2 rounded-xl text-[10px] sm:text-xs font-black uppercase tracking-wider transition-all cursor-pointer flex items-center justify-center gap-1.5 ${
                     active ? 'bg-orange-500 text-white shadow-md' : 'text-gray-400 hover:text-white hover:bg-white/5'
                   }`}
                 >
-                  <span className="truncate">{d.name}</span>
+                  <DragonPortrait dragonId={d.id} size="xs" />
+                  <span className="truncate hidden sm:inline">{d.name}</span>
+                  <span className="truncate sm:hidden">{d.id === 'super-shenron' ? 'Super' : d.name}</span>
                   <span className={`text-[9px] font-mono px-1.5 py-0.5 rounded-md ${active ? 'bg-black/25 text-white' : 'bg-white/5 text-gray-500'}`}>
                     {lit}/7
                   </span>
@@ -1407,40 +1526,90 @@ export const AchievementsHub: React.FC<AchievementsHubProps> = ({
       <AnimatePresence>
         {summonModalDragon && (() => {
           const dragon = dragons.find((d) => d.id === summonModalDragon) || dragons[0];
-          const wishesCatalog: { id: DragonWishId; titleES: string; titleEN: string; descES: string; descEN: string; icon: React.ReactNode }[] = [
-            {
-              id: 'dragon_aura',
-              titleES: 'Aura y Marco del Dragón',
-              titleEN: 'Eternal Dragon Aura Frame',
-              descES: 'Desbloquea el marco animado del Dragón en tu Perfil y Tarjeta de Poder PNG.',
-              descEN: 'Unlocks the animated Dragon Frame on your Profile avatar and Power Card PNG.',
-              icon: <Sparkles size={18} className="text-emerald-400" />,
-            },
-            {
-              id: 'extra_pins',
-              titleES: 'Vitrina Ampliada (5 Medallas)',
-              titleEN: 'Expanded Showcase (5 Medals)',
-              descES: 'Amplía de 3 a 5 las medallas fijadas que luces en tu Perfil.',
-              descEN: 'Expands your pinned medals showcase from 3 to 5 slots on your Profile.',
-              icon: <Pin size={18} className="text-amber-400" />,
-            },
-            {
-              id: 'dragon_radar',
-              titleES: 'Radar del Dragón (Pistas VIP)',
-              titleEN: 'Dragon Radar (Secret Clues)',
-              descES: 'Revela pistas exactas y cartas requeridas en todos los logros secretos ???.',
-              descEN: 'Reveals exact clues and required cards on every locked ??? secret achievement.',
-              icon: <Compass size={18} className="text-cyan-400" />,
-            },
-            {
-              id: 'dragon_titles',
-              titleES: 'Títulos Legendarios del Dragón',
-              titleEN: 'Legendary Dragon Titles',
-              descES: 'Desbloquea títulos exclusivos («Guardián de las 7 Esferas», «Invocador de Shenron»…).',
-              descEN: 'Unlocks exclusive titles ("Keeper of the 7 Dragon Balls", "Shenron Summoner"...).',
-              icon: <Crown size={18} className="text-yellow-300" />,
-            },
-          ];
+          const perDragonWishes: Record<DragonId, { id: DragonWishId; titleES: string; titleEN: string; descES: string; descEN: string; icon: React.ReactNode }[]> = {
+            shenron: [
+              {
+                id: 'shenron_aura',
+                titleES: 'Aura de Shenron (Esmeralda y Oro)',
+                titleEN: 'Shenron Aura (Emerald & Gold)',
+                descES: 'Desbloquea el marco animado verde esmeralda y oro de Shenron en tu Perfil y Tarjeta de Poder PNG.',
+                descEN: 'Unlocks Shenron’s animated emerald & gold frame on your Profile avatar and Power Card PNG.',
+                icon: <Sparkles size={18} className="text-emerald-400" />,
+              },
+              {
+                id: 'shenron_radar',
+                titleES: 'Radar del Dragón (Pistas VIP)',
+                titleEN: 'Dragon Radar (VIP Secret Clues)',
+                descES: 'Revela pistas directas y las cartas exactas de todos los logros secretos ??? bloqueados.',
+                descEN: 'Reveals direct clues and exact required cards for every locked ??? secret achievement.',
+                icon: <Compass size={18} className="text-cyan-400" />,
+              },
+              {
+                id: 'shenron_titles',
+                titleES: 'Títulos del Dragón de la Tierra',
+                titleEN: 'Earth Dragon Titles',
+                descES: 'Desbloquea «Invocador de Shenron» y «Guardián de las 7 Esferas» para tu Perfil y Tarjeta PNG.',
+                descEN: 'Unlocks "Shenron Summoner" and "Keeper of the 7 Dragon Balls" for Profile & PNG Card.',
+                icon: <Crown size={18} className="text-yellow-300" />,
+              },
+            ],
+            porunga: [
+              {
+                id: 'porunga_aura',
+                titleES: 'Aura de Namek (Porunga)',
+                titleEN: 'Namekian Aura (Porunga)',
+                descES: 'Desbloquea el marco turquesa y dorado de Namek en tu Perfil y Tarjeta de Poder PNG.',
+                descEN: 'Unlocks Porunga’s Namekian teal & gold frame on your Profile and Power Card PNG.',
+                icon: <Sparkles size={18} className="text-teal-300" />,
+              },
+              {
+                id: 'porunga_vitrina',
+                titleES: 'Vitrina Ampliada de Namek (5 Medallas)',
+                titleEN: 'Expanded Namekian Showcase (5 Medals)',
+                descES: 'Amplía de 3 a 5 las medallas fijadas que luces en tu Perfil y Bóveda.',
+                descEN: 'Expands your pinned medals showcase from 3 to 5 slots on your Profile & Vault.',
+                icon: <Pin size={18} className="text-amber-400" />,
+              },
+              {
+                id: 'porunga_titles',
+                titleES: 'Títulos del Gran Patriarca',
+                titleEN: 'Grand Elder Titles',
+                descES: 'Desbloquea «Elegido de Namek», «Favorito de Porunga» y «Guerrero Namekiano».',
+                descEN: 'Unlocks "Chosen of Namek", "Porunga’s Chosen", and "Namekian Warrior".',
+                icon: <Crown size={18} className="text-teal-300" />,
+              },
+            ],
+            'super-shenron': [
+              {
+                id: 'super_aura',
+                titleES: 'Aura Cósmica de Super Shenron',
+                titleEN: 'Super Shenron Cosmic Aura',
+                descES: 'Desbloquea el marco galáctico dorado-púrpura definitivo en tu Perfil y Tarjeta de Poder PNG.',
+                descEN: 'Unlocks the ultimate galactic gold & purple frame on your Profile and Power Card PNG.',
+                icon: <Sparkles size={18} className="text-amber-300" />,
+              },
+              {
+                id: 'super_seal',
+                titleES: 'Sello Divino «Dios de los Dragones»',
+                titleEN: 'Divine "Dragon of the Gods" Seal',
+                descES: 'Añade un sello dorado exclusivo de Super Shenron en tu Perfil.',
+                descEN: 'Adds an exclusive golden Super Shenron divine seal badge on your Profile.',
+                icon: <Flame size={18} className="text-amber-400" />,
+              },
+              {
+                id: 'super_titles',
+                titleES: 'Títulos del Multiverso',
+                titleEN: 'Multiverse Titles',
+                descES: 'Desbloquea «Soberano del Multiverso», «Dios de los Dragones» y «Deseo Absoluto».',
+                descEN: 'Unlocks "Multiverse Sovereign", "Dragon of the Gods", and "Absolute Wish".',
+                icon: <Crown size={18} className="text-amber-300" />,
+              },
+            ],
+          };
+
+          const wishesCatalog = perDragonWishes[dragon.id];
+          const dragonPool = DRAGON_WISH_IDS[dragon.id];
+          const activeForThisDragon = dragonPrefs.dragonWishes.filter((w) => dragonPool.includes(w)).length;
 
           return (
             <>
@@ -1458,31 +1627,33 @@ export const AchievementsHub: React.FC<AchievementsHubProps> = ({
                 className={`fixed top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[94%] max-w-xl bg-gradient-to-b ${dragon.summonGradient} rounded-3xl p-6 z-[220] border border-amber-400/40 shadow-[0_0_60px_rgba(250,204,21,0.25)] max-h-[90vh] overflow-y-auto custom-scrollbar`}
               >
                 {summonStage === 'flash' ? (
-                  <div className="py-16 flex flex-col items-center justify-center text-center space-y-5">
+                  <div className="py-12 flex flex-col items-center justify-center text-center space-y-6">
                     <motion.div
-                      initial={{ scale: 0.4, opacity: 0 }}
-                      animate={{ scale: [0.6, 1.25, 1], opacity: 1 }}
-                      transition={{ duration: 0.9 }}
-                      className="w-28 h-28 rounded-full bg-gradient-to-tr from-amber-500 via-yellow-300 to-emerald-400 flex items-center justify-center shadow-[0_0_80px_rgba(250,204,21,0.85)] text-5xl"
+                      initial={{ scale: 0.35, opacity: 0, rotate: -10 }}
+                      animate={{ scale: [0.5, 1.15, 1], opacity: 1, rotate: 0 }}
+                      transition={{ duration: 0.95, ease: 'easeOut' }}
                     >
-                      🐉
+                      <DragonPortrait dragonId={dragon.id} size="lg" animated />
                     </motion.div>
-                    <motion.p
-                      initial={{ opacity: 0, y: 10 }}
+                    <motion.div
+                      initial={{ opacity: 0, y: 12 }}
                       animate={{ opacity: 1, y: 0 }}
                       transition={{ delay: 0.25 }}
-                      className="text-xl font-black text-amber-200 uppercase italic tracking-wider"
+                      className="space-y-1"
                     >
-                      {lang === 'es' ? `¡${dragon.name} ha aparecido!` : `${dragon.name} has appeared!`}
-                    </motion.p>
+                      <p className="text-2xl font-black text-amber-200 uppercase italic tracking-wider">
+                        {lang === 'es' ? `¡${dragon.name} ha aparecido!` : `${dragon.name} has appeared!`}
+                      </p>
+                      <p className="text-xs text-gray-300 italic">
+                        {lang === 'es' ? dragon.quoteES : dragon.quoteEN}
+                      </p>
+                    </motion.div>
                   </div>
                 ) : (
                   <div className="space-y-5">
                     <div className="flex items-start justify-between gap-3">
-                      <div className="flex items-center gap-3">
-                        <div className="w-12 h-12 rounded-2xl bg-amber-400/15 border border-amber-400/40 flex items-center justify-center text-2xl shadow-lg">
-                          🐉
-                        </div>
+                      <div className="flex items-center gap-3.5">
+                        <DragonPortrait dragonId={dragon.id} size="sm" animated />
                         <div>
                           <h3 className="text-lg font-black text-amber-300 uppercase italic">
                             {dragon.name}
@@ -1502,42 +1673,40 @@ export const AchievementsHub: React.FC<AchievementsHubProps> = ({
 
                     <div className="flex items-center justify-between bg-black/45 border border-white/10 rounded-2xl px-4 py-2.5 text-xs">
                       <span className="text-gray-300 font-bold">
-                        {lang === 'es' ? 'Deseos activos disponibles:' : 'Active wishes available:'}
+                        {lang === 'es' ? `Deseos de ${dragon.name}:` : `${dragon.name}'s wishes:`}
                       </span>
                       <span className="font-mono font-black text-amber-300">
-                        {dragonPrefs.dragonWishes.length} / {maxWishesAllowed}
+                        {activeForThisDragon} / {dragon.wishAllowance}
                       </span>
                     </div>
 
-                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                    <div className="grid grid-cols-1 gap-3">
                       {wishesCatalog.map((w) => {
                         const isActive = dragonPrefs.dragonWishes.includes(w.id);
                         return (
                           <button
                             key={w.id}
-                            onClick={() => handleToggleWish(w.id)}
-                            className={`p-4 rounded-2xl border text-left transition-all cursor-pointer flex flex-col justify-between gap-2 ${
+                            onClick={() => handleToggleWish(dragon.id, w.id)}
+                            className={`p-4 rounded-2xl border text-left transition-all cursor-pointer flex items-center gap-3.5 ${
                               isActive
                                 ? 'bg-amber-500/20 border-amber-300 shadow-[0_0_20px_rgba(251,191,36,0.2)]'
                                 : 'bg-black/40 border-white/10 hover:border-white/30'
                             }`}
                           >
-                            <div className="flex items-center justify-between gap-2">
-                              <div className="p-2 rounded-xl bg-black/50 border border-white/10">{w.icon}</div>
-                              <span className={`text-[9px] font-black uppercase px-2 py-0.5 rounded-full ${
-                                isActive ? 'bg-amber-400 text-black' : 'bg-white/10 text-gray-400'
-                              }`}>
-                                {isActive ? (lang === 'es' ? 'ACTIVO' : 'ACTIVE') : (lang === 'es' ? 'ELEGIR' : 'PICK')}
-                              </span>
-                            </div>
-                            <div>
+                            <div className="p-2.5 rounded-xl bg-black/50 border border-white/10 shrink-0">{w.icon}</div>
+                            <div className="flex-1 min-w-0">
                               <p className="text-xs font-black text-white uppercase">
                                 {lang === 'es' ? w.titleES : w.titleEN}
                               </p>
-                              <p className="text-[11px] text-gray-300 mt-1 leading-relaxed">
+                              <p className="text-[11px] text-gray-300 mt-0.5 leading-relaxed">
                                 {lang === 'es' ? w.descES : w.descEN}
                               </p>
                             </div>
+                            <span className={`text-[9px] font-black uppercase px-2.5 py-1 rounded-full shrink-0 ${
+                              isActive ? 'bg-amber-400 text-black' : 'bg-white/10 text-gray-400'
+                            }`}>
+                              {isActive ? (lang === 'es' ? 'ACTIVO' : 'ACTIVE') : (lang === 'es' ? 'ELEGIR' : 'PICK')}
+                            </span>
                           </button>
                         );
                       })}
@@ -1597,7 +1766,9 @@ export const AchievementsHub: React.FC<AchievementsHubProps> = ({
                     const style = DRAGON_AURA_STYLES[auraId];
                     const isUnlocked =
                       auraId === 'none' ||
-                      (hasDragonAuraWish && unlockedDragons.some((d) => d.id === auraId));
+                      (auraId === 'shenron' && hasShenronAura) ||
+                      (auraId === 'porunga' && hasPorungaAura) ||
+                      (auraId === 'super-shenron' && hasSuperAura);
                     const active = dragonPrefs.activeDragonAura === auraId;
                     return (
                       <button
@@ -1612,11 +1783,14 @@ export const AchievementsHub: React.FC<AchievementsHubProps> = ({
                             : 'bg-black/30 border-white/5 text-gray-600 cursor-not-allowed'
                         }`}
                       >
-                        <div className="flex items-center justify-between gap-1">
-                          <span className="text-[11px] font-black truncate">
-                            {lang === 'es' ? style.labelES : style.labelEN}
-                          </span>
-                          {!isUnlocked && <Lock size={11} />}
+                        <div className="flex items-center justify-between gap-1.5">
+                          <div className="flex items-center gap-1.5 min-w-0">
+                            {auraId !== 'none' && <DragonPortrait dragonId={auraId} size="xs" />}
+                            <span className="text-[11px] font-black truncate">
+                              {lang === 'es' ? style.labelES : style.labelEN}
+                            </span>
+                          </div>
+                          {!isUnlocked && <Lock size={11} className="shrink-0" />}
                         </div>
                       </button>
                     );

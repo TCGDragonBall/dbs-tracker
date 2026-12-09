@@ -4947,6 +4947,7 @@ const Dashboard = ({
   almostCompleteSets = [],
   onOpenSet,
   onOpenStats,
+  onOpenAchievements,
 }: { 
   cards: Card[], 
   inventory: InventoryItem[], 
@@ -4964,6 +4965,7 @@ const Dashboard = ({
   almostCompleteSets?: DashboardSetSummary[],
   onOpenSet?: (setId: string, onlyMissing?: boolean) => void,
   onOpenStats?: () => void,
+  onOpenAchievements?: () => void,
 }) => {
   const t = translations[lang];
   
@@ -5183,17 +5185,29 @@ const Dashboard = ({
               </div>
             </div>
 
-            <div className="w-full flex items-end justify-between gap-3 mt-4">
-              {onOpenStats ? (
-                <button
-                  onClick={onOpenStats}
-                  className="inline-flex items-center gap-2 bg-white/5 hover:bg-orange-500/15 border border-white/10 hover:border-orange-500/30 text-gray-300 hover:text-orange-400 px-3.5 py-2 rounded-xl text-[10px] font-black uppercase tracking-wider transition-all active:scale-95"
-                >
-                  <BarChart3 size={13} className="text-orange-500" />
-                  <span>{lang === 'es' ? 'Estadísticas' : 'Statistics'}</span>
-                  <ChevronRight size={13} />
-                </button>
-              ) : <div />}
+            <div className="w-full flex items-end justify-between gap-2 mt-4 flex-wrap">
+              <div className="flex items-center gap-1.5 flex-wrap">
+                {onOpenStats && (
+                  <button
+                    onClick={onOpenStats}
+                    className="inline-flex items-center gap-1.5 bg-white/5 hover:bg-orange-500/15 border border-white/10 hover:border-orange-500/30 text-gray-300 hover:text-orange-400 px-3 py-2 rounded-xl text-[10px] font-black uppercase tracking-wider transition-all active:scale-95 cursor-pointer"
+                  >
+                    <BarChart3 size={13} className="text-orange-500" />
+                    <span>{lang === 'es' ? 'Estadísticas' : 'Stats'}</span>
+                    <ChevronRight size={12} />
+                  </button>
+                )}
+                {onOpenAchievements && (
+                  <button
+                    onClick={onOpenAchievements}
+                    className="inline-flex items-center gap-1.5 bg-amber-500/10 hover:bg-amber-500/20 border border-amber-500/25 hover:border-amber-400/50 text-amber-300 hover:text-amber-200 px-3 py-2 rounded-xl text-[10px] font-black uppercase tracking-wider transition-all active:scale-95 cursor-pointer"
+                  >
+                    <Trophy size={13} className="text-amber-400" />
+                    <span>{lang === 'es' ? 'Logros' : 'Medals'}</span>
+                    <ChevronRight size={12} />
+                  </button>
+                )}
+              </div>
 
               <div className="flex flex-col items-end gap-1">
                 <div className="flex items-center gap-2 bg-black/40 px-3 py-1.5 rounded-full border border-white/10 backdrop-blur-sm shadow-xl">
@@ -6032,6 +6046,19 @@ const WantsIcon = ({ active, size = 24 }: { active?: boolean, size?: number }) =
               </div>
               <span className="text-[9px] xl:text-xs font-black uppercase tracking-wider truncate">
                 {t.stats}
+              </span>
+            </button>
+
+            <button
+              onClick={() => handleTabChange('achievements_shortcut')}
+              title={t.achievements}
+              className="flex flex-col xl:flex-row items-center justify-center xl:justify-start gap-1 xl:gap-3 px-2 xl:px-3.5 py-2.5 xl:py-3 rounded-2xl border border-transparent text-gray-400 hover:bg-amber-500/10 hover:border-amber-500/20 hover:text-amber-300 transition-all cursor-pointer"
+            >
+              <div className="transition-transform duration-200 shrink-0 text-amber-400">
+                <Trophy size={21} />
+              </div>
+              <span className="text-[9px] xl:text-xs font-black uppercase tracking-wider truncate">
+                {t.achievements}
               </span>
             </button>
           </nav>
@@ -9123,6 +9150,17 @@ export default function TrackerApp() {
 
   const handleTabChange = (tabId: string) => {
     setReturnOrigin(null);
+    if (tabId === 'achievements_shortcut') {
+      startTransition(() => {
+        setActiveTab('profile');
+        setProfileView('achievements');
+        setSearchQuery('');
+        setIsMultiSelectMode(false);
+        setSelectedCardIds(new Set());
+      });
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+      return;
+    }
     startTransition(() => {
       setActiveTab(tabId);
       setSearchQuery('');
@@ -12410,6 +12448,7 @@ export default function TrackerApp() {
               almostCompleteSets={almostCompleteSets}
               onOpenSet={openSetDirectly}
               onOpenStats={() => handleTabChange('stats')}
+              onOpenAchievements={() => handleTabChange('achievements_shortcut')}
             />
           </div>
         )}
@@ -14497,10 +14536,21 @@ export default function TrackerApp() {
                       {dragonPrefs.equippedTitle}
                     </span>
                   )}
-                  {dragonPrefs.activeDragonAura !== 'none' && (
-                    <span className={`mt-1.5 px-2.5 py-0.5 rounded-full text-[9px] font-black uppercase border ${DRAGON_AURA_STYLES[dragonPrefs.activeDragonAura].badgeClass}`}>
-                      🐉 {lang === 'es' ? DRAGON_AURA_STYLES[dragonPrefs.activeDragonAura].labelES : DRAGON_AURA_STYLES[dragonPrefs.activeDragonAura].labelEN}
-                    </span>
+                  {(dragonPrefs.activeDragonAura !== 'none' || dragonPrefs.dragonWishes.includes('super_seal')) && (
+                    <div className="mt-1.5 flex items-center justify-center flex-wrap gap-1.5">
+                      {dragonPrefs.activeDragonAura !== 'none' && (
+                        <span className={`inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[9px] font-black uppercase border ${DRAGON_AURA_STYLES[dragonPrefs.activeDragonAura].badgeClass}`}>
+                          <Sparkles size={10} />
+                          <span>{lang === 'es' ? DRAGON_AURA_STYLES[dragonPrefs.activeDragonAura].labelES : DRAGON_AURA_STYLES[dragonPrefs.activeDragonAura].labelEN}</span>
+                        </span>
+                      )}
+                      {dragonPrefs.dragonWishes.includes('super_seal') && (
+                        <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[9px] font-black uppercase border bg-gradient-to-r from-amber-500/25 to-purple-500/25 text-amber-200 border-amber-300/50 shadow-[0_0_12px_rgba(251,191,36,0.3)]">
+                          <Star size={10} className="fill-amber-300 text-amber-300" />
+                          <span>{lang === 'es' ? 'Dios de los Dragones' : 'Dragon of the Gods'}</span>
+                        </span>
+                      )}
+                    </div>
                   )}
                   <p className="text-gray-500 text-sm mt-1 mb-4">{profile?.email}</p>
 
