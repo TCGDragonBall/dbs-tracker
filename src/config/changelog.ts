@@ -6,6 +6,36 @@ export interface ChangelogEntry {
 
 export const CHANGELOG: ChangelogEntry[] = [
   {
+    version: '5.6.0',
+    date: '9 de diciembre de 2026',
+    changes: [
+      {
+        es: 'Nuevo Inicio accionable: retoma al instante tus últimos 3 sets visitados («Continuar colección»), consulta los 3 sets que tienes más cerca de completar con botón directo «Ver faltantes» y accede a Estadísticas desde la tarjeta de progreso global.',
+        en: 'New actionable Home: jump right back into your last 3 visited sets ("Continue collecting"), see your top 3 sets closest to completion with a direct "View missing" button, and open Stats from the global progress card.'
+      },
+      {
+        es: 'Flujo directo entre Colección y Wants + nueva sección de Sobrantes (Haves): envía las cartas faltantes de cualquier set a una lista de Wants con un toque («+Wants») y gestiona tus repetidas desde la nueva pestaña «Sobrantes (Haves)» con buscador y exportación/compartición en collage PNG.',
+        en: 'Direct Collection ↔ Wants flow + new Extras (Haves) tab: send missing cards from any set straight into a Wants list in one tap ("+Wants") and manage your duplicates in the new "Extras (Haves)" tab with search and PNG collage export/sharing.'
+      },
+      {
+        es: 'Navegación simplificada en 5 pilares y Hub Competitivo unificado: barra móvil más limpia (Inicio, Colección, Wants, Buscar y Competitivo) reuniendo Carrera, Tracker de Partidas y Turtle School Hub en una sola vista con selector superior.',
+        en: 'Streamlined 5-pillar navigation & unified Competitive Hub: cleaner mobile bar (Home, Collection, Wants, Search, Competitive) bringing Career, Match Tracker, and Turtle School Hub together under a single switcher.'
+      },
+      {
+        es: 'Experiencia mejorada en escritorio y móvil: nueva barra lateral fija en pantallas grandes, ancho aprovechado al máximo con paneles laterales de filtros/sets, selector de densidad de cuadrícula (Grande, Estándar o Compacto), carpetas en rejilla con contador X/Y y cabecera compacta en móvil con botón «Solo faltan» y barra flotante al hacer scroll.',
+        en: 'Upgraded desktop & mobile experience: fixed left sidebar on wide screens, wider layouts with side filter/set drawers, grid density control (Large, Standard, Compact), multi-column folder grids with X/Y counts, and a compact mobile set header with 1-tap "Missing only" and sticky scroll bar.'
+      },
+      {
+        es: 'Filtros y exploración renovados: barra rápida con chips activos removibles, filtro de sobrantes y variantes Alt-Art, selector de ordenación ampliado, vista en cuadrícula o lista oscura, botón directo de selección múltiple, rutas de navegación (breadcrumbs) en Colección y filtros independientes entre Colección y Buscar.',
+        en: 'Revamped filtering & browsing: quick filter bar with removable active chips, extras and Alt-Art variant filters, expanded sorting options, grid or dark list view, explicit multi-select toggle, Collection breadcrumbs, and independent filters between Collection and Search.'
+      },
+      {
+        es: 'Mejoras generales de fluidez y respuesta al buscar y filtrar cartas.',
+        en: 'General responsiveness and smoothness improvements when searching and filtering cards.'
+      }
+    ]
+  },
+  {
     version: '5.5.0',
     date: '4 de diciembre de 2026',
     changes: [

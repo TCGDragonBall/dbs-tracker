@@ -86,7 +86,7 @@ import { useAuth } from './AuthContext';
 import emailjs from '@emailjs/browser';
 
 
-const APP_VERSION = '5.5.0';
+const APP_VERSION = '5.6.0';
 
 const CATEGORY_BG: Record<string, string> = {
   'box': '/fondobox.jpg',
