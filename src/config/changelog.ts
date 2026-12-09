@@ -6,6 +6,32 @@ export interface ChangelogEntry {
 
 export const CHANGELOG: ChangelogEntry[] = [
   {
+    version: '5.9.0',
+    date: '9 de diciembre de 2026',
+    changes: [
+      {
+        es: 'Rediseño completo del Modo Carrera (Road to Glory): ahora puedes jugar con «Mi Colección» o con el «Catálogo Completo» de líderes desde el minuto uno, consultar la guía rápida «¿Cómo se juega?» y registrar partidas en 2 toques con Líder Rival opcional, acceso rápido a tus Rivales Recientes, botón «Deshacer última partida» y enlace directo para abrir tu Decklist.',
+        en: 'Complete Road to Glory Career Mode overhaul: play with "My Collection" or the "Full Catalog" of leaders right away, check the collapsible "How to play" guide, and log matches in 2 taps with an optional Opponent Leader, 1-tap Recent Rivals strip, "Undo last match", and a direct button to open your Decklist.'
+      },
+      {
+        es: 'Torneos con recompensas reales, Rachas Zenkai y Retos de Líder: ganar en Torneo Local otorga +1 moneda extra, ganar en Regional cuenta doble (+2 victorias y +2 monedas), cada 3 victorias seguidas sumas +1 moneda de Racha Zenkai y cada líder trae un Reto Bonus activo (+2 monedas).',
+        en: 'Meaningful tournament rewards, Zenkai Streaks & Leader Contracts: Local Tournament wins award +1 bonus coin, Regional wins count double (+2 wins & +2 coins), every 3-win streak earns +1 Zenkai bonus coin, and each leader comes with an active Bonus Contract (+2 coins).'
+      },
+      {
+        es: 'Nuevo Mercado táctico en Road to Glory: añade Entrenamiento Intensivo (tu próxima victoria cuenta ×2), Semilla Senzu (borra tu última derrota para buscar Graduación Élite/Invicta), Ojeador por Color (elige color y escoge entre 3 líderes) y buscador con filtro por color en el Fichaje Estrella.',
+        en: 'New tactical Road to Glory Market: adds Intensive Training (next win counts ×2), Senzu Bean (erases your last loss to chase Elite/Undefeated runs), Color Scout (pick a color and choose from 3 leaders), plus search & color filters in Star Signing.'
+      },
+      {
+        es: '11 Logros de Carrera variados y Tarjeta PNG de Graduación: nuevos hitos de torneo, rachas y colores con contador de recompensas pendientes, insignias Invicto/Élite en el Salón de la Fama y descarga de tarjeta conmemorativa HD en PNG adaptada al aura de tu Dragón activo.',
+        en: '11 varied Career Achievements & Graduation PNG Card: new tournament, streak, and color milestones with unclaimed reward badges, Undefeated/Elite Hall of Fame honors, and a downloadable HD commemorative PNG card themed with your active Dragon Aura.'
+      },
+      {
+        es: 'Hub Competitivo más limpio y correcciones en Road to Glory: retirado el Tracker de Partidas para centrar el Hub en Road to Glory y Turtle Hub, incluidos Manga Boosters (SB) en Fusion World, deduplicación de variantes Alt-Art en el draft y corrección del botón Nuevo Draft para conservar intactos tu Salón de la Fama y logros.',
+        en: 'Cleaner Competitive Hub & Road to Glory fixes: retired the Match Tracker to focus the hub on Road to Glory and Turtle Hub, added Manga Boosters (SB) to Fusion World leader pools, deduplicated Alt-Art draft variants, and fixed New Draft so your Hall of Fame and achievements are always preserved.'
+      }
+    ]
+  },
+  {
     version: '5.8.0',
     date: '9 de diciembre de 2026',
     changes: [
