@@ -4748,6 +4748,15 @@ const getAchievementsList = (cards: Card[], groups: ExpansionGroup[], gameType: 
   return list;
 };
 
+type DashboardSetSummary = {
+  id: string;
+  label: string;
+  owned: number;
+  total: number;
+  pct: number;
+  bgImage?: string;
+};
+
 const Dashboard = ({ 
   cards, 
   inventory, 
@@ -4760,7 +4769,11 @@ const Dashboard = ({
   handleLongPress,
   toggleCardSelection,
   isInventoryLoading,
-  gameType
+  gameType,
+  recentSets = [],
+  almostCompleteSets = [],
+  onOpenSet,
+  onOpenStats,
 }: { 
   cards: Card[], 
   inventory: InventoryItem[], 
@@ -4773,7 +4786,11 @@ const Dashboard = ({
   handleLongPress: (id: string) => void,
   toggleCardSelection: (id: string) => void,
   isInventoryLoading: boolean,
-  gameType: 'masters' | 'fusion'
+  gameType: 'masters' | 'fusion',
+  recentSets?: DashboardSetSummary[],
+  almostCompleteSets?: DashboardSetSummary[],
+  onOpenSet?: (setId: string, onlyMissing?: boolean) => void,
+  onOpenStats?: () => void,
 }) => {
   const t = translations[lang];
   
@@ -4993,7 +5010,18 @@ const Dashboard = ({
               </div>
             </div>
 
-            <div className="w-full flex justify-end mt-4">
+            <div className="w-full flex items-end justify-between gap-3 mt-4">
+              {onOpenStats ? (
+                <button
+                  onClick={onOpenStats}
+                  className="inline-flex items-center gap-2 bg-white/5 hover:bg-orange-500/15 border border-white/10 hover:border-orange-500/30 text-gray-300 hover:text-orange-400 px-3.5 py-2 rounded-xl text-[10px] font-black uppercase tracking-wider transition-all active:scale-95"
+                >
+                  <BarChart3 size={13} className="text-orange-500" />
+                  <span>{lang === 'es' ? 'Estadísticas' : 'Statistics'}</span>
+                  <ChevronRight size={13} />
+                </button>
+              ) : <div />}
+
               <div className="flex flex-col items-end gap-1">
                 <div className="flex items-center gap-2 bg-black/40 px-3 py-1.5 rounded-full border border-white/10 backdrop-blur-sm shadow-xl">
                   <Layers size={12} className="text-orange-500" />
@@ -5011,6 +5039,103 @@ const Dashboard = ({
             {/* Value section removed */}
           </div>
         </div>
+      )}
+
+      {/* Continue Collection (last visited sets) */}
+      {recentSets.length > 0 && onOpenSet && (
+        <section className="space-y-3">
+          <div className="flex items-center justify-between px-1">
+            <h3 className="text-sm font-black text-white uppercase tracking-tight italic">
+              {lang === 'es' ? 'Continuar colección' : 'Continue collecting'}
+            </h3>
+            <span className="text-[9px] font-black text-gray-500 uppercase tracking-widest">
+              {lang === 'es' ? 'Recientes' : 'Recent'}
+            </span>
+          </div>
+          <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
+            {recentSets.map((set) => (
+              <button
+                key={`recent-${set.id}`}
+                onClick={() => onOpenSet(set.id, false)}
+                className="group relative bg-[#1E1E1E] border border-white/5 hover:border-orange-500/35 rounded-2xl p-4 text-left overflow-hidden transition-all shadow-lg flex flex-col justify-between gap-3"
+              >
+                {set.bgImage && (
+                  <>
+                    <img
+                      src={getOptimizedCardImageUrl(set.bgImage, 360) || null}
+                      loading="lazy"
+                      decoding="async"
+                      alt=""
+                      className="absolute inset-0 w-full h-full object-cover object-center opacity-15 grayscale group-hover:grayscale-0 group-hover:opacity-25 transition-all duration-300 pointer-events-none"
+                    />
+                    <div className="absolute inset-0 bg-gradient-to-t from-[#1E1E1E] via-[#1E1E1E]/75 to-transparent pointer-events-none" />
+                  </>
+                )}
+                <div className="relative z-10 flex items-start justify-between gap-2">
+                  <span className="text-xs font-black text-white group-hover:text-orange-400 transition-colors uppercase italic leading-snug line-clamp-2">
+                    {set.label}
+                  </span>
+                  <ChevronRight size={15} className="text-gray-600 group-hover:text-orange-400 shrink-0 mt-0.5 transition-colors" />
+                </div>
+                <div className="relative z-10 space-y-1.5">
+                  <div className="flex items-center justify-between text-[10px] font-black">
+                    <span className="text-gray-400">{set.owned}/{set.total}</span>
+                    <span className="text-orange-400">{set.pct}%</span>
+                  </div>
+                  <div className="w-full h-1.5 bg-black/50 rounded-full overflow-hidden border border-white/5">
+                    <div className="h-full bg-gradient-to-r from-orange-500 to-amber-400" style={{ width: `${set.pct}%` }} />
+                  </div>
+                </div>
+              </button>
+            ))}
+          </div>
+        </section>
+      )}
+
+      {/* Almost Complete Sets */}
+      {almostCompleteSets.length > 0 && onOpenSet && (
+        <section className="space-y-3">
+          <div className="flex items-center justify-between px-1">
+            <h3 className="text-sm font-black text-white uppercase tracking-tight italic">
+              {lang === 'es' ? 'Más cerca de completar' : 'Closest to completion'}
+            </h3>
+            <span className="text-[9px] font-black text-emerald-400 bg-emerald-500/10 border border-emerald-500/20 px-2 py-0.5 rounded-full uppercase tracking-wider">
+              {lang === 'es' ? 'Top progreso' : 'Top progress'}
+            </span>
+          </div>
+          <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
+            {almostCompleteSets.map((set) => {
+              const missingCount = Math.max(0, set.total - set.owned);
+              return (
+                <div
+                  key={`almost-${set.id}`}
+                  className="bg-[#1E1E1E] border border-white/5 hover:border-white/15 rounded-2xl p-4 flex flex-col justify-between gap-3 shadow-lg transition-colors"
+                >
+                  <div className="space-y-1">
+                    <div className="flex items-center justify-between gap-2">
+                      <span className="text-xs font-black text-white uppercase italic truncate">{set.label}</span>
+                      <span className="text-xs font-black text-emerald-400 shrink-0">{set.pct}%</span>
+                    </div>
+                    <div className="w-full h-1.5 bg-black/50 rounded-full overflow-hidden border border-white/5">
+                      <div className="h-full bg-gradient-to-r from-emerald-500 to-teal-400" style={{ width: `${set.pct}%` }} />
+                    </div>
+                  </div>
+                  <div className="flex items-center justify-between gap-2 pt-1">
+                    <span className="text-[10px] font-bold text-gray-400 uppercase tracking-wider">
+                      {lang === 'es' ? `Faltan ${missingCount}` : `${missingCount} missing`}
+                    </span>
+                    <button
+                      onClick={() => onOpenSet(set.id, true)}
+                      className="px-2.5 py-1 rounded-lg bg-orange-500/15 hover:bg-orange-500 text-orange-400 hover:text-white border border-orange-500/30 text-[10px] font-black uppercase tracking-wider transition-all"
+                    >
+                      {lang === 'es' ? 'Ver faltantes' : 'See missing'}
+                    </button>
+                  </div>
+                </div>
+              );
+            })}
+          </div>
+        </section>
       )}
 
       {/* Recently Added Section Moved Here */}
@@ -6704,27 +6829,29 @@ const WantsIcon = ({ active, size = 24 }: { active?: boolean, size?: number }) =
       { id: 'collection', icon: CollectionIcon, label: t.collection },
       { id: 'wants', icon: WantsIcon, label: t.wants },
       { id: 'search', icon: SearchIcon, label: t.search },
-      { id: 'career', icon: CareerIcon, label: t.career || 'Career' },
-      { id: 'stats', icon: StatsIcon, label: t.stats },
+      { id: 'career', icon: CareerIcon, label: lang === 'es' ? 'Competitivo' : 'Competitive' },
     ];
 
     return (
       <>
-        {/* Mobile & Tablet Bottom Navigation (< lg) */}
+        {/* Mobile & Tablet Bottom Navigation (< lg) - 5 clean pillars */}
         <nav className="lg:hidden fixed bottom-0 left-0 right-0 bg-[#1E1E1E]/90 backdrop-blur-xl border-t border-white/5 px-2 py-3 z-50 flex justify-between items-center w-full mx-auto rounded-t-3xl shadow-[0_-4px_20px_rgba(0,0,0,0.5)] sm:max-w-none sm:rounded-none">
-          {navTabs.map((tab) => (
-            <button
-              key={tab.id}
-              id={`tour-nav-${tab.id}`}
-              onClick={() => handleTabChange(tab.id)}
-              className={`flex flex-1 flex-col items-center justify-center gap-1 transition-colors px-1 ${activeTab === tab.id ? 'text-orange-500' : 'text-white/70'}`}
-            >
-              <div className={`transition-all duration-300 ${activeTab === tab.id ? 'scale-110' : ''}`}>
-                <tab.icon size={24} active={activeTab === tab.id} />
-              </div>
-              <span className="text-[8px] sm:text-[9px] font-black uppercase tracking-wider text-center line-clamp-1">{tab.label}</span>
-            </button>
-          ))}
+          {navTabs.map((tab) => {
+            const isActive = activeTab === tab.id || (tab.id === 'home' && activeTab === 'stats');
+            return (
+              <button
+                key={tab.id}
+                id={`tour-nav-${tab.id}`}
+                onClick={() => handleTabChange(tab.id)}
+                className={`flex flex-1 flex-col items-center justify-center gap-1 transition-colors px-1 ${isActive ? 'text-orange-500' : 'text-white/70'}`}
+              >
+                <div className={`transition-all duration-300 ${isActive ? 'scale-110' : ''}`}>
+                  <tab.icon size={24} active={isActive} />
+                </div>
+                <span className="text-[9px] sm:text-[10px] font-black uppercase tracking-wider text-center line-clamp-1">{tab.label}</span>
+              </button>
+            );
+          })}
         </nav>
 
         {/* Desktop Left Sidebar (lg+) */}
@@ -6773,6 +6900,25 @@ const WantsIcon = ({ active, size = 24 }: { active?: boolean, size?: number }) =
                 </button>
               );
             })}
+
+            <div className="my-2 border-t border-white/5" />
+
+            <button
+              onClick={() => handleTabChange('stats')}
+              title={t.stats}
+              className={`flex flex-col xl:flex-row items-center justify-center xl:justify-start gap-1 xl:gap-3 px-2 xl:px-3.5 py-2.5 xl:py-3 rounded-2xl border transition-all ${
+                activeTab === 'stats'
+                  ? 'bg-orange-500/15 border-orange-500/30 text-orange-400 shadow-sm'
+                  : 'bg-transparent border-transparent text-gray-400 hover:bg-white/5 hover:text-white'
+              }`}
+            >
+              <div className={`transition-transform duration-200 shrink-0 ${activeTab === 'stats' ? 'scale-105' : ''}`}>
+                <StatsIcon size={22} active={activeTab === 'stats'} />
+              </div>
+              <span className="text-[9px] xl:text-xs font-black uppercase tracking-wider truncate">
+                {t.stats}
+              </span>
+            </button>
           </nav>
 
           <div className="pt-4 border-t border-white/5 flex items-center justify-center xl:justify-between px-2">
@@ -8242,6 +8388,93 @@ export default function TrackerApp() {
     }
   };
 
+  const handleBulkAddCardsToWantsList = async (listId: string, cardIdsToAdd: string[]): Promise<{ added: number; skippedLimit: number; alreadyPresent: number }> => {
+    const list = wantsLists.find(l => l.id === listId);
+    if (!list) return { added: 0, skippedLimit: 0, alreadyPresent: 0 };
+
+    const existingSet = new Set(list.cardIds);
+    const updatedCardIds = [...list.cardIds];
+    let added = 0;
+    let skippedLimit = 0;
+    let alreadyPresent = 0;
+
+    for (const id of cardIdsToAdd) {
+      if (existingSet.has(id)) {
+        alreadyPresent++;
+        continue;
+      }
+      if (updatedCardIds.length >= 50) {
+        skippedLimit++;
+        continue;
+      }
+      updatedCardIds.push(id);
+      existingSet.add(id);
+      added++;
+    }
+
+    if (added > 0) {
+      if (user && !isQuotaExceeded && !listId.startsWith('list_')) {
+        try {
+          await updateDoc(doc(db, 'lists', listId), {
+            cardIds: updatedCardIds,
+            updatedAt: serverTimestamp()
+          });
+        } catch (e: any) {
+          handleFirestoreError(e, OperationType.UPDATE, 'lists');
+        }
+      } else {
+        const updatedLists = wantsLists.map(l => l.id === listId ? { ...l, cardIds: updatedCardIds } : l);
+        setWantsLists(updatedLists);
+        safeStorage.setItem('wantsLists', JSON.stringify(updatedLists));
+      }
+    }
+
+    return { added, skippedLimit, alreadyPresent };
+  };
+
+  const handleCreateWantsListWithCards = async (name: string, cardIdsToAdd: string[]): Promise<{ added: number; skippedLimit: number } | null> => {
+    const currentWantsLists = wantsLists.filter(l => l.gameType === gameType || (!l.gameType && gameType === 'masters'));
+    if (currentWantsLists.length >= 10) {
+      alert(lang === 'es' ? 'Has alcanzado el límite de 10 listas de Wants en este formato.' : 'You have reached the 10 Wants lists limit for this format.');
+      return null;
+    }
+    const uniqueIds = Array.from(new Set(cardIdsToAdd));
+    const sliced = uniqueIds.slice(0, 50);
+    const skippedLimit = Math.max(0, uniqueIds.length - 50);
+
+    const newListData = {
+      ownerId: user?.uid || 'local',
+      name: name.trim(),
+      description: '',
+      cardIds: sliced,
+      acquiredCardIds: [] as string[],
+      gameType,
+      createdAt: serverTimestamp(),
+      updatedAt: serverTimestamp()
+    };
+
+    if (user && !isQuotaExceeded) {
+      try {
+        await addDoc(collection(db, 'lists'), newListData);
+      } catch (e: any) {
+        handleFirestoreError(e, OperationType.CREATE, 'lists');
+      }
+    } else {
+      const localId = 'list_' + Date.now();
+      const fullList: WantsList = {
+        ...newListData,
+        id: localId,
+        createdAt: new Date().toISOString(),
+        updatedAt: new Date().toISOString()
+      };
+      const updated = [...wantsLists, fullList];
+      setWantsLists(updated);
+      safeStorage.setItem('wantsLists', JSON.stringify(updated));
+    }
+
+    return { added: sliced.length, skippedLimit };
+  };
+
   const getCardWantedQty = (list: WantsList, cardId: string) => {
     if (collectionGoal === 'player') {
       if (list.cardQuantities?.[cardId] !== undefined) {
@@ -8893,6 +9126,218 @@ export default function TrackerApp() {
     } catch (e) {
       console.error('Sharing failed, fallback to copy link', e);
       handleCopyWantsLink(list.id);
+    } finally {
+      setIsExportingImage(false);
+    }
+  };
+
+  const generateHavesCanvas = async (havesItems: { card: Card; extraQty: number }[], title: string): Promise<HTMLCanvasElement | null> => {
+    const listedItems = havesItems.slice(0, 50);
+    if (listedItems.length === 0) return null;
+
+    const imgPromises = listedItems.map(({ card }) => {
+      return new Promise<{ id: string; img: HTMLImageElement | null }>(async (resolve) => {
+        const urlAttempts: string[] = [];
+        if (card.imageUrl) urlAttempts.push(card.imageUrl);
+        const code = card.cardNumber || '';
+        if (code) {
+          const base = code.split('_')[0];
+          if (gameType === 'fusion') {
+            urlAttempts.push(`https://www.dbs-cardgame.com/fw/images/cards/card/en/${base}.webp`);
+            urlAttempts.push(`https://www.dbs-cardgame.com/fw/images/cards/card/en/${base}_f.webp`);
+          } else {
+            urlAttempts.push(`https://www.dbs-cardgame.com/images/cardlist/cardimg/${base}.png`);
+          }
+        }
+        for (const rawUrl of urlAttempts) {
+          const cleanUrl = rawUrl.trim();
+          if (!cleanUrl) continue;
+          try {
+            const img = await new Promise<HTMLImageElement>((res, rej) => {
+              const image = new Image();
+              image.crossOrigin = 'anonymous';
+              image.onload = () => res(image);
+              image.onerror = () => rej();
+              image.src = `https://images.weserv.nl/?url=${encodeURIComponent(cleanUrl)}&w=300&output=webp`;
+            });
+            resolve({ id: card.id, img });
+            return;
+          } catch {
+            try {
+              const img = await new Promise<HTMLImageElement>((res, rej) => {
+                const image = new Image();
+                image.crossOrigin = 'anonymous';
+                image.onload = () => res(image);
+                image.onerror = () => rej();
+                image.src = cleanUrl;
+              });
+              resolve({ id: card.id, img });
+              return;
+            } catch {
+              // try next fallback
+            }
+          }
+        }
+        resolve({ id: card.id, img: null });
+      });
+    });
+
+    const resolvedImgs = await Promise.all(imgPromises);
+    const imgMap = new Map(resolvedImgs.map(item => [item.id, item.img]));
+
+    const cardWidth = 150;
+    const cardHeight = 210;
+    const cardGap = 20;
+    const cols = Math.min(5, listedItems.length);
+    const rows = Math.ceil(listedItems.length / cols);
+
+    const padding = 40;
+    const headerHeight = 120;
+    const footerHeight = 60;
+
+    const width = Math.max(560, cols * cardWidth + (cols - 1) * cardGap + padding * 2);
+    const height = headerHeight + (rows * cardHeight) + ((rows - 1) * cardGap) + footerHeight + padding * 2;
+
+    const canvas = document.createElement('canvas');
+    canvas.width = width;
+    canvas.height = height;
+    const ctx = canvas.getContext('2d');
+    if (!ctx) return null;
+
+    ctx.fillStyle = '#0F1115';
+    ctx.fillRect(0, 0, width, height);
+
+    ctx.strokeStyle = 'rgba(255, 255, 255, 0.03)';
+    ctx.lineWidth = 1;
+    for (let i = 0; i < width; i += 30) {
+      ctx.beginPath(); ctx.moveTo(i, 0); ctx.lineTo(i, height); ctx.stroke();
+    }
+    for (let j = 0; j < height; j += 30) {
+      ctx.beginPath(); ctx.moveTo(0, j); ctx.lineTo(width, j); ctx.stroke();
+    }
+
+    const grad = ctx.createLinearGradient(0, 0, width, 0);
+    grad.addColorStop(0, '#10b981');
+    grad.addColorStop(1, '#0d9488');
+    ctx.fillStyle = grad;
+    ctx.fillRect(padding, padding, width - padding * 2, 80);
+
+    ctx.fillStyle = '#FFFFFF';
+    ctx.font = 'bold 22px system-ui, -apple-system, sans-serif';
+    ctx.textAlign = 'left';
+    ctx.textBaseline = 'middle';
+    ctx.fillText(title.toUpperCase(), padding + 20, padding + 40);
+
+    const totalExtraCopies = listedItems.reduce((sum, item) => sum + item.extraQty, 0);
+    ctx.font = 'bold 14px system-ui, -apple-system, sans-serif';
+    ctx.textAlign = 'right';
+    ctx.fillText(`${listedItems.length} CARTAS • ${totalExtraCopies} COPIAS`, width - padding - 20, padding + 40);
+
+    listedItems.forEach(({ card, extraQty }, idx) => {
+      const col = idx % cols;
+      const row = Math.floor(idx / cols);
+      const x = padding + col * (cardWidth + cardGap);
+      const y = padding + headerHeight + row * (cardHeight + cardGap) + 10;
+
+      ctx.fillStyle = 'rgba(255, 255, 255, 0.03)';
+      ctx.fillRect(x, y, cardWidth, cardHeight);
+      ctx.strokeStyle = 'rgba(255, 255, 255, 0.08)';
+      ctx.lineWidth = 1;
+      ctx.strokeRect(x, y, cardWidth, cardHeight);
+
+      const img = imgMap.get(card.id);
+      if (img) {
+        ctx.drawImage(img, x, y, cardWidth, cardHeight);
+      } else {
+        ctx.fillStyle = '#6B7280';
+        ctx.font = 'bold 12px monospace';
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        ctx.fillText(card.cardNumber, x + cardWidth / 2, y + cardHeight / 2);
+      }
+
+      // Extra copies badge
+      ctx.fillStyle = '#10B981';
+      ctx.strokeStyle = '#34D399';
+      ctx.lineWidth = 1.5;
+      const pillX = x + 8;
+      const pillY = y + 8;
+      const pillW = 38;
+      const pillH = 20;
+      ctx.beginPath();
+      if (ctx.roundRect) ctx.roundRect(pillX, pillY, pillW, pillH, 6);
+      else ctx.rect(pillX, pillY, pillW, pillH);
+      ctx.fill();
+      ctx.stroke();
+
+      ctx.fillStyle = '#FFFFFF';
+      ctx.font = 'bold 11px monospace';
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.fillText(`×${extraQty}`, pillX + pillW / 2, pillY + pillH / 2);
+
+      ctx.fillStyle = 'rgba(0, 0, 0, 0.78)';
+      ctx.fillRect(x, y + cardHeight - 22, cardWidth, 22);
+      ctx.fillStyle = '#FFFFFF';
+      ctx.font = '9px monospace';
+      ctx.fillText(card.cardNumber, x + cardWidth / 2, y + cardHeight - 11);
+    });
+
+    ctx.fillStyle = '#6B7280';
+    ctx.font = 'italic 11px system-ui, -apple-system, sans-serif';
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    ctx.fillText('DRAGON BALL SUPER TCG TRACKER APP • HAVES / TRADE LIST', width / 2, height - padding - 15);
+
+    return canvas;
+  };
+
+  const exportHavesAsImage = async (havesItems: { card: Card; extraQty: number }[], title: string) => {
+    if (havesItems.length === 0) return;
+    setIsExportingImage(true);
+    try {
+      const canvas = await generateHavesCanvas(havesItems, title);
+      if (!canvas) return;
+      const link = document.createElement('a');
+      link.download = `${title.replace(/[^a-z0-9]+/gi, '_').toLowerCase()}_haves.png`;
+      link.href = canvas.toDataURL('image/png');
+      link.click();
+    } catch (e) {
+      console.error(e);
+      alert(lang === 'es' ? 'Error al generar la imagen de sobrantes.' : 'Error generating haves image.');
+    } finally {
+      setIsExportingImage(false);
+    }
+  };
+
+  const shareHavesAsImage = async (havesItems: { card: Card; extraQty: number }[], title: string) => {
+    if (havesItems.length === 0) return;
+    setIsExportingImage(true);
+    try {
+      const canvas = await generateHavesCanvas(havesItems, title);
+      if (!canvas) return;
+      canvas.toBlob(async (blob) => {
+        if (!blob) return;
+        const file = new File([blob], `${title.replace(/[^a-z0-9]+/gi, '_').toLowerCase()}_haves.png`, { type: 'image/png' });
+        if (navigator.canShare && navigator.canShare({ files: [file] })) {
+          try {
+            await navigator.share({
+              files: [file],
+              title,
+              text: lang === 'es' ? `¡Mira mis cartas sobrantes (${title})!` : `Check out my trade extras (${title})!`,
+            });
+            return;
+          } catch {
+            // fallback to download
+          }
+        }
+        const link = document.createElement('a');
+        link.download = file.name;
+        link.href = URL.createObjectURL(blob);
+        link.click();
+      }, 'image/png');
+    } catch (e) {
+      console.error(e);
     } finally {
       setIsExportingImage(false);
     }
@@ -10279,6 +10724,176 @@ export default function TrackerApp() {
     const pct = total > 0 ? Math.min(100, Math.round((owned / total) * 100)) : 0;
     return { total, owned, pct, rawCount: scopedExpansionCards.length };
   }, [activeTab, filters.expansion, scopedExpansionCards, exactInventoryMap, collectionGoal]);
+
+  // Block C: Competitive sub-tabs, Wants/Haves sub-tabs, Recent sets & Send-to-Wants modal
+  const [competitiveSubTab, setCompetitiveSubTab] = useState<'career' | 'matches' | 'turtle'>('career');
+  const [wantsSubTab, setWantsSubTab] = useState<'wants' | 'haves'>('wants');
+  const [havesSearchQuery, setHavesSearchQuery] = useState('');
+  const [isSendMissingToWantsOpen, setIsSendMissingToWantsOpen] = useState(false);
+  const [sendToWantsFeedback, setSendToWantsFeedback] = useState<string | null>(null);
+
+  const [recentSetIds, setRecentSetIds] = useState<string[]>(() => {
+    try {
+      const raw = safeStorage.getItem(`recentSets_${gameType}`);
+      const parsed = raw ? JSON.parse(raw) : [];
+      return Array.isArray(parsed) ? parsed.slice(0, 3) : [];
+    } catch {
+      return [];
+    }
+  });
+
+  useEffect(() => {
+    try {
+      const raw = safeStorage.getItem(`recentSets_${gameType}`);
+      const parsed = raw ? JSON.parse(raw) : [];
+      setRecentSetIds(Array.isArray(parsed) ? parsed.slice(0, 3) : []);
+    } catch {
+      setRecentSetIds([]);
+    }
+  }, [gameType]);
+
+  useEffect(() => {
+    if (activeTab === 'collection' && filters.expansion !== 'Todos') {
+      setRecentSetIds(prev => {
+        const next = [filters.expansion, ...prev.filter(id => id !== filters.expansion)].slice(0, 3);
+        safeStorage.setItem(`recentSets_${gameType}`, JSON.stringify(next));
+        return next;
+      });
+    }
+  }, [activeTab, filters.expansion, gameType]);
+
+  const openSetDirectly = useCallback((setId: string, onlyMissing = false) => {
+    let parentGroupCat = '';
+    let parentItemLabel = '';
+    const searchInItems = (items: any[], groupCat: string, topLabel: string | null): boolean => {
+      for (const item of items) {
+        if (item.id === setId) {
+          parentGroupCat = groupCat;
+          parentItemLabel = topLabel || item.label;
+          return true;
+        }
+        if (item.subItems && searchInItems(item.subItems, groupCat, topLabel || item.label)) {
+          return true;
+        }
+      }
+      return false;
+    };
+    for (const g of currentGroups) {
+      if (g.items && searchInItems(g.items, g.category, null)) break;
+    }
+
+    const targetCategory = currentCategories.find(c => c.categories.includes(parentGroupCat));
+    startTransition(() => {
+      setActiveTab('collection');
+      if (targetCategory) {
+        setCurrentCollectionCategory(targetCategory.id);
+        if (['Coleccionismo', 'Store Events', 'Championship'].includes(parentGroupCat)) {
+          setCurrentCollectionSubCategory(parentItemLabel);
+        } else {
+          setCurrentCollectionSubCategory(parentGroupCat);
+        }
+      } else {
+        setCurrentCollectionCategory(null);
+        setCurrentCollectionSubCategory(null);
+      }
+      setFilters(createDefaultFilters(setId));
+      if (onlyMissing) {
+        setFilters(prev => ({ ...prev, expansion: setId, owned: 'not-owned' }));
+      }
+      setCollectionAltMode('all');
+      setSearchQuery('');
+    });
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  }, [currentGroups, currentCategories]);
+
+  // Pre-compute Dashboard "Continue collecting" & "Closest to completion" sets (only on Home tab)
+  const { recentSetSummaries, almostCompleteSets } = useMemo(() => {
+    if (activeTab !== 'home' || cards.length === 0) {
+      return { recentSetSummaries: [] as DashboardSetSummary[], almostCompleteSets: [] as DashboardSetSummary[] };
+    }
+
+    const leafSetMap = new Map<string, { id: string; label: string; locked?: boolean }>();
+    const collectLeaves = (items: any[]) => {
+      for (const item of items) {
+        if (item.subItems && item.subItems.length > 0) {
+          collectLeaves(item.subItems);
+        } else if (item.id && !item.locked) {
+          leafSetMap.set(item.id, { id: item.id, label: item.label, locked: item.locked });
+        }
+      }
+    };
+    for (const group of currentGroups) {
+      if (group.items) collectLeaves(group.items);
+    }
+
+    const buildSummary = (id: string, label: string): DashboardSetSummary | null => {
+      const setCards = cachedCategoryCards.setMap.get(id + '_sub') || cachedCategoryCards.setMap.get(id) || [];
+      if (setCards.length === 0) return null;
+      const { total, owned } = getDeduplicatedStats(setCards, exactInventoryMap, collectionGoal);
+      if (total === 0) return null;
+      const pct = Math.min(100, Math.round((owned / total) * 100));
+      const bgImage = SET_BG[id] || setCards[0]?.imageUrl;
+      return { id, label, owned, total, pct, bgImage };
+    };
+
+    const recent: DashboardSetSummary[] = [];
+    for (const id of recentSetIds) {
+      const leaf = leafSetMap.get(id);
+      const label = leaf?.label || getExpansionName(id);
+      const summary = buildSummary(id, label);
+      if (summary) recent.push(summary);
+    }
+
+    const candidates: DashboardSetSummary[] = [];
+    leafSetMap.forEach((leaf) => {
+      if (leaf.id === 'FP' || leaf.id === 'ENM' || leaf.id === 'ENM_FW') return;
+      const summary = buildSummary(leaf.id, leaf.label);
+      if (summary && summary.total >= 5 && summary.pct > 0 && summary.pct < 100) {
+        candidates.push(summary);
+      }
+    });
+    candidates.sort((a, b) => b.pct - a.pct || (a.total - a.owned) - (b.total - b.owned));
+
+    return {
+      recentSetSummaries: recent.slice(0, 3),
+      almostCompleteSets: candidates.slice(0, 3),
+    };
+  }, [activeTab, cards.length, currentGroups, cachedCategoryCards, exactInventoryMap, collectionGoal, recentSetIds]);
+
+  // All duplicate/extra cards available for trade (Haves)
+  const allHavesItems = useMemo(() => {
+    if (activeTab !== 'wants' || wantsSubTab !== 'haves') return [] as { card: Card; extraQty: number; totalQty: number }[];
+    const q = havesSearchQuery.trim().toLowerCase();
+    const list: { card: Card; extraQty: number; totalQty: number }[] = [];
+    for (const card of cards) {
+      const qty = ownedCardQuantities.get(card.id) || 0;
+      const target = getTargetQuantity(card, collectionGoal);
+      if (qty > target) {
+        if (q.length >= 2) {
+          const hit = card.name.toLowerCase().includes(q) || card.cardNumber.toLowerCase().includes(q) || (card.expansion || '').toLowerCase().includes(q);
+          if (!hit) continue;
+        }
+        list.push({ card, extraQty: qty - target, totalQty: qty });
+      }
+    }
+    return list.sort((a, b) => {
+      const rDiff = getRarityRank(a.card.rarity) - getRarityRank(b.card.rarity);
+      if (rDiff !== 0) return rDiff;
+      return b.extraQty - a.extraQty;
+    });
+  }, [activeTab, wantsSubTab, havesSearchQuery, cards, ownedCardQuantities, collectionGoal, getRarityRank]);
+
+  // Missing cards within the current filtered Collection set view (for "Send missing to Wants")
+  const missingVisibleCardIds = useMemo(() => {
+    if (activeTab !== 'collection' || filters.expansion === 'Todos') return [] as string[];
+    const ids: string[] = [];
+    for (const card of filteredCards) {
+      const qty = ownedCardQuantities.get(card.id) || 0;
+      const target = getTargetQuantity(card, collectionGoal);
+      if (qty < target) ids.push(card.id);
+    }
+    return ids;
+  }, [activeTab, filters.expansion, filteredCards, ownedCardQuantities, collectionGoal]);
 
   const availableOptions = useMemo(() => {
     if (activeTab !== 'collection' && activeTab !== 'search') {
@@ -12867,6 +13482,10 @@ export default function TrackerApp() {
               toggleCardSelection={toggleCardSelection}
               isInventoryLoading={isInventoryLoading}
               gameType={gameType}
+              recentSets={recentSetSummaries}
+              almostCompleteSets={almostCompleteSets}
+              onOpenSet={openSetDirectly}
+              onOpenStats={() => handleTabChange('stats')}
             />
           </div>
         )}
@@ -13446,16 +14065,44 @@ export default function TrackerApp() {
                         </span>
                       </div>
 
-                      <button
-                        onClick={() => setFilters(prev => ({ ...prev, owned: prev.owned === 'not-owned' ? 'all' : 'not-owned' }))}
-                        className={`px-2.5 py-1 rounded-lg text-[10px] font-black uppercase tracking-wider border transition-all shrink-0 ${
-                          filters.owned === 'not-owned'
-                            ? 'bg-orange-500 text-white border-orange-400 shadow-sm shadow-orange-500/20'
-                            : 'bg-white/5 text-gray-400 border-white/10 hover:text-white hover:bg-white/10'
-                        }`}
-                      >
-                        {lang === 'es' ? 'Solo faltan' : 'Missing only'}
-                      </button>
+                      <div className="flex items-center gap-1.5 shrink-0">
+                        {filters.owned === 'duplicates' && filteredCards.length > 0 && (
+                          <button
+                            disabled={isExportingImage}
+                            onClick={() => {
+                              const items = filteredCards
+                                .map(c => ({ card: c, extraQty: Math.max(0, (ownedCardQuantities.get(c.id) || 0) - getTargetQuantity(c, collectionGoal)) }))
+                                .filter(x => x.extraQty > 0);
+                              exportHavesAsImage(items, `${getExpansionName(filters.expansion)} - Haves`);
+                            }}
+                            className="inline-flex items-center gap-1 px-2 py-1 rounded-lg text-[10px] font-black uppercase tracking-wider border bg-emerald-500/15 text-emerald-400 border-emerald-500/30 hover:bg-emerald-500 hover:text-white transition-all disabled:opacity-50"
+                            title={lang === 'es' ? 'Exportar sobrantes como imagen PNG' : 'Export extras as PNG image'}
+                          >
+                            {isExportingImage ? <RefreshCw size={11} className="animate-spin" /> : <Download size={11} />}
+                            <span>Haves</span>
+                          </button>
+                        )}
+                        {missingVisibleCardIds.length > 0 && filters.owned !== 'duplicates' && (
+                          <button
+                            onClick={() => setIsSendMissingToWantsOpen(true)}
+                            className="inline-flex items-center gap-1 px-2 py-1 rounded-lg text-[10px] font-black uppercase tracking-wider border bg-white/5 text-gray-400 border-white/10 hover:text-orange-400 hover:border-orange-500/30 hover:bg-orange-500/10 transition-all"
+                            title={lang === 'es' ? 'Añadir cartas faltantes visibles a una lista de Wants' : 'Add visible missing cards to a Wants list'}
+                          >
+                            <ListTodo size={11} />
+                            <span>+Wants</span>
+                          </button>
+                        )}
+                        <button
+                          onClick={() => setFilters(prev => ({ ...prev, owned: prev.owned === 'not-owned' ? 'all' : 'not-owned' }))}
+                          className={`px-2.5 py-1 rounded-lg text-[10px] font-black uppercase tracking-wider border transition-all shrink-0 ${
+                            filters.owned === 'not-owned'
+                              ? 'bg-orange-500 text-white border-orange-400 shadow-sm shadow-orange-500/20'
+                              : 'bg-white/5 text-gray-400 border-white/10 hover:text-white hover:bg-white/10'
+                          }`}
+                        >
+                          {lang === 'es' ? 'Solo faltan' : 'Missing only'}
+                        </button>
+                      </div>
                     </div>
                   </div>
 
@@ -14154,115 +14801,281 @@ export default function TrackerApp() {
               // --- DIRECTORY/LIST DIRECTORY VIEW ---
               (() => {
                 const currentWantsLists = wantsLists.filter(l => l.gameType === gameType || (!l.gameType && gameType === 'masters'));
+                const havesExportTitle = havesSearchQuery.trim()
+                  ? `${lang === 'es' ? 'Sobrantes' : 'Haves'} - ${havesSearchQuery.trim().toUpperCase()}`
+                  : (lang === 'es' ? `Sobrantes ${gameType === 'fusion' ? 'Fusion World' : 'Masters'}` : `${gameType === 'fusion' ? 'Fusion World' : 'Masters'} Haves`);
                 return (
-                  <div className="space-y-6 animate-fade-in">
-                    <div className="bg-[#1E1E1E]/50 border border-white/5 rounded-3xl p-6 backdrop-blur-xl relative overflow-hidden flex flex-col sm:flex-row items-center justify-between gap-6">
-                      <div className="text-center sm:text-left">
-                        <h2 className="text-2xl font-black text-white italic tracking-tight uppercase mb-2 flex flex-wrap items-center gap-2.5 justify-center sm:justify-start">
-                          <span>{lang === 'es' ? 'TUS LISTAS' : 'YOUR LISTS'}</span>
-                          <span className="text-[11px] not-italic bg-orange-500/10 text-orange-400 border border-orange-500/20 px-2.5 py-0.5 rounded-lg font-mono tracking-normal font-bold">
-                            {currentWantsLists.length}/10
-                          </span>
-                        </h2>
-                        <p className="text-gray-400 text-sm max-w-sm leading-relaxed">
-                          {lang === 'es'
-                            ? 'Crea listas personalizadas de rarezas, personajes o metas específicas para hacerles seguimiento físico y compartirlas.'
-                            : 'Create personalized lists (wants, priorities, or specific characters) to track acquisitions physically and export high-fidelity collages.'}
-                        </p>
-                      </div>
+                  <div className="space-y-5 animate-fade-in">
+                    {/* Wants / Haves Segmented Switcher */}
+                    <div className="bg-[#1E1E1E]/80 border border-white/10 p-1 rounded-2xl grid grid-cols-2 gap-1 max-w-md mx-auto sm:mx-0">
                       <button
-                        onClick={() => setIsWantsCreateModalOpen(true)}
-                        className="bg-orange-500 hover:bg-orange-600 text-white font-black text-xs uppercase tracking-widest px-6 py-4 rounded-2xl transition-all shadow-md active:scale-95 flex items-center gap-2 shrink-0 border border-orange-400/20"
+                        onClick={() => setWantsSubTab('wants')}
+                        className={`py-2.5 px-3 rounded-xl text-xs font-black uppercase tracking-wider transition-all flex items-center justify-center gap-2 ${
+                          wantsSubTab === 'wants'
+                            ? 'bg-orange-500 text-white shadow-md shadow-orange-500/20'
+                            : 'text-gray-400 hover:text-white hover:bg-white/5'
+                        }`}
                       >
-                        <Plus size={16} />
-                        <span>{lang === 'es' ? 'CREAR LISTA' : 'CREATE LIST'}</span>
+                        <ListTodo size={14} />
+                        <span>{lang === 'es' ? 'Mis Wants' : 'My Wants'}</span>
+                        <span className={`text-[10px] px-1.5 py-0.5 rounded-md font-mono ${wantsSubTab === 'wants' ? 'bg-black/20 text-white' : 'bg-white/5 text-gray-500'}`}>
+                          {currentWantsLists.length}
+                        </span>
+                      </button>
+                      <button
+                        onClick={() => setWantsSubTab('haves')}
+                        className={`py-2.5 px-3 rounded-xl text-xs font-black uppercase tracking-wider transition-all flex items-center justify-center gap-2 ${
+                          wantsSubTab === 'haves'
+                            ? 'bg-emerald-500 text-white shadow-md shadow-emerald-500/20'
+                            : 'text-gray-400 hover:text-white hover:bg-white/5'
+                        }`}
+                      >
+                        <Layers size={14} />
+                        <span>{lang === 'es' ? 'Sobrantes (Haves)' : 'Extras (Haves)'}</span>
+                        {wantsSubTab === 'haves' && (
+                          <span className="text-[10px] px-1.5 py-0.5 rounded-md font-mono bg-black/20 text-white">
+                            {allHavesItems.length}
+                          </span>
+                        )}
                       </button>
                     </div>
 
-                    {currentWantsLists.length > 0 ? (
-                      <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                        {currentWantsLists.map((list) => {
-                          const totalCards = list.cardIds.length;
-                          const acquiredCards = list.cardIds.filter(id => isCardFullyAcquired(list, id)).length;
-                          
-                          const totalWantedQty = list.cardIds.reduce((sum, id) => sum + getCardWantedQty(list, id), 0);
-                          const totalAcquiredQty = list.cardIds.reduce((sum, id) => sum + getCardAcquiredQty(list, id), 0);
-                          const progressPercent = totalWantedQty > 0 ? Math.min(100, (totalAcquiredQty / totalWantedQty) * 100) : 0;
-                          
-                          const progress = totalCards > 0 ? Math.min(100, (acquiredCards / totalCards) * 100) : 0;
-
-                          return (
-                            <div
-                              key={list.id}
-                              onClick={() => {
-                                setActiveWantsListId(list.id);
-                                setWantsSearchQuery('');
-                              }}
-                              className="bg-[#1E1E1E]/50 border border-white/5 rounded-3xl p-5 hover:border-white/10 hover:bg-[#1E1E1E]/75 transition-all text-left flex flex-col justify-between relative cursor-pointer group/list-row overflow-hidden pb-6"
+                    {wantsSubTab === 'haves' ? (
+                      <div className="space-y-5">
+                        {/* Haves Header & PNG Export */}
+                        <div className="bg-[#1E1E1E]/50 border border-emerald-500/20 rounded-3xl p-5 sm:p-6 backdrop-blur-xl relative overflow-hidden flex flex-col sm:flex-row items-center justify-between gap-5">
+                          <div className="text-center sm:text-left">
+                            <h2 className="text-xl sm:text-2xl font-black text-white italic tracking-tight uppercase mb-1.5 flex flex-wrap items-center gap-2.5 justify-center sm:justify-start">
+                              <span>{lang === 'es' ? 'TUS SOBRANTES (HAVES)' : 'YOUR EXTRAS (HAVES)'}</span>
+                              <span className="text-[11px] not-italic bg-emerald-500/15 text-emerald-400 border border-emerald-500/30 px-2.5 py-0.5 rounded-lg font-mono tracking-normal font-bold">
+                                {allHavesItems.length}
+                              </span>
+                            </h2>
+                            <p className="text-gray-400 text-xs sm:text-sm max-w-md leading-relaxed">
+                              {collectionGoal === 'player'
+                                ? (lang === 'es'
+                                    ? 'Cartas con más copias de las necesarias para tu playset (>4 en cartas normales, >1 en Líderes/SCR). Expórtalas en PNG para intercambios.'
+                                    : 'Cards with extra copies beyond your playset (>4 standard, >1 Leaders/SCR). Export as PNG for trading.')
+                                : (lang === 'es'
+                                    ? 'Cartas repetidas con más de 1 copia en tu colección. Filtra por set o nombre y compártelas como collage PNG.'
+                                    : 'Duplicate cards with more than 1 copy in your collection. Filter by set or name and share as a PNG collage.')}
+                            </p>
+                            {allHavesItems.length > 50 && (
+                              <p className="text-[11px] text-emerald-400/80 font-bold mt-2">
+                                {lang === 'es'
+                                  ? 'El collage PNG incluye hasta 50 cartas (priorizando rarezas altas). Usa el buscador para exportar un set concreto.'
+                                  : 'PNG collage includes up to 50 cards (highest rarities first). Use search to export a specific set.'}
+                              </p>
+                            )}
+                          </div>
+                          <div className="flex items-center gap-2 shrink-0 w-full sm:w-auto">
+                            <button
+                              disabled={isExportingImage || allHavesItems.length === 0}
+                              onClick={() => shareHavesAsImage(allHavesItems, havesExportTitle)}
+                              className="flex-1 sm:flex-initial bg-white/5 hover:bg-white/10 disabled:opacity-40 text-white font-black text-[11px] uppercase tracking-wider px-4 py-3 rounded-2xl transition-all border border-white/10 flex items-center justify-center gap-2 active:scale-95"
                             >
-                              <div className="space-y-2">
-                                <div className="flex items-start justify-between gap-3">
-                                  <h3 className="text-base font-black text-white group-hover/list-row:text-orange-500 transition-colors uppercase leading-none italic tracking-tight">
-                                    {list.name}
-                                  </h3>
-                                  <button
-                                    onClick={(e) => {
-                                      e.stopPropagation();
-                                      setDeletingWantsList(list);
-                                    }}
-                                    className="p-2 text-gray-500 hover:text-red-400 hover:bg-red-500/10 rounded-lg transition-colors active:scale-90"
-                                  >
-                                    <Trash2 size={15} />
-                                  </button>
-                                </div>
+                              {isExportingImage ? <RefreshCw size={15} className="animate-spin text-emerald-400" /> : <Share2 size={15} className="text-emerald-400" />}
+                              <span>{lang === 'es' ? 'Compartir' : 'Share'}</span>
+                            </button>
+                            <button
+                              disabled={isExportingImage || allHavesItems.length === 0}
+                              onClick={() => exportHavesAsImage(allHavesItems, havesExportTitle)}
+                              className="flex-1 sm:flex-initial bg-emerald-500 hover:bg-emerald-400 disabled:opacity-40 text-white font-black text-[11px] uppercase tracking-wider px-4 py-3 rounded-2xl transition-all shadow-md shadow-emerald-500/20 flex items-center justify-center gap-2 active:scale-95 border border-emerald-400/30"
+                            >
+                              {isExportingImage ? <RefreshCw size={15} className="animate-spin" /> : <Download size={15} />}
+                              <span>{lang === 'es' ? 'Descargar PNG' : 'Download PNG'}</span>
+                            </button>
+                          </div>
+                        </div>
 
-                                {list.description && (
-                                  <p className="text-gray-400 text-xs line-clamp-2 leading-relaxed">
-                                    {list.description}
-                                  </p>
-                                )}
-                              </div>
+                        {/* Search Haves */}
+                        <div className="relative">
+                          <Search size={16} className="absolute left-4 top-1/2 -translate-y-1/2 text-gray-500 pointer-events-none" />
+                          <input
+                            type="text"
+                            value={havesSearchQuery}
+                            onChange={(e) => setHavesSearchQuery(e.target.value)}
+                            placeholder={lang === 'es' ? 'Filtrar sobrantes por nombre, código o set (ej. FB11, Goku)...' : 'Filter extras by name, code, or set (e.g. FB11, Goku)...'}
+                            className="w-full bg-[#1E1E1E]/80 border border-white/10 rounded-2xl pl-11 pr-10 py-3 text-sm text-white placeholder:text-gray-500 focus:outline-none focus:border-emerald-500/50 transition-colors"
+                          />
+                          {havesSearchQuery && (
+                            <button
+                              onClick={() => setHavesSearchQuery('')}
+                              className="absolute right-3 top-1/2 -translate-y-1/2 p-1.5 text-gray-500 hover:text-white rounded-lg transition-colors"
+                            >
+                              <X size={15} />
+                            </button>
+                          )}
+                        </div>
 
-                              <div className="mt-5 space-y-2 border-t border-white/5 pt-4">
-                                <div className="flex justify-between text-[10px] font-black uppercase tracking-widest text-gray-500">
-                                  <span>{totalCards} {lang === 'es' ? 'CARTAS REGISTRADAS' : 'CARDS ADDED'}</span>
-                                  <span className="text-white bg-white/5 px-2 py-0.5 rounded">
-                                    {collectionGoal === 'player' ? (
-                                      <span>{totalAcquiredQty} / {totalWantedQty} ({Math.round(progressPercent)}%) {lang === 'es' ? 'COPIAS' : 'COPIES'}</span>
-                                    ) : (
-                                      <span>{acquiredCards} / {totalCards} ({Math.round(progress)}%)</span>
-                                    )}
-                                  </span>
-                                </div>
-                                <div className="w-full bg-white/5 h-1.5 rounded-full overflow-hidden p-[1px] border border-white/5">
-                                  <div
-                                    className="bg-gradient-to-r from-orange-500 to-amber-400 h-full rounded-full transition-all duration-300"
-                                    style={{ width: `${collectionGoal === 'player' ? progressPercent : progress}%` }}
+                        {/* Haves Grid */}
+                        {allHavesItems.length > 0 ? (
+                          <div className={getCardGridClass(gridDensity)}>
+                            {allHavesItems.map(({ card, extraQty, totalQty }) => (
+                              <div
+                                key={card.id}
+                                onClick={() => setSelectedCard(card)}
+                                className="group relative bg-[#1E1E1E] rounded-2xl overflow-hidden border border-emerald-500/20 hover:border-emerald-400/60 transition-all cursor-pointer shadow-lg hover:shadow-emerald-500/10"
+                              >
+                                <div className="relative aspect-[63/88] w-full overflow-hidden bg-black/40">
+                                  <img
+                                    src={getOptimizedCardImageUrl(card.imageUrl)}
+                                    alt={card.name}
+                                    loading="lazy"
+                                    referrerPolicy="no-referrer"
+                                    onError={(e) => handleCardImageError(e, card.imageUrl)}
+                                    className="w-full h-full object-cover transition-transform duration-300 group-hover:scale-105"
                                   />
+                                  <div className="absolute top-1.5 right-1.5 bg-emerald-500 text-white text-[10px] font-black px-2 py-0.5 rounded-lg shadow-lg border border-emerald-300/40 font-mono">
+                                    ×{extraQty}
+                                  </div>
+                                  <div className="absolute top-1.5 left-1.5 bg-black/75 backdrop-blur-sm text-gray-200 text-[9px] font-bold px-1.5 py-0.5 rounded-md border border-white/10 font-mono">
+                                    {card.rarity}
+                                  </div>
+                                </div>
+                                <div className="p-2 text-left">
+                                  <p className="text-[11px] font-bold text-white truncate leading-tight">{card.name}</p>
+                                  <div className="flex items-center justify-between gap-1 mt-0.5">
+                                    <span className="text-[9px] font-mono text-gray-400 truncate">{card.cardNumber}</span>
+                                    <span className="text-[9px] font-bold text-emerald-400 shrink-0">
+                                      {lang === 'es' ? `Total: ${totalQty}` : `Total: ${totalQty}`}
+                                    </span>
+                                  </div>
                                 </div>
                               </div>
+                            ))}
+                          </div>
+                        ) : (
+                          <div className="text-center py-16 bg-[#1E1E1E]/30 border border-white/5 rounded-3xl p-6">
+                            <div className="w-16 h-16 bg-emerald-500/10 border border-emerald-500/20 rounded-full flex items-center justify-center mb-4 mx-auto text-emerald-400">
+                              <Layers size={28} />
                             </div>
-                          );
-                        })}
+                            <h3 className="text-base font-black text-white uppercase italic mb-1.5">
+                              {havesSearchQuery.trim()
+                                ? (lang === 'es' ? 'Sin coincidencias en tus sobrantes' : 'No matching extras')
+                                : (lang === 'es' ? 'Aún no tienes cartas sobrantes' : 'No extra cards yet')}
+                            </h3>
+                            <p className="text-xs text-gray-400 max-w-sm mx-auto leading-relaxed">
+                              {havesSearchQuery.trim()
+                                ? (lang === 'es' ? 'Prueba con otro nombre, código o limpia la búsqueda.' : 'Try another name, card number, or clear the search.')
+                                : (lang === 'es'
+                                    ? 'Cuando marques más copias de las necesarias en tu colección, aparecerán aquí automáticamente listas para intercambiar.'
+                                    : 'Whenever you log more copies than your collection goal, they will automatically appear here ready to trade.')}
+                            </p>
+                          </div>
+                        )}
                       </div>
                     ) : (
-                      <div className="text-center py-20 bg-[#1E1E1E]/30 border border-white/5 rounded-3xl p-6">
-                        <div className="w-20 h-20 bg-white/5 rounded-full flex items-center justify-center mb-5 mx-auto text-orange-500/40">
-                          <ListTodo size={36} />
+                      <>
+                        <div className="bg-[#1E1E1E]/50 border border-white/5 rounded-3xl p-6 backdrop-blur-xl relative overflow-hidden flex flex-col sm:flex-row items-center justify-between gap-6">
+                          <div className="text-center sm:text-left">
+                            <h2 className="text-2xl font-black text-white italic tracking-tight uppercase mb-2 flex flex-wrap items-center gap-2.5 justify-center sm:justify-start">
+                              <span>{lang === 'es' ? 'TUS LISTAS' : 'YOUR LISTS'}</span>
+                              <span className="text-[11px] not-italic bg-orange-500/10 text-orange-400 border border-orange-500/20 px-2.5 py-0.5 rounded-lg font-mono tracking-normal font-bold">
+                                {currentWantsLists.length}/10
+                              </span>
+                            </h2>
+                            <p className="text-gray-400 text-sm max-w-sm leading-relaxed">
+                              {lang === 'es'
+                                ? 'Crea listas personalizadas de rarezas, personajes o metas específicas para hacerles seguimiento físico y compartirlas.'
+                                : 'Create personalized lists (wants, priorities, or specific characters) to track acquisitions physically and export high-fidelity collages.'}
+                            </p>
+                          </div>
+                          <button
+                            onClick={() => setIsWantsCreateModalOpen(true)}
+                            className="bg-orange-500 hover:bg-orange-600 text-white font-black text-xs uppercase tracking-widest px-6 py-4 rounded-2xl transition-all shadow-md active:scale-95 flex items-center gap-2 shrink-0 border border-orange-400/20"
+                          >
+                            <Plus size={16} />
+                            <span>{lang === 'es' ? 'CREAR LISTA' : 'CREATE LIST'}</span>
+                          </button>
                         </div>
-                        <h3 className="text-lg font-black text-white uppercase italic mb-2">{lang === 'es' ? 'Ninguna lista creada' : 'No Selections Found'}</h3>
-                        <p className="text-sm text-gray-400 max-w-sm mx-auto mb-8 leading-relaxed">
-                          {lang === 'es'
-                            ? 'Empieza creando tu primera lista de Wants. Puedes añadir cartas directamente buscando dentro de la propia lista o navegando por el catálogo principal.'
-                            : 'Start by building your first curated wants selection. You can define priorities, missing rarities, and tick cards off anytime.'}
-                        </p>
-                        <button
-                          onClick={() => setIsWantsCreateModalOpen(true)}
-                          className="bg-orange-500 hover:bg-orange-600 border border-orange-400/20 text-white font-black text-xs uppercase tracking-widest px-6 py-3.5 rounded-2xl transition-all shadow-md active:scale-95"
-                        >
-                          {lang === 'es' ? 'CREAR NUEVA LISTA' : 'CREATE FIRST LIST'}
-                        </button>
-                      </div>
+
+                        {currentWantsLists.length > 0 ? (
+                          <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                            {currentWantsLists.map((list) => {
+                              const totalCards = list.cardIds.length;
+                              const acquiredCards = list.cardIds.filter(id => isCardFullyAcquired(list, id)).length;
+                              
+                              const totalWantedQty = list.cardIds.reduce((sum, id) => sum + getCardWantedQty(list, id), 0);
+                              const totalAcquiredQty = list.cardIds.reduce((sum, id) => sum + getCardAcquiredQty(list, id), 0);
+                              const progressPercent = totalWantedQty > 0 ? Math.min(100, (totalAcquiredQty / totalWantedQty) * 100) : 0;
+                              
+                              const progress = totalCards > 0 ? Math.min(100, (acquiredCards / totalCards) * 100) : 0;
+
+                              return (
+                                <div
+                                  key={list.id}
+                                  onClick={() => {
+                                    setActiveWantsListId(list.id);
+                                    setWantsSearchQuery('');
+                                  }}
+                                  className="bg-[#1E1E1E]/50 border border-white/5 rounded-3xl p-5 hover:border-white/10 hover:bg-[#1E1E1E]/75 transition-all text-left flex flex-col justify-between relative cursor-pointer group/list-row overflow-hidden pb-6"
+                                >
+                                  <div className="space-y-2">
+                                    <div className="flex items-start justify-between gap-3">
+                                      <h3 className="text-base font-black text-white group-hover/list-row:text-orange-500 transition-colors uppercase leading-none italic tracking-tight">
+                                        {list.name}
+                                      </h3>
+                                      <button
+                                        onClick={(e) => {
+                                          e.stopPropagation();
+                                          setDeletingWantsList(list);
+                                        }}
+                                        className="p-2 text-gray-500 hover:text-red-400 hover:bg-red-500/10 rounded-lg transition-colors active:scale-90"
+                                      >
+                                        <Trash2 size={15} />
+                                      </button>
+                                    </div>
+
+                                    {list.description && (
+                                      <p className="text-gray-400 text-xs line-clamp-2 leading-relaxed">
+                                        {list.description}
+                                      </p>
+                                    )}
+                                  </div>
+
+                                  <div className="mt-5 space-y-2 border-t border-white/5 pt-4">
+                                    <div className="flex justify-between text-[10px] font-black uppercase tracking-widest text-gray-500">
+                                      <span>{totalCards} {lang === 'es' ? 'CARTAS REGISTRADAS' : 'CARDS ADDED'}</span>
+                                      <span className="text-white bg-white/5 px-2 py-0.5 rounded">
+                                        {collectionGoal === 'player' ? (
+                                          <span>{totalAcquiredQty} / {totalWantedQty} ({Math.round(progressPercent)}%) {lang === 'es' ? 'COPIAS' : 'COPIES'}</span>
+                                        ) : (
+                                          <span>{acquiredCards} / {totalCards} ({Math.round(progress)}%)</span>
+                                        )}
+                                      </span>
+                                    </div>
+                                    <div className="w-full bg-white/5 h-1.5 rounded-full overflow-hidden p-[1px] border border-white/5">
+                                      <div
+                                        className="bg-gradient-to-r from-orange-500 to-amber-400 h-full rounded-full transition-all duration-300"
+                                        style={{ width: `${collectionGoal === 'player' ? progressPercent : progress}%` }}
+                                      />
+                                    </div>
+                                  </div>
+                                </div>
+                              );
+                            })}
+                          </div>
+                        ) : (
+                          <div className="text-center py-20 bg-[#1E1E1E]/30 border border-white/5 rounded-3xl p-6">
+                            <div className="w-20 h-20 bg-white/5 rounded-full flex items-center justify-center mb-5 mx-auto text-orange-500/40">
+                              <ListTodo size={36} />
+                            </div>
+                            <h3 className="text-lg font-black text-white uppercase italic mb-2">{lang === 'es' ? 'Ninguna lista creada' : 'No Selections Found'}</h3>
+                            <p className="text-sm text-gray-400 max-w-sm mx-auto mb-8 leading-relaxed">
+                              {lang === 'es'
+                                ? 'Empieza creando tu primera lista de Wants. Puedes añadir cartas directamente buscando dentro de la propia lista o navegando por el catálogo principal.'
+                                : 'Start by building your first curated wants selection. You can define priorities, missing rarities, and tick cards off anytime.'}
+                            </p>
+                            <button
+                              onClick={() => setIsWantsCreateModalOpen(true)}
+                              className="bg-orange-500 hover:bg-orange-600 border border-orange-400/20 text-white font-black text-xs uppercase tracking-widest px-6 py-3.5 rounded-2xl transition-all shadow-md active:scale-95"
+                            >
+                              {lang === 'es' ? 'CREAR NUEVA LISTA' : 'CREATE FIRST LIST'}
+                            </button>
+                          </div>
+                        )}
+                      </>
                     )}
                   </div>
                 );
@@ -14598,11 +15411,67 @@ export default function TrackerApp() {
           <motion.div
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
-            className="pb-24"
+            className="pb-24 max-w-7xl mx-auto space-y-5"
           >
-            <Suspense fallback={<div className="flex justify-center py-20"><div className="w-8 h-8 border-2 border-orange-500 border-t-transparent rounded-full animate-spin" /></div>}>
-              <CareerMode cards={cards} inventory={inventory} lang={lang} userUid={user?.uid} gameType={gameType} />
-            </Suspense>
+            {/* Competitive Hub 3-Tab Switcher */}
+            <div className="bg-[#1E1E1E]/85 border border-white/10 p-1 rounded-2xl grid grid-cols-3 gap-1 max-w-lg mx-auto">
+              <button
+                onClick={() => setCompetitiveSubTab('career')}
+                className={`py-2.5 px-2 sm:px-3 rounded-xl text-[11px] sm:text-xs font-black uppercase tracking-wider transition-all flex items-center justify-center gap-1.5 ${
+                  competitiveSubTab === 'career'
+                    ? 'bg-orange-500 text-white shadow-md shadow-orange-500/20'
+                    : 'text-gray-400 hover:text-white hover:bg-white/5'
+                }`}
+              >
+                <Trophy size={14} className="shrink-0" />
+                <span className="truncate">{lang === 'es' ? 'Carrera' : 'Career'}</span>
+              </button>
+              <button
+                onClick={() => setCompetitiveSubTab('matches')}
+                className={`py-2.5 px-2 sm:px-3 rounded-xl text-[11px] sm:text-xs font-black uppercase tracking-wider transition-all flex items-center justify-center gap-1.5 ${
+                  competitiveSubTab === 'matches'
+                    ? 'bg-red-500 text-white shadow-md shadow-red-500/20'
+                    : 'text-gray-400 hover:text-white hover:bg-white/5'
+                }`}
+              >
+                <Sword size={14} className="shrink-0" />
+                <span className="truncate">{lang === 'es' ? 'Partidas' : 'Matches'}</span>
+              </button>
+              <button
+                onClick={() => setCompetitiveSubTab('turtle')}
+                className={`py-2.5 px-2 sm:px-3 rounded-xl text-[11px] sm:text-xs font-black uppercase tracking-wider transition-all flex items-center justify-center gap-1.5 ${
+                  competitiveSubTab === 'turtle'
+                    ? 'bg-emerald-500 text-white shadow-md shadow-emerald-500/20'
+                    : 'text-gray-400 hover:text-white hover:bg-white/5'
+                }`}
+              >
+                <span className="text-sm leading-none shrink-0">🐢</span>
+                <span className="truncate">Turtle Hub</span>
+              </button>
+            </div>
+
+            {competitiveSubTab === 'career' ? (
+              <Suspense fallback={<div className="flex justify-center py-20"><div className="w-8 h-8 border-2 border-orange-500 border-t-transparent rounded-full animate-spin" /></div>}>
+                <CareerMode cards={cards} inventory={inventory} lang={lang} userUid={user?.uid} gameType={gameType} />
+              </Suspense>
+            ) : competitiveSubTab === 'matches' ? (
+              <MatchesView
+                matches={matches}
+                onBack={() => setCompetitiveSubTab('career')}
+                lang={lang}
+                userUid={user?.uid || ''}
+                gameType={gameType}
+                cards={cards}
+              />
+            ) : (
+              <Suspense fallback={<div className="flex justify-center py-20"><div className="w-8 h-8 border-2 border-emerald-500 border-t-transparent rounded-full animate-spin" /></div>}>
+                <TurtleHub
+                  onBack={() => setCompetitiveSubTab('career')}
+                  lang={lang}
+                  cards={cards}
+                />
+              </Suspense>
+            )}
           </motion.div>
         )}
 
@@ -14610,8 +15479,17 @@ export default function TrackerApp() {
           <motion.div
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
-            className="pb-24"
+            className="pb-24 space-y-4"
           >
+            <div className="flex items-center justify-between">
+              <button
+                onClick={() => handleTabChange('home')}
+                className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-white/5 hover:bg-white/10 border border-white/10 text-xs font-bold text-gray-300 hover:text-white transition-colors"
+              >
+                <ChevronLeft size={15} />
+                <span>{lang === 'es' ? 'Inicio' : 'Home'}</span>
+              </button>
+            </div>
             <CardStats 
               cards={cards} 
               inventory={inventory} 
@@ -14649,6 +15527,18 @@ export default function TrackerApp() {
                 </div>
 
                 <div className="space-y-3">
+                  {/* Stats link */}
+                  <button
+                    onClick={() => handleTabChange('stats')}
+                    className="w-full p-5 bg-white/5 rounded-2xl flex items-center justify-between hover:bg-white/10 transition-colors border border-white/5 text-white"
+                  >
+                    <div className="flex items-center gap-4">
+                      <div className="p-2 bg-white/5 rounded-lg text-cyan-400"><BarChart3 size={20} /></div>
+                      <span className="font-bold">{t.stats}</span>
+                    </div>
+                    <ChevronRight size={20} className="text-gray-600" />
+                  </button>
+
                   {/* Achievements link */}
                   <button 
                     onClick={() => setProfileView('achievements')}
@@ -14666,9 +15556,12 @@ export default function TrackerApp() {
                     </div>
                   </button>
 
-                  {/* Matches link */}
+                  {/* Matches link (routes into Competitivo hub) */}
                   <button 
-                    onClick={() => setProfileView('matches')}
+                    onClick={() => {
+                      setCompetitiveSubTab('matches');
+                      handleTabChange('career');
+                    }}
                     className="w-full p-5 bg-white/5 rounded-2xl flex items-center justify-between hover:bg-white/10 transition-colors border border-white/5 text-white"
                   >
                     <div className="flex items-center gap-4">
@@ -14681,9 +15574,12 @@ export default function TrackerApp() {
                     </div>
                   </button>
 
-                  {/* Turtle School Hub link */}
+                  {/* Turtle School Hub link (routes into Competitivo hub) */}
                   <button 
-                    onClick={() => setProfileView('turtle')}
+                    onClick={() => {
+                      setCompetitiveSubTab('turtle');
+                      handleTabChange('career');
+                    }}
                     className="w-full p-5 bg-green-500/10 rounded-2xl flex items-center justify-between hover:bg-green-500/20 transition-colors border border-green-500/20 text-green-400 group relative overflow-hidden"
                   >
                     <div className="absolute top-0 left-0 w-full h-1 bg-gradient-to-r from-transparent via-green-500 to-transparent opacity-20"></div>
@@ -16521,6 +17417,177 @@ export default function TrackerApp() {
                   <span>{lang === 'es' ? 'DESMARCAR' : 'UNMARK'}</span>
                 </button>
               </div>
+            </div>
+          </motion.div>
+        )}
+      </AnimatePresence>
+
+      {/* Send Missing Cards to Wants Modal */}
+      <AnimatePresence>
+        {isSendMissingToWantsOpen && (() => {
+          const currentWantsLists = wantsLists.filter(l => l.gameType === gameType || (!l.gameType && gameType === 'masters'));
+          const setDisplayName = getExpansionName(filters.expansion);
+          const defaultNewListName = `${lang === 'es' ? 'Faltantes' : 'Missing'} ${setDisplayName}`.slice(0, 75);
+          const showToast = (msg: string) => {
+            setSendToWantsFeedback(msg);
+            window.setTimeout(() => {
+              setSendToWantsFeedback(prev => (prev === msg ? null : prev));
+            }, 3500);
+          };
+
+          return (
+            <>
+              <motion.div
+                initial={{ opacity: 0 }}
+                animate={{ opacity: 0.65 }}
+                exit={{ opacity: 0 }}
+                onClick={() => setIsSendMissingToWantsOpen(false)}
+                className="fixed inset-0 bg-black z-[100] backdrop-blur-sm"
+              />
+              <motion.div
+                initial={{ opacity: 0, scale: 0.95, y: 12 }}
+                animate={{ opacity: 1, scale: 1, y: 0 }}
+                exit={{ opacity: 0, scale: 0.95, y: 12 }}
+                className="fixed inset-x-4 top-1/2 -translate-y-1/2 bg-[#1E1E1E] rounded-3xl border border-white/10 shadow-2xl p-6 z-[110] max-w-md mx-auto space-y-4 max-h-[82vh] flex flex-col"
+              >
+                <div className="flex justify-between items-center pb-3 border-b border-white/5 shrink-0">
+                  <div className="text-left">
+                    <h3 className="text-base font-black text-white uppercase tracking-tight italic flex items-center gap-2">
+                      <ListTodo className="text-orange-500" size={18} />
+                      <span>{lang === 'es' ? 'Enviar faltantes a Wants' : 'Send Missing to Wants'}</span>
+                    </h3>
+                    <p className="text-[11px] text-gray-400 mt-0.5">
+                      {lang === 'es'
+                        ? `${missingVisibleCardIds.length} ${missingVisibleCardIds.length === 1 ? 'carta faltante' : 'cartas faltantes'} en la vista actual`
+                        : `${missingVisibleCardIds.length} missing ${missingVisibleCardIds.length === 1 ? 'card' : 'cards'} in current view`}
+                    </p>
+                  </div>
+                  <button
+                    onClick={() => setIsSendMissingToWantsOpen(false)}
+                    className="p-1.5 hover:bg-white/5 rounded-lg text-gray-500 hover:text-white transition-colors"
+                  >
+                    <X size={18} />
+                  </button>
+                </div>
+
+                {missingVisibleCardIds.length > 50 && (
+                  <div className="bg-orange-500/10 border border-orange-500/20 rounded-xl px-3.5 py-2.5 text-[11px] text-orange-300 leading-relaxed shrink-0">
+                    {lang === 'es'
+                      ? 'Cada lista de Wants admite hasta 50 cartas. Se añadirán las primeras 50 faltantes (puedes filtrar por rareza o color antes para acotar).'
+                      : 'Each Wants list holds up to 50 cards. The first 50 missing cards will be added (filter by rarity or color first to narrow it down).'}
+                  </div>
+                )}
+
+                <div className="flex-1 overflow-y-auto space-y-2 custom-scrollbar pr-0.5">
+                  {currentWantsLists.length > 0 ? (
+                    currentWantsLists.map((list) => {
+                      const isFull = list.cardIds.length >= 50;
+                      return (
+                        <button
+                          key={list.id}
+                          disabled={isFull}
+                          onClick={async () => {
+                            const res = await handleBulkAddCardsToWantsList(list.id, missingVisibleCardIds);
+                            setIsSendMissingToWantsOpen(false);
+                            if (res.added > 0) {
+                              const capNote = res.skippedLimit > 0
+                                ? (lang === 'es' ? ` (límite 50)` : ` (50 cap)`)
+                                : '';
+                              showToast(
+                                lang === 'es'
+                                  ? `+${res.added} ${res.added === 1 ? 'carta añadida' : 'cartas añadidas'} a "${list.name}"${capNote}`
+                                  : `+${res.added} ${res.added === 1 ? 'card' : 'cards'} added to "${list.name}"${capNote}`
+                              );
+                            } else {
+                              showToast(
+                                lang === 'es'
+                                  ? `Las cartas faltantes ya estaban en "${list.name}"`
+                                  : `Missing cards were already in "${list.name}"`
+                              );
+                            }
+                          }}
+                          className="w-full p-3.5 rounded-2xl bg-white/5 hover:bg-orange-500/10 border border-white/5 hover:border-orange-500/30 disabled:opacity-40 disabled:cursor-not-allowed transition-all flex items-center justify-between gap-3 text-left group"
+                        >
+                          <div className="min-w-0">
+                            <p className="text-xs font-black text-white group-hover:text-orange-400 transition-colors truncate uppercase italic">
+                              {list.name}
+                            </p>
+                            <p className="text-[10px] text-gray-500 font-bold mt-0.5">
+                              {isFull
+                                ? (lang === 'es' ? 'Lista llena (50/50)' : 'List full (50/50)')
+                                : (lang === 'es' ? `${50 - list.cardIds.length} huecos libres` : `${50 - list.cardIds.length} slots free`)}
+                            </p>
+                          </div>
+                          <span className="text-[11px] font-mono font-bold px-2.5 py-1 rounded-lg bg-black/30 border border-white/10 text-gray-300 shrink-0">
+                            {list.cardIds.length}/50
+                          </span>
+                        </button>
+                      );
+                    })
+                  ) : (
+                    <div className="text-center py-6 bg-black/20 rounded-2xl border border-white/5 px-4">
+                      <p className="text-xs text-gray-400">
+                        {lang === 'es'
+                          ? 'Aún no tienes listas de Wants en este formato. Crea una al instante abajo.'
+                          : 'You have no Wants lists in this format yet. Create one instantly below.'}
+                      </p>
+                    </div>
+                  )}
+                </div>
+
+                {currentWantsLists.length < 10 && (
+                  <div className="pt-3 border-t border-white/5 shrink-0">
+                    <button
+                      onClick={async () => {
+                        const res = await handleCreateWantsListWithCards(defaultNewListName, missingVisibleCardIds);
+                        setIsSendMissingToWantsOpen(false);
+                        if (res) {
+                          showToast(
+                            lang === 'es'
+                              ? `Lista "${defaultNewListName}" creada con ${res.added} cartas`
+                              : `List "${defaultNewListName}" created with ${res.added} cards`
+                          );
+                        }
+                      }}
+                      className="w-full py-3.5 px-4 bg-orange-500 hover:bg-orange-400 text-white font-black text-xs uppercase tracking-wider rounded-2xl shadow-lg shadow-orange-500/20 flex items-center justify-center gap-2 transition-all active:scale-95"
+                    >
+                      <Plus size={15} />
+                      <span className="truncate">
+                        {lang === 'es' ? `Crear "${defaultNewListName}"` : `Create "${defaultNewListName}"`}
+                      </span>
+                    </button>
+                  </div>
+                )}
+              </motion.div>
+            </>
+          );
+        })()}
+      </AnimatePresence>
+
+      {/* Send-to-Wants Confirmation Toast */}
+      <AnimatePresence>
+        {sendToWantsFeedback && (
+          <motion.div
+            initial={{ y: 60, opacity: 0 }}
+            animate={{ y: 0, opacity: 1 }}
+            exit={{ y: 60, opacity: 0 }}
+            className="fixed bottom-24 lg:bottom-6 left-1/2 lg:left-[calc(50%+2.5rem)] xl:left-[calc(50%+7rem)] -translate-x-1/2 z-[120] w-[92%] max-w-md"
+          >
+            <div className="bg-[#1a1a1a]/95 backdrop-blur-xl border border-orange-500/40 px-4 py-3 rounded-2xl shadow-2xl flex items-center justify-between gap-3">
+              <div className="flex items-center gap-2.5 min-w-0">
+                <CheckCircle2 size={17} className="text-orange-400 shrink-0" />
+                <span className="text-xs font-bold text-white truncate">{sendToWantsFeedback}</span>
+              </div>
+              <button
+                onClick={() => {
+                  setSendToWantsFeedback(null);
+                  setWantsSubTab('wants');
+                  handleTabChange('wants');
+                }}
+                className="text-[10px] font-black uppercase tracking-wider text-orange-400 hover:text-orange-300 bg-orange-500/15 px-2.5 py-1.5 rounded-xl border border-orange-500/30 shrink-0 transition-colors"
+              >
+                {lang === 'es' ? 'Ver Wants →' : 'View Wants →'}
+              </button>
             </div>
           </motion.div>
         )}
