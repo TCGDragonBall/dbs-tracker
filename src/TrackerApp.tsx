@@ -12701,7 +12701,7 @@ export default function TrackerApp() {
               const hasSetCrumb = filters.expansion !== 'Todos';
 
               return (
-                <nav aria-label="Breadcrumb" className="flex items-center gap-1.5 overflow-x-auto no-scrollbar text-[10px] font-black uppercase tracking-wider px-1 pt-1">
+                <nav aria-label="Breadcrumb" className="flex flex-wrap items-center gap-x-1.5 gap-y-1 text-[10px] font-black uppercase tracking-wider px-1 pt-1">
                   <button
                     onClick={() => {
                       setFilters(prev => ({ ...prev, expansion: 'Todos' }));
@@ -13180,13 +13180,13 @@ export default function TrackerApp() {
                       </div>
             ) : (
               <div className="space-y-4">
-                <div className="bg-[#1E1E1E] p-4 rounded-2xl border border-white/5 shadow-xl space-y-3">
-                  <div className="flex justify-between items-center gap-3">
+                <div className="bg-[#1E1E1E] p-3.5 sm:p-4 rounded-2xl border border-white/5 shadow-xl space-y-3">
+                  <div className="flex flex-col sm:flex-row sm:justify-between sm:items-center gap-3">
                     <div className="text-left min-w-0 flex-1">
-                      <div className="flex items-center gap-2 mb-1">
+                      <div className="flex items-center justify-between sm:justify-start gap-2 mb-1">
                         <p className="text-[10px] font-black text-gray-500 uppercase tracking-widest leading-none">{t.currentSet}</p>
                         {currentSetHeaderStats && (
-                          <span className="text-[10px] font-black text-orange-400 bg-orange-500/10 border border-orange-500/20 px-1.5 py-0.5 rounded-md leading-none">
+                          <span className="text-[10px] font-black text-orange-400 bg-orange-500/10 border border-orange-500/20 px-1.5 py-0.5 rounded-md leading-none shrink-0">
                             {currentSetHeaderStats.owned}/{currentSetHeaderStats.total} · {currentSetHeaderStats.pct}%
                           </span>
                         )}
@@ -13194,13 +13194,14 @@ export default function TrackerApp() {
                       <h3 className="font-black text-sm text-white leading-tight uppercase italic truncate">{getExpansionName(filters.expansion)}</h3>
                     </div>
                     
-                    <div className="flex items-center gap-1.5 shrink-0">
+                    <div className="grid grid-cols-4 sm:flex items-center gap-1.5 w-full sm:w-auto shrink-0">
                       <button
                         onClick={() => setViewMode(prev => prev === 'grid' ? 'list' : 'grid')}
-                        className="p-2.5 bg-white/5 text-gray-400 rounded-full border border-white/5 hover:bg-orange-500/10 hover:text-orange-500 transition-all"
+                        className="py-2 sm:p-2.5 bg-white/5 text-gray-400 rounded-xl sm:rounded-full border border-white/5 hover:bg-orange-500/10 hover:text-orange-500 transition-all flex items-center justify-center gap-1.5"
                         title={viewMode === 'grid' ? (lang === 'es' ? 'Vista lista' : 'List view') : (lang === 'es' ? 'Vista cuadrícula' : 'Grid view')}
                       >
-                        {viewMode === 'grid' ? <List size={18} /> : <LayoutGrid size={18} />}
+                        {viewMode === 'grid' ? <List size={16} /> : <LayoutGrid size={16} />}
+                        <span className="sm:hidden text-[9px] font-black uppercase tracking-tight">{viewMode === 'grid' ? (lang === 'es' ? 'Lista' : 'List') : 'Grid'}</span>
                       </button>
                       <button
                         onClick={() => {
@@ -13211,34 +13212,37 @@ export default function TrackerApp() {
                             setIsMultiSelectMode(true);
                           }
                         }}
-                        className={`p-2.5 rounded-full border transition-all ${
+                        className={`py-2 sm:p-2.5 rounded-xl sm:rounded-full border transition-all flex items-center justify-center gap-1.5 ${
                           isMultiSelectMode
                             ? 'bg-orange-500 text-white border-orange-400 shadow-lg shadow-orange-500/20'
                             : 'bg-white/5 text-gray-400 border-white/5 hover:bg-orange-500/10 hover:text-orange-500'
                         }`}
                         title={lang === 'es' ? 'Selección múltiple' : 'Multi-select'}
                       >
-                        <CheckSquare size={18} />
+                        <CheckSquare size={16} />
+                        <span className="sm:hidden text-[9px] font-black uppercase tracking-tight">{lang === 'es' ? 'Selec.' : 'Select'}</span>
                       </button>
                       <button 
                         onClick={() => setIsExpansionSheetOpen(true)}
-                        className="p-2.5 bg-white/5 text-gray-400 rounded-full border border-white/5 hover:bg-orange-500/10 hover:text-orange-500 transition-all"
+                        className="py-2 sm:p-2.5 bg-white/5 text-gray-400 rounded-xl sm:rounded-full border border-white/5 hover:bg-orange-500/10 hover:text-orange-500 transition-all flex items-center justify-center gap-1.5"
                         title={t.changeCollection}
                       >
-                        <Layers size={18} />
+                        <Layers size={16} />
+                        <span className="sm:hidden text-[9px] font-black uppercase tracking-tight">Set</span>
                       </button>
                       <button 
                         onClick={() => setIsFilterSheetOpen(true)}
-                        className={`relative p-2.5 rounded-full border transition-all ${
+                        className={`relative py-2 sm:p-2.5 rounded-xl sm:rounded-full border transition-all flex items-center justify-center gap-1.5 ${
                           activeFilterBadgeCount > 0
                             ? 'bg-orange-500/15 text-orange-400 border-orange-500/40'
                             : 'bg-white/5 text-gray-400 border-white/5 hover:bg-orange-500/10 hover:text-orange-500'
                         }`}
                         title={t.filters}
                       >
-                        <Filter size={18} />
+                        <Filter size={16} />
+                        <span className="sm:hidden text-[9px] font-black uppercase tracking-tight">{lang === 'es' ? 'Filtros' : 'Filters'}</span>
                         {activeFilterBadgeCount > 0 && (
-                          <span className="absolute -top-1 -right-1 min-w-[18px] h-[18px] px-1 rounded-full bg-orange-500 text-white text-[9px] font-black flex items-center justify-center shadow-md border border-[#1E1E1E]">
+                          <span className="absolute -top-1.5 -right-1 min-w-[17px] h-[17px] px-1 rounded-full bg-orange-500 text-white text-[9px] font-black flex items-center justify-center shadow-md border border-[#1E1E1E]">
                             {activeFilterBadgeCount}
                           </span>
                         )}
@@ -14144,9 +14148,9 @@ export default function TrackerApp() {
         </AnimatePresence>
 
         {activeTab === 'search' && (
-          <div className="space-y-4">
-            <div className="flex items-center gap-2 pt-2">
-              <div className="relative flex-1 min-w-0">
+          <div className="space-y-3.5">
+            <div className="flex flex-col sm:flex-row sm:items-center gap-2 pt-2">
+              <div className="relative flex-1 min-w-0 w-full">
                 <input 
                   type="text"
                   placeholder={t.searchPlaceholder}
@@ -14165,58 +14169,64 @@ export default function TrackerApp() {
                   </button>
                 )}
               </div>
-              <button
-                onClick={() => setViewMode(prev => prev === 'grid' ? 'list' : 'grid')}
-                className="p-3.5 bg-[#1E1E1E] text-gray-400 rounded-2xl border border-white/10 hover:bg-orange-500/10 hover:text-orange-500 transition-all shrink-0"
-                title={viewMode === 'grid' ? (lang === 'es' ? 'Vista lista' : 'List view') : (lang === 'es' ? 'Vista cuadrícula' : 'Grid view')}
-              >
-                {viewMode === 'grid' ? <List size={20} /> : <LayoutGrid size={20} />}
-              </button>
-              <button
-                onClick={() => {
-                  if (isMultiSelectMode) {
-                    setIsMultiSelectMode(false);
-                    setSelectedCardIds(new Set());
-                  } else {
-                    setIsMultiSelectMode(true);
-                  }
-                }}
-                className={`p-3.5 rounded-2xl border transition-all shrink-0 ${
-                  isMultiSelectMode
-                    ? 'bg-orange-500 text-white border-orange-400 shadow-lg shadow-orange-500/20'
-                    : 'bg-[#1E1E1E] text-gray-400 border-white/10 hover:bg-orange-500/10 hover:text-orange-500'
-                }`}
-                title={lang === 'es' ? 'Selección múltiple' : 'Multi-select'}
-              >
-                <CheckSquare size={20} />
-              </button>
-              <button 
-                onClick={() => setIsExpansionSheetOpen(true)}
-                className={`p-3.5 rounded-2xl border transition-all shrink-0 ${
-                  searchFilters.expansion !== 'Todos'
-                    ? 'bg-orange-500/15 text-orange-400 border-orange-500/40'
-                    : 'bg-[#1E1E1E] text-gray-400 border-white/10 hover:bg-orange-500/10 hover:text-orange-500'
-                }`}
-                title={t.changeCollection}
-              >
-                <Layers size={20} />
-              </button>
-              <button 
-                onClick={() => setIsFilterSheetOpen(true)}
-                className={`relative p-3.5 rounded-2xl border transition-all shrink-0 ${
-                  activeFilterBadgeCount > 0
-                    ? 'bg-orange-500/15 text-orange-400 border-orange-500/40'
-                    : 'bg-[#1E1E1E] text-gray-400 border-white/10 hover:bg-orange-500/10 hover:text-orange-500'
-                }`}
-                title={t.filters}
-              >
-                <Filter size={20} />
-                {activeFilterBadgeCount > 0 && (
-                  <span className="absolute -top-1 -right-1 min-w-[18px] h-[18px] px-1 rounded-full bg-orange-500 text-white text-[9px] font-black flex items-center justify-center shadow-md border border-[#121212]">
-                    {activeFilterBadgeCount}
-                  </span>
-                )}
-              </button>
+              <div className="grid grid-cols-4 sm:flex items-center gap-1.5 sm:gap-2 w-full sm:w-auto shrink-0">
+                <button
+                  onClick={() => setViewMode(prev => prev === 'grid' ? 'list' : 'grid')}
+                  className="py-2.5 sm:p-3.5 bg-[#1E1E1E] text-gray-400 rounded-xl sm:rounded-2xl border border-white/10 hover:bg-orange-500/10 hover:text-orange-500 transition-all flex items-center justify-center gap-1.5"
+                  title={viewMode === 'grid' ? (lang === 'es' ? 'Vista lista' : 'List view') : (lang === 'es' ? 'Vista cuadrícula' : 'Grid view')}
+                >
+                  {viewMode === 'grid' ? <List size={17} /> : <LayoutGrid size={17} />}
+                  <span className="sm:hidden text-[9px] font-black uppercase tracking-tight">{viewMode === 'grid' ? (lang === 'es' ? 'Lista' : 'List') : 'Grid'}</span>
+                </button>
+                <button
+                  onClick={() => {
+                    if (isMultiSelectMode) {
+                      setIsMultiSelectMode(false);
+                      setSelectedCardIds(new Set());
+                    } else {
+                      setIsMultiSelectMode(true);
+                    }
+                  }}
+                  className={`py-2.5 sm:p-3.5 rounded-xl sm:rounded-2xl border transition-all flex items-center justify-center gap-1.5 ${
+                    isMultiSelectMode
+                      ? 'bg-orange-500 text-white border-orange-400 shadow-lg shadow-orange-500/20'
+                      : 'bg-[#1E1E1E] text-gray-400 border-white/10 hover:bg-orange-500/10 hover:text-orange-500'
+                  }`}
+                  title={lang === 'es' ? 'Selección múltiple' : 'Multi-select'}
+                >
+                  <CheckSquare size={17} />
+                  <span className="sm:hidden text-[9px] font-black uppercase tracking-tight">{lang === 'es' ? 'Selec.' : 'Select'}</span>
+                </button>
+                <button 
+                  onClick={() => setIsExpansionSheetOpen(true)}
+                  className={`py-2.5 sm:p-3.5 rounded-xl sm:rounded-2xl border transition-all flex items-center justify-center gap-1.5 ${
+                    searchFilters.expansion !== 'Todos'
+                      ? 'bg-orange-500/15 text-orange-400 border-orange-500/40'
+                      : 'bg-[#1E1E1E] text-gray-400 border-white/10 hover:bg-orange-500/10 hover:text-orange-500'
+                  }`}
+                  title={t.changeCollection}
+                >
+                  <Layers size={17} />
+                  <span className="sm:hidden text-[9px] font-black uppercase tracking-tight">Set</span>
+                </button>
+                <button 
+                  onClick={() => setIsFilterSheetOpen(true)}
+                  className={`relative py-2.5 sm:p-3.5 rounded-xl sm:rounded-2xl border transition-all flex items-center justify-center gap-1.5 ${
+                    activeFilterBadgeCount > 0
+                      ? 'bg-orange-500/15 text-orange-400 border-orange-500/40'
+                      : 'bg-[#1E1E1E] text-gray-400 border-white/10 hover:bg-orange-500/10 hover:text-orange-500'
+                  }`}
+                  title={t.filters}
+                >
+                  <Filter size={17} />
+                  <span className="sm:hidden text-[9px] font-black uppercase tracking-tight">{lang === 'es' ? 'Filtros' : 'Filters'}</span>
+                  {activeFilterBadgeCount > 0 && (
+                    <span className="absolute -top-1.5 -right-1 min-w-[17px] h-[17px] px-1 rounded-full bg-orange-500 text-white text-[9px] font-black flex items-center justify-center shadow-md border border-[#121212]">
+                      {activeFilterBadgeCount}
+                    </span>
+                  )}
+                </button>
+              </div>
             </div>
 
             <QuickFilterBar
@@ -15531,7 +15541,7 @@ export default function TrackerApp() {
               animate={{ y: 0 }}
               exit={{ y: "100%" }}
               transition={{ type: "spring", damping: 25, stiffness: 200 }}
-              className="fixed bottom-0 left-0 right-0 bg-[#1E1E1E] rounded-t-[32px] z-[80] p-6 sm:p-8 pb-12 shadow-2xl max-w-md mx-auto sm:max-w-2xl h-[80vh] overflow-y-auto border-t border-white/10"
+              className="fixed bottom-0 left-0 right-0 bg-[#1E1E1E] rounded-t-[32px] z-[80] px-4 py-6 sm:p-8 pb-10 shadow-2xl max-w-md mx-auto sm:max-w-2xl h-[80vh] overflow-y-auto border-t border-white/10"
             >
               <div className="w-12 h-1.5 bg-white/10 rounded-full mx-auto mb-6 sticky top-0" />
               <div className="flex items-center justify-between mb-6 sticky top-0 bg-[#1E1E1E] z-10 py-1">
@@ -15662,7 +15672,7 @@ export default function TrackerApp() {
               animate={{ y: 0 }}
               exit={{ y: "100%" }}
               transition={{ type: "spring", damping: 25, stiffness: 200 }}
-              className="fixed bottom-0 left-0 right-0 bg-[#1E1E1E] rounded-t-[32px] z-[80] p-6 sm:p-8 pb-8 shadow-2xl max-w-md mx-auto sm:max-w-2xl max-h-[85vh] flex flex-col border-t border-white/10"
+              className="fixed bottom-0 left-0 right-0 bg-[#1E1E1E] rounded-t-[32px] z-[80] px-4 py-6 sm:p-8 pb-8 shadow-2xl max-w-md mx-auto sm:max-w-2xl max-h-[85vh] flex flex-col border-t border-white/10"
             >
               <div className="w-12 h-1.5 bg-white/10 rounded-full mx-auto mb-5 shrink-0" />
               <div className="flex justify-between items-center mb-5 shrink-0">
