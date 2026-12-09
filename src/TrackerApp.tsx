@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useMemo, useRef, useCallback, lazy, Suspense, startTransition } from 'react';
+import React, { useState, useEffect, useMemo, useRef, useCallback, lazy, Suspense, startTransition, useDeferredValue } from 'react';
 import { motion, AnimatePresence } from 'motion/react';
 import type { ChangelogEntry } from './config/changelog';
 import { IMAGE_OVERRIDES } from './config/imageOverrides';
@@ -7,10 +7,14 @@ import { FW_SET_REPRINT_MAP } from './config/reprintMap';
 import { loadRawCatalogData } from './utils/catalogLoader';
 import { getOptimizedCardImageUrl, handleCardImageError } from './utils/imageOptimizer';
 import { DonutChart } from './components/DonutChart';
+import { QuickFilterBar, COLOR_DOT_STYLES, type CardFilterState, type AltFilterMode, type SortByMode, type OwnedFilterMode } from './components/QuickFilterBar';
 import { 
   Search, 
   Filter, 
   LayoutGrid, 
+  List,
+  ArrowUpDown,
+  Sparkles,
   User, 
   TrendingUp, 
   Zap,
@@ -6391,61 +6395,95 @@ const CardListItem = React.memo(({
       onTouchEnd={handleMouseUp}
       onClick={handleClick}
       onContextMenu={(e) => e.preventDefault()}
-      className={`p-3 rounded-2xl border flex items-center gap-4 cursor-pointer transition-all shadow-sm select-none ${
+      style={{ contentVisibility: 'auto', containIntrinsicSize: '100% 76px' }}
+      className={`p-2.5 sm:p-3 rounded-2xl border flex items-center gap-3.5 cursor-pointer transition-all select-none ${
         isSelected 
-          ? 'bg-orange-500/10 border-orange-500 shadow-[0_0_15px_rgba(249,115,22,0.1)]' 
+          ? 'bg-orange-500/15 border-orange-500 shadow-[0_0_20px_rgba(249,115,22,0.18)]' 
           : isMultiSelectMode
-            ? 'bg-white/5 border-white/10 opacity-70'
+            ? 'bg-[#1E1E1E]/80 border-white/10 hover:border-orange-500/40'
             : isOwned 
-              ? (isPlaysetComplete ? 'bg-white border-green-100 hover:shadow-md' : 'bg-white border-orange-100 hover:shadow-md') 
-              : 'bg-white border-gray-100 opacity-60 hover:shadow-md'
+              ? (isPlaysetComplete ? 'bg-[#1E1E1E] border-emerald-500/20 hover:border-emerald-500/40' : 'bg-[#1E1E1E] border-orange-500/20 hover:border-orange-500/40') 
+              : 'bg-[#171717] border-white/5 hover:border-white/15 opacity-75 hover:opacity-100'
       }`}
     >
-      <div className={`relative ${isHorizontal ? 'w-24 h-14' : 'w-12 h-16'} rounded-lg overflow-hidden flex-shrink-0 border border-gray-100 shadow-sm bg-gray-50`}>
+      <div className={`relative ${isHorizontal ? 'w-20 h-12' : 'w-11 h-16'} rounded-lg overflow-hidden flex-shrink-0 border border-white/10 shadow-md bg-[#121212]`}>
         <img 
           src={getOptimizedCardImageUrl(card?.imageUrl, 160) || `https://picsum.photos/seed/${card?.id}/400/600`} 
           alt={card.name}
           onError={(e) => handleCardImageError(e, card)}
           loading="lazy"
           decoding="async"
-          className={`w-full h-full object-cover ${isOwned || isSelected ? 'grayscale-0' : 'grayscale'}`}
+          className={`w-full h-full object-cover ${isOwned || isSelected ? 'grayscale-0' : 'grayscale opacity-50'}`}
           referrerPolicy="no-referrer"
         />
         {isSelected && (
-          <div className="absolute inset-0 bg-orange-500/30 flex items-center justify-center">
-            <CheckCircle2 className="text-white w-6 h-6" />
+          <div className="absolute inset-0 bg-orange-500/40 flex items-center justify-center backdrop-blur-[1px]">
+            <CheckCircle2 className="text-white w-5 h-5" />
           </div>
+        )}
+        {card.legalStatus && (
+          <div className={`absolute top-1 right-1 w-2.5 h-2.5 rounded-full border border-black/40 shadow ${
+            card.legalStatus === 'Banned' ? 'bg-red-500' :
+            card.legalStatus === 'Banned (BO1)' ? 'bg-orange-600' :
+            card.legalStatus === 'Limited' ? 'bg-blue-500' :
+            'bg-yellow-400'
+          }`} />
         )}
       </div>
 
       <div className="flex-1 min-w-0">
         <div className="flex items-center justify-between gap-2">
-          <h4 className={`font-black text-sm truncate ${isOwned ? 'text-gray-900' : 'text-gray-400'}`}>{card.name}</h4>
-          {isOwned && collectionGoal === 'player' && (
-            <span className={`text-[10px] font-black px-1.5 py-0.5 rounded shadow-sm ${isPlaysetComplete ? 'bg-green-500 text-white' : 'bg-orange-500 text-white'}`}>
-              {`${quantity}/${target}`}
+          <div className="flex items-center gap-1.5 min-w-0">
+            {card.type === 'Leader' && (
+              <span className="shrink-0 bg-yellow-400 text-black text-[8px] font-black px-1.5 py-0.5 rounded-sm uppercase tracking-tight">
+                LEADER
+              </span>
+            )}
+            <h4 className={`font-black text-xs sm:text-sm truncate ${isOwned ? 'text-white' : 'text-gray-400'}`}>
+              {card.name}
+            </h4>
+          </div>
+          {!isMultiSelectMode && isOwned && (
+            collectionGoal === 'player' ? (
+              <span className={`shrink-0 text-[10px] font-black px-2 py-0.5 rounded-lg shadow-sm ${isPlaysetComplete ? 'bg-emerald-500/20 text-emerald-400 border border-emerald-500/30' : 'bg-orange-500/20 text-orange-400 border border-orange-500/30'}`}>
+                {`${quantity}/${target}`}
+              </span>
+            ) : (
+              <span className={`shrink-0 text-[10px] font-black px-2 py-0.5 rounded-lg ${quantity && quantity > 1 ? 'bg-orange-500/20 text-orange-400 border border-orange-500/30' : 'bg-emerald-500/15 text-emerald-400 border border-emerald-500/25'}`}>
+                {quantity && quantity > 1 ? `×${quantity}` : '✓'}
+              </span>
+            )
+          )}
+        </div>
+        <div className="flex items-center flex-wrap gap-1.5 mt-1.5">
+          {card.color && card.color !== 'None' && card.color !== 'Neutral' && (
+            <span className={`text-[9px] font-black px-1.5 py-0.5 rounded uppercase tracking-wider border ${
+              card.color === 'Red' ? 'bg-red-500/15 text-red-400 border-red-500/25' :
+              card.color === 'Blue' ? 'bg-blue-500/15 text-blue-400 border-blue-500/25' :
+              card.color === 'Green' ? 'bg-emerald-500/15 text-emerald-400 border-emerald-500/25' :
+              card.color === 'Yellow' ? 'bg-yellow-500/15 text-yellow-300 border-yellow-500/25' :
+              card.color === 'Black' ? 'bg-zinc-500/20 text-zinc-300 border-zinc-500/30' :
+              card.color === 'Multi' ? 'bg-purple-500/15 text-purple-300 border-purple-500/25' :
+              card.color === 'White' ? 'bg-white/15 text-white border-white/25' :
+              'bg-white/5 text-gray-400 border-white/10'
+            }`}>
+              {(t as any).colorNames?.[card.color] || card.color}
+            </span>
+          )}
+          <span className="text-[10px] font-bold text-gray-400 uppercase tracking-tight">
+            {card.cardNumber}
+          </span>
+          <span className="text-[10px] font-black text-orange-400/90 uppercase">
+            • {(card.rarity || '').replace(/\*/g, '★')}
+          </span>
+          {card.type && card.type !== 'Leader' && (
+            <span className="hidden sm:inline text-[9px] font-bold text-gray-500 uppercase">
+              • {(t as any).typeNames?.[card.type] || card.type}
             </span>
           )}
         </div>
-        <div className="flex items-center gap-2 mt-1">
-          <span className={`text-[9px] font-black px-1.5 py-0.5 rounded uppercase tracking-wider ${
-            card.color === 'Red' ? 'bg-red-50 text-red-500' :
-            card.color === 'Blue' ? 'bg-blue-50 text-blue-500' :
-            card.color === 'Green' ? 'bg-green-50 text-green-500' :
-            card.color === 'Yellow' ? 'bg-yellow-50 text-yellow-600' :
-            card.color === 'Black' ? 'bg-gray-900 text-white' :
-            card.color === 'Multi' ? 'bg-indigo-500 text-white' :
-            card.color === 'White' ? 'bg-white text-gray-900 border border-gray-200' :
-            'bg-gray-50 text-gray-500'
-          }`}>
-            {(t as any).colorNames?.[card.color] || card.color}
-          </span>
-          <span className="text-[9px] font-bold text-gray-400 uppercase">
-            {card.cardNumber} • {(card.rarity || "").replace(/\*/g, '★')}
-          </span>
-        </div>
       </div>
-      <ChevronRight size={16} className="text-gray-300" />
+      <ChevronRight size={16} className="text-gray-600 shrink-0" />
     </div>
   );
 }, areEqualListItem);
@@ -9517,8 +9555,17 @@ export default function TrackerApp() {
   const [isExportModalOpen, setIsExportModalOpen] = useState(false);
   const [feedbackMessage, setFeedbackMessage] = useState('');
   const [isSendingFeedback, setIsSendingFeedback] = useState(false);
-  const [viewMode, setViewMode] = useState<'grid' | 'list'>('grid');
-  const [showAlternatives, setShowAlternatives] = useState(true);
+  const [viewMode, setViewMode] = useState<'grid' | 'list'>(() => {
+    const saved = safeStorage.getItem('cardViewMode');
+    return saved === 'list' ? 'list' : 'grid';
+  });
+  useEffect(() => {
+    safeStorage.setItem('cardViewMode', viewMode);
+  }, [viewMode]);
+  const [collectionAltMode, setCollectionAltMode] = useState<AltFilterMode>('all');
+  const [searchAltMode, setSearchAltMode] = useState<AltFilterMode>('all');
+  const activeAltMode = activeTab === 'search' ? searchAltMode : collectionAltMode;
+  const setActiveAltMode = activeTab === 'search' ? setSearchAltMode : setCollectionAltMode;
   const [currentCollectionCategory, setCurrentCollectionCategory] = useState<string | null>(null);
   const [currentCollectionSubCategory, setCurrentCollectionSubCategory] = useState<string | null>(null);
   const [expandedCategories, setExpandedCategories] = useState<string[]>([]);
@@ -9595,6 +9642,19 @@ export default function TrackerApp() {
 
   const DEFAULT_ALTERNATIVES = ['event', 'tournament', 'judge', 'giant', 'championship', 'ultimate-battle', 'serial', 'sleeve', 'playmat'];
 
+  const createDefaultFilters = (expansion = 'Todos'): CardFilterState => ({
+    rarities: [],
+    colors: [],
+    expansion,
+    types: [],
+    legalStatus: [],
+    alternatives: DEFAULT_ALTERNATIVES,
+    traits: [],
+    characters: [],
+    eras: [],
+    owned: 'all'
+  });
+
   useEffect(() => {
     safeStorage.setItem('hasSetGoal', hasSetGoal.toString());
   }, [hasSetGoal]);
@@ -9605,7 +9665,11 @@ export default function TrackerApp() {
     setCurrentCollectionSubCategory(null);
     setExpandedCategories([]);
     setSearchQuery('');
-    setFilters({ rarities: [], colors: [], expansion: 'Todos', types: [], legalStatus: [], alternatives: DEFAULT_ALTERNATIVES, traits: [], characters: [], eras: [], owned: 'all' });
+    setFilters(createDefaultFilters('Todos'));
+    setSearchFilters(createDefaultFilters('Todos'));
+    setCollectionAltMode('all');
+    setSearchAltMode('all');
+    setSortBy('index');
     setActiveWantsListId(null);
     setWantsSearchQuery('');
     setWantsFilterExpansion('Todos');
@@ -9633,31 +9697,14 @@ export default function TrackerApp() {
       .filter((c): c is Card => !!c);
   }, [inventory, cards]);
 
-  const [filters, setFilters] = useState<{
-    rarities: string[];
-    colors: string[];
-    expansion: string;
-    types: string[];
-    legalStatus: string[];
-    alternatives: string[];
-    traits: string[];
-    characters: string[];
-    eras: string[];
-    owned: 'all' | 'owned' | 'not-owned';
-  }>({
-    rarities: [],
-    colors: [],
-    expansion: 'Todos',
-    types: [],
-    legalStatus: [],
-    alternatives: DEFAULT_ALTERNATIVES,
-    traits: [],
-    characters: [],
-    eras: [],
-    owned: 'all'
-  });
+  const [filters, setFilters] = useState<CardFilterState>(() => createDefaultFilters('Todos'));
+  const [searchFilters, setSearchFilters] = useState<CardFilterState>(() => createDefaultFilters('Todos'));
 
-  const [sortBy, setSortBy] = useState<'index' | 'name'>('index');
+  const activeFilters = activeTab === 'search' ? searchFilters : filters;
+  const setActiveFilters: React.Dispatch<React.SetStateAction<CardFilterState>> = activeTab === 'search' ? setSearchFilters : setFilters;
+
+  const [sortBy, setSortBy] = useState<SortByMode>('index');
+  const deferredSearchQuery = useDeferredValue(searchQuery);
 
   useEffect(() => {
     setIsSearchOpen(false);
@@ -9677,6 +9724,8 @@ export default function TrackerApp() {
     startTransition(() => {
       setActiveTab(tabId);
       setSearchQuery('');
+      setIsMultiSelectMode(false);
+      setSelectedCardIds(new Set());
     });
   };
 
@@ -9704,28 +9753,60 @@ export default function TrackerApp() {
     return quantities;
   }, [inventory, varToCardId]);
 
-  const needsOwnedFilter = filters.owned !== 'all' || searchQuery.toLowerCase() === 'faltantes';
+  // Pre-normalized text search index (computed once per catalog/language load)
+  const searchIndexMap = useMemo(() => {
+    const expansionLabels = new Map<string, string>();
+    if (currentGroups) {
+      const traverse = (items: any[]) => {
+        if (!items) return;
+        for (const item of items) {
+          const label = typeof item.label === 'string' ? item.label : (item?.label?.[lang] || '');
+          expansionLabels.set(item.id, label.toLowerCase());
+          if (item.subItems) traverse(item.subItems);
+        }
+      };
+      for (const group of currentGroups) {
+        if (group.items) traverse(group.items);
+      }
+    }
 
-  const filteredCards = useMemo(() => {
-    // Skip expensive catalog filtering when user is not in Collection/Search card grids
-    if (activeTab !== 'collection' && activeTab !== 'search') return [];
-    if (activeTab === 'collection' && filters.expansion === 'Todos' && !searchQuery) return [];
+    const map = new Map<string, { lower: string; norm: string }>();
+    for (const card of cards) {
+      const specialCardInfo = CARD_METADATA[card.id];
+      const sourceProduct = specialCardInfo?.sourceProduct || card.sourceProduct || '';
+      const setName = SET_METADATA[card.expansion]?.sourceProduct || '';
+      const expLabel = expansionLabels.get(card.expansion) || '';
+      const lower = [
+        card.name,
+        card.cardNumber,
+        card.id,
+        sourceProduct,
+        setName,
+        card.character,
+        card.specialTrait,
+        card.era,
+        card.traits,
+        card.skill,
+        expLabel,
+      ].filter(Boolean).join(' ').toLowerCase();
+      const norm = [card.name, card.cardNumber, sourceProduct, setName]
+        .filter(Boolean)
+        .join(' ')
+        .toLowerCase()
+        .replace(/[^a-z0-9]/g, '');
+      map.set(card.id, { lower, norm });
+    }
+    return map;
+  }, [cards, currentGroups, lang]);
 
-    const isSecretFilter = searchQuery.toLowerCase() === 'faltantes';
-    const isDeluxeFilter = searchQuery.toLowerCase() === 'deluxe pack 2024 vol.1';
-    const isUnionForceFilter = searchQuery.toLowerCase() === 'union force release tournament';
-    const isCrossWorldsFilter = searchQuery.toLowerCase() === 'cross worlds release tournament';
-    const isColossalWarfareFilter = searchQuery.toLowerCase() === 'colossal warfare release tournament';
-    const isPuzzleHuntFilter = searchQuery.toLowerCase() === 'anime expo 2017' || searchQuery.toLowerCase() === 'puzzle hunt';
-    const normalize = (str: string) => (str || "").toLowerCase().replace(/[^a-z0-9]/g, '');
-    const q = searchQuery.toLowerCase();
-    const nq = normalize(searchQuery);
-    const hasHyphen = searchQuery.includes('-');
-    const queryActive = q.length >= 2 && !isSecretFilter;
+  // Shared expansion matcher so filteredCards, availableOptions, and set totals never diverge
+  const buildExpansionMatcher = useCallback((expansionId: string) => {
+    if (expansionId === 'Todos') {
+      return (_card: Card) => true;
+    }
 
-    // Pre-compute expanded set IDs ONCE instead of 7,000 times inside cards.filter()
     let expandedPackIdSet: Set<string> | null = null;
-    if (filters.expansion !== 'Todos' && PACK_ARRAYS[filters.expansion]) {
+    if (PACK_ARRAYS[expansionId]) {
       const result = new Set<string>();
       const visited = new Set<string>();
       const collect = (setId: string) => {
@@ -9741,252 +9822,273 @@ export default function TrackerApp() {
           else collect(id);
         }
       };
-      collect(filters.expansion);
+      collect(expansionId);
       expandedPackIdSet = result;
     }
 
-    const activeExtraSet = filters.expansion !== 'Todos' ? EXTRA_SET_CARDS_SETS[filters.expansion] : undefined;
-    const activeFpReleaseSet = filters.expansion.startsWith('FB') && !['FB10', 'FB11', 'FB12'].includes(filters.expansion)
-      ? PACK_SETS[`FP_RELEASE_${filters.expansion}`]
-      : undefined;
-    const activeSb01Set = filters.expansion === 'SB01' ? PACK_SETS['RE_SB01_FOLDER'] : undefined;
-    const col02Set = PACK_SETS['COL02'];
-    const isVirtual = isVirtualSet(filters.expansion);
-    const isPrefixMatchableExpansion =
-      (gameType === 'fusion' && (filters.expansion.startsWith('FB') || filters.expansion.startsWith('FS') || filters.expansion.startsWith('SB'))) ||
-      (gameType === 'masters' && (filters.expansion.startsWith('BT') || filters.expansion.startsWith('TB') || filters.expansion.startsWith('DB') || filters.expansion.startsWith('EB')));
-    const expansionDashPrefix = filters.expansion + '-';
-
-    // Build expansion label map
-    const expansionLabels = new Map<string, string>();
-    if (queryActive && currentGroups) {
-      const traverse = (items: any[]) => {
-        if (!items) return;
+    // Collect nested subItem IDs if expansionId refers to a parent folder
+    const subItemExpansionIds = new Set<string>();
+    if (currentGroups) {
+      const findSubItems = (items: any[]) => {
         for (const item of items) {
-          const label = typeof item.label === 'string' ? item.label : (item?.label?.[lang] || '');
-          expansionLabels.set(item.id, label.toLowerCase());
-          if (item.subItems) traverse(item.subItems);
+          if (item.id === expansionId && item.subItems) {
+            const collectSubs = (subs: any[]) => {
+              for (const s of subs) {
+                subItemExpansionIds.add(s.id);
+                if (PACK_ARRAYS[s.id]) {
+                  PACK_ARRAYS[s.id].forEach((cid) => subItemExpansionIds.add(cid));
+                }
+                if (s.subItems) collectSubs(s.subItems);
+              }
+            };
+            collectSubs(item.subItems);
+            return true;
+          }
+          if (item.subItems && findSubItems(item.subItems)) return true;
         }
+        return false;
       };
-      for (const group of currentGroups) {
-        if (group.items) traverse(group.items);
+      for (const g of currentGroups) {
+        if (g.items && findSubItems(g.items)) break;
       }
     }
+
+    const activeExtraSet = EXTRA_SET_CARDS_SETS[expansionId];
+    const activeFpReleaseSet = expansionId.startsWith('FB') && !['FB10', 'FB11', 'FB12'].includes(expansionId)
+      ? PACK_SETS[`FP_RELEASE_${expansionId}`]
+      : undefined;
+    const activeSb01Set = expansionId === 'SB01' ? PACK_SETS['RE_SB01_FOLDER'] : undefined;
+    const col02Set = PACK_SETS['COL02'];
+    const isPrefixMatchableExpansion =
+      (gameType === 'fusion' && (expansionId.startsWith('FB') || expansionId.startsWith('FS') || expansionId.startsWith('SB'))) ||
+      (gameType === 'masters' && (expansionId.startsWith('BT') || expansionId.startsWith('TB') || expansionId.startsWith('DB') || expansionId.startsWith('EB')));
+    const expansionDashPrefix = expansionId + '-';
+
+    return (card: Card) => {
+      const cardTags = getCardTags(card);
+      const isGiant = cardTags.includes('giant');
+      if (expansionId === 'COL02') return isGiant || !!col02Set?.has(card.id);
+      if (expansionId === 'COL05') return cardTags.includes('event');
+      if (expansionId === 'COL06') return cardTags.includes('tournament');
+      if (expansionId === 'COL07') return cardTags.includes('judge');
+      if (expandedPackIdSet) return expandedPackIdSet.has(card.id);
+      if (expansionId === 'FP' && gameType === 'fusion') {
+        return card.expansion === 'FP' || card.cardNumber.startsWith('FP-');
+      }
+      if (card.expansion === expansionId && !isGiant) return true;
+      if (activeExtraSet?.has(card.id)) return true;
+      if (activeFpReleaseSet?.has(card.id)) return true;
+      if (activeSb01Set?.has(card.id)) return true;
+      if (subItemExpansionIds.size > 0 && (subItemExpansionIds.has(card.expansion) || subItemExpansionIds.has(card.id))) return true;
+      if (isPrefixMatchableExpansion) {
+        const baseNumber = card.cardNumber.split('_')[0];
+        if (baseNumber.startsWith(expansionDashPrefix)) return true;
+      }
+      return false;
+    };
+  }, [currentGroups, gameType]);
+
+  const needsOwnedData = activeFilters.owned !== 'all' || sortBy === 'missing-first' || sortBy === 'quantity' || deferredSearchQuery.toLowerCase() === 'faltantes';
+
+  const getRarityRank = useCallback((rarity: string | undefined) => {
+    const r = (rarity || '').toUpperCase();
+    const order = gameType === 'fusion'
+      ? ['SCR**', 'SCR*', 'SCR', 'GDR', 'AGDR', 'SR*', 'SR', 'L*', 'L', 'R*', 'R', 'UC*', 'UC', 'C*', 'C', 'ST*', 'ST', 'PR*', 'PR', 'E*', 'E']
+      : ['GDR', 'AGDR', 'SCR', 'SLR', 'SPR', 'SR', 'R', 'UC', 'C', 'L', 'ST', 'SD', 'EX', 'PR', 'EM'];
+    const idx = order.indexOf(r);
+    return idx === -1 ? 999 : idx;
+  }, [gameType]);
+
+  const filteredCards = useMemo(() => {
+    // Skip expensive catalog filtering when user is not in Collection/Search card grids
+    if (activeTab !== 'collection' && activeTab !== 'search') return [];
+    if (activeTab === 'collection' && activeFilters.expansion === 'Todos' && !deferredSearchQuery) return [];
+
+    const isSecretFilter = deferredSearchQuery.toLowerCase() === 'faltantes';
+    const isDeluxeFilter = deferredSearchQuery.toLowerCase() === 'deluxe pack 2024 vol.1';
+    const isUnionForceFilter = deferredSearchQuery.toLowerCase() === 'union force release tournament';
+    const isCrossWorldsFilter = deferredSearchQuery.toLowerCase() === 'cross worlds release tournament';
+    const isColossalWarfareFilter = deferredSearchQuery.toLowerCase() === 'colossal warfare release tournament';
+    const isPuzzleHuntFilter = deferredSearchQuery.toLowerCase() === 'anime expo 2017' || deferredSearchQuery.toLowerCase() === 'puzzle hunt';
+    const q = deferredSearchQuery.trim().toLowerCase();
+    const nq = q.replace(/[^a-z0-9]/g, '');
+    const hasHyphen = deferredSearchQuery.includes('-');
+    const queryActive = q.length >= 2 && !isSecretFilter;
+
+    const matchesExpansionFn = buildExpansionMatcher(activeFilters.expansion);
+    const activeExtraSet = activeFilters.expansion !== 'Todos' ? EXTRA_SET_CARDS_SETS[activeFilters.expansion] : undefined;
+    const isVirtual = isVirtualSet(activeFilters.expansion);
 
     return cards.filter(card => {
-    // Hide P-005_PR by default (unless puzzle hunt searched or owned)
-    if (card.id === 'P-005_PR') {
-      const isOwned = (exactInventoryMap?.get('P-005_PR') || 0) > 0;
-      if (!isPuzzleHuntFilter && !isOwned) return false;
-    }
-
-    if (isDeluxeFilter) {
-      return card.id === 'P-593_PR' || card.id === 'P-597_PR';
-    }
-    if (isUnionForceFilter) {
-      return ['BT1-010_PR', 'BT1-045_PR', 'BT1-069_PR', 'BT1-100_PR'].includes(card.id);
-    }
-    if (isCrossWorldsFilter) {
-      return ['BT2-005_PR', 'BT2-045_PR', 'BT2-073_PR', 'BT2-106_PR'].includes(card.id);
-    }
-    if (isColossalWarfareFilter) {
-      return ['BT4-013_PR', 'BT4-046_PR', 'BT4-076_PR', 'BT4-098_PR'].includes(card.id);
-    }
-
-    const specialCardInfo = CARD_METADATA[card.id];
-    const sourceProduct = specialCardInfo?.sourceProduct || card.sourceProduct || '';
-    const setMeta = SET_METADATA[card.expansion];
-    const setName = setMeta?.sourceProduct || '';
-
-    const matchesSearch = (() => {
-      if (isSecretFilter) return true;
-      if (!queryActive) return true;
-      
-      // Basic fields
-      if (card.name && card.name.toLowerCase().includes(q)) return true;
-      if (card.cardNumber && card.cardNumber.toLowerCase().includes(q)) return true;
-      if (card.id && card.id.toLowerCase().includes(q)) return true;
-      
-      // Normalized matching
-      if (!hasHyphen) {
-        if (card.name && normalize(card.name).includes(nq)) return true;
-        if (card.cardNumber && normalize(card.cardNumber).includes(nq)) return true;
+      // Hide P-005_PR by default (unless puzzle hunt searched or owned)
+      if (card.id === 'P-005_PR') {
+        const isOwned = (exactInventoryMap?.get('P-005_PR') || 0) > 0;
+        if (!isPuzzleHuntFilter && !isOwned) return false;
       }
-      
-      // Search by source product / pack name
-      if (sourceProduct && sourceProduct.toLowerCase().includes(q)) return true;
-      if (setName && setName.toLowerCase().includes(q)) return true;
-      if (!hasHyphen) {
-        if (sourceProduct && normalize(sourceProduct).includes(nq)) return true;
-        if (setName && normalize(setName).includes(nq)) return true;
-      }
-      
-      // Deep fields
-      if (card.character && card.character.toLowerCase().includes(q)) return true;
-      if (card.specialTrait && card.specialTrait.toLowerCase().includes(q)) return true;
-      if (card.era && card.era.toLowerCase().includes(q)) return true;
-      if (card.traits && card.traits.toLowerCase().includes(q)) return true;
-      if (card.skill && card.skill.toLowerCase().includes(q)) return true;
-      
-      // Search by expansion label
-      const expLabel = expansionLabels.get(card.expansion);
-      if (expLabel && expLabel.includes(q)) return true;
-      
-      return false;
-    })();    // If secret filter is active, only show cards not in inventory
-    if (isSecretFilter && matchesSearch) {
-      if ((ownedCardQuantities.get(card.id) || 0) > 0) return false;
-    }
 
-    const cardTags = getCardTags(card);
-    const isEvent = cardTags.includes('event');
-    const isTournament = cardTags.includes('tournament');
-    const isJudge = cardTags.includes('judge');
-    const isGiant = cardTags.includes('giant');
-    const isSerial = cardTags.includes('serial');
-    
-    // Check expansion match
-    let matchesExpansion = filters.expansion === 'Todos';
-    if (!matchesExpansion) {
-      if (filters.expansion === 'COL02') matchesExpansion = isGiant || !!col02Set?.has(card.id);
-      else if (filters.expansion === 'COL05') matchesExpansion = isEvent;
-      else if (filters.expansion === 'COL06') matchesExpansion = isTournament;
-      else if (filters.expansion === 'COL07') matchesExpansion = isJudge;
-      else if (expandedPackIdSet) {
-        matchesExpansion = expandedPackIdSet.has(card.id);
-      }
-      else if (filters.expansion === 'FP' && gameType === 'fusion') {
-        matchesExpansion = card.expansion === 'FP' || card.cardNumber.startsWith('FP-');
-      }
-      else {
-        matchesExpansion = card.expansion === filters.expansion && !isGiant;
-        if (!matchesExpansion && filters.expansion) {
-          if (activeExtraSet?.has(card.id)) matchesExpansion = true;
-          if (activeFpReleaseSet?.has(card.id)) matchesExpansion = true;
-          if (activeSb01Set?.has(card.id)) matchesExpansion = true;
-          
-          if (isPrefixMatchableExpansion) {
-            const baseNumber = card.cardNumber.split('_')[0];
-            if (baseNumber.startsWith(expansionDashPrefix)) {
-              matchesExpansion = true;
-            }
-          }
+      if (isDeluxeFilter) return card.id === 'P-593_PR' || card.id === 'P-597_PR';
+      if (isUnionForceFilter) return ['BT1-010_PR', 'BT1-045_PR', 'BT1-069_PR', 'BT1-100_PR'].includes(card.id);
+      if (isCrossWorldsFilter) return ['BT2-005_PR', 'BT2-045_PR', 'BT2-073_PR', 'BT2-106_PR'].includes(card.id);
+      if (isColossalWarfareFilter) return ['BT4-013_PR', 'BT4-046_PR', 'BT4-076_PR', 'BT4-098_PR'].includes(card.id);
+
+      if (activeFilters.expansion === 'Todos' && card.id.match(/_FB\d+$/)) return false;
+
+      if (!matchesExpansionFn(card)) return false;
+
+      if (queryActive) {
+        const indexed = searchIndexMap.get(card.id);
+        if (indexed) {
+          const hitLower = indexed.lower.includes(q);
+          const hitNorm = !hasHyphen && nq.length > 0 && indexed.norm.includes(nq);
+          if (!hitLower && !hitNorm) return false;
         }
       }
-    }
 
-    // Handle alternatives toggle for BASE sets
-    const isAlt = isAlternative(card.id) && card.rarity !== 'SPR' && card.rarity !== 'GDR' && card.rarity !== 'AGDR';
-    const isExplicitExtra = ALL_EXTRA_SET_CARD_IDS.has(card.id) || !!activeExtraSet?.has(card.id);
-    if (!isVirtual && !isExplicitExtra && filters.expansion !== 'Todos' && isAlt && !showAlternatives) return false;
+      if (isSecretFilter && (ownedCardQuantities.get(card.id) || 0) > 0) return false;
 
-    // Filters from the modal
-    const matchesRarity = filters.rarities.length === 0 || filters.rarities.includes(card.rarity);
-    const matchesColor = filters.colors.length === 0 || filters.colors.includes(card.color);
-    const effectiveType = card.id.includes('_SLR') ? 'Leader Rare' : card.type;
-    const matchesType = filters.types.length === 0 || filters.types.includes(effectiveType);
-    const matchesLegal = filters.legalStatus.length === 0 || (card.legalStatus && filters.legalStatus.includes(card.legalStatus.toLowerCase()));
-    
-    const cardCharacters = card.character?.split(/[\/\-]/).map(s => s.trim()) || [];
-    const matchesCharacter = filters.characters.length === 0 || filters.characters.some(c => cardCharacters.includes(c));
+      const cardTags = getCardTags(card);
+      const isEvent = cardTags.includes('event');
+      const isTournament = cardTags.includes('tournament');
+      const isJudge = cardTags.includes('judge');
+      const isGiant = cardTags.includes('giant');
 
-    const cardTraits = (card.specialTrait || card.traits)?.split(/[\/\-]/).map(s => s.trim()) || [];
-    const matchesTrait = filters.traits.length === 0 || filters.traits.some(t => cardTraits.includes(t));
+      // Handle Alt-Art filter mode (Base / +Alts / Solo Alts)
+      const isAlt = isAlternative(card.id) && card.rarity !== 'SPR' && card.rarity !== 'GDR' && card.rarity !== 'AGDR';
+      const isExplicitExtra = ALL_EXTRA_SET_CARD_IDS.has(card.id) || !!activeExtraSet?.has(card.id);
+      if (activeAltMode === 'base') {
+        if (!isVirtual && !isExplicitExtra && activeFilters.expansion !== 'Todos' && isAlt) return false;
+        if (activeFilters.expansion === 'Todos' && isAlt) return false;
+      } else if (activeAltMode === 'only-alts') {
+        const isAnyAltVariant = isAlternative(card.id) || (card.rarity && card.rarity.includes('*')) || card.rarity === 'SPR' || card.rarity === 'GDR' || card.rarity === 'AGDR';
+        if (!isAnyAltVariant) return false;
+      }
 
-    const cardEras = card.era?.split(/[\/\-]/).map(s => s.trim()) || [];
-    const matchesEra = filters.eras.length === 0 || filters.eras.some(e => cardEras.includes(e));
+      // Filters from quick bar & modal
+      if (activeFilters.rarities.length > 0 && !activeFilters.rarities.includes(card.rarity)) return false;
+      if (activeFilters.colors.length > 0 && !activeFilters.colors.includes(card.color)) return false;
 
-    // Owned filter logic
-    if (filters.owned !== 'all') {
-      const qty = ownedCardQuantities.get(card.id) || 0;
-      
-      if (filters.owned === 'owned' && qty === 0) return false;
-      if (filters.owned === 'not-owned') {
+      const effectiveType = card.id.includes('_SLR') ? 'Leader Rare' : card.type;
+      if (activeFilters.types.length > 0 && !activeFilters.types.includes(effectiveType)) return false;
+
+      if (activeFilters.legalStatus.length > 0 && !(card.legalStatus && activeFilters.legalStatus.includes(card.legalStatus.toLowerCase()))) return false;
+
+      if (activeFilters.characters.length > 0) {
+        const cardCharacters = card.character?.split(/[\/\-]/).map(s => s.trim()) || [];
+        if (!activeFilters.characters.some(c => cardCharacters.includes(c))) return false;
+      }
+
+      if (activeFilters.traits.length > 0) {
+        const cardTraits = (card.specialTrait || card.traits)?.split(/[\/\-]/).map(s => s.trim()) || [];
+        if (!activeFilters.traits.some(tr => cardTraits.includes(tr))) return false;
+      }
+
+      if (activeFilters.eras.length > 0) {
+        const cardEras = card.era?.split(/[\/\-]/).map(s => s.trim()) || [];
+        if (!activeFilters.eras.some(e => cardEras.includes(e))) return false;
+      }
+
+      // Ownership filter logic (including duplicates/extras)
+      if (activeFilters.owned !== 'all') {
+        const qty = ownedCardQuantities.get(card.id) || 0;
         const targetQty = getTargetQuantity(card, collectionGoal);
-        if (qty >= targetQty) return false;
+        if (activeFilters.owned === 'owned' && qty === 0) return false;
+        if (activeFilters.owned === 'not-owned' && qty >= targetQty) return false;
+        if (activeFilters.owned === 'duplicates' && qty <= targetQty) return false;
       }
-    }
 
-    // Alternatives individual filters
-    if (isEvent && !filters.alternatives.includes('event')) return false;
-    if (isTournament && !filters.alternatives.includes('tournament')) return false;
-    
-    if (gameType === 'masters') {
-      if (isJudge && !filters.alternatives.includes('judge')) return false;
-      if (isGiant && !filters.alternatives.includes('giant')) return false;
-    } else {
-      const isChampionship = cardTags.includes('championship');
-      const isUltimateBattle = cardTags.includes('ultimate-battle');
-      const isSerialTag = cardTags.includes('serial');
-      if (isChampionship && !filters.alternatives.includes('championship')) return false;
-      if (isUltimateBattle && !filters.alternatives.includes('ultimate-battle')) return false;
-      if (isSerialTag && !filters.alternatives.includes('serial')) return false;
-    }
-    
-    if (filters.expansion === 'Todos' && card.id.match(/_FB\d+$/)) return false;
-    
-    return matchesSearch && matchesExpansion && matchesRarity && matchesColor && matchesType && matchesLegal && matchesCharacter && matchesTrait && matchesEra;
-  }).sort((a, b) => {
-    if (sortBy === 'name') return a.name.localeCompare(b.name);
-    
-    if (filters.expansion !== 'Todos') {
-      const aBase = a.cardNumber.split('_')[0];
-      const bBase = b.cardNumber.split('_')[0];
+      // Alternatives individual filters
+      if (isEvent && !activeFilters.alternatives.includes('event')) return false;
+      if (isTournament && !activeFilters.alternatives.includes('tournament')) return false;
       
-      if (aBase === bBase) {
-        const aIsBase = !a.cardNumber.includes('_');
-        const bIsBase = !b.cardNumber.includes('_');
-        if (aIsBase && !bIsBase) return -1;
-        if (!aIsBase && bIsBase) return 1;
+      if (gameType === 'masters') {
+        if (isJudge && !activeFilters.alternatives.includes('judge')) return false;
+        if (isGiant && !activeFilters.alternatives.includes('giant')) return false;
+      } else {
+        const isChampionship = cardTags.includes('championship');
+        const isUltimateBattle = cardTags.includes('ultimate-battle');
+        const isSerialTag = cardTags.includes('serial');
+        if (isChampionship && !activeFilters.alternatives.includes('championship')) return false;
+        if (isUltimateBattle && !activeFilters.alternatives.includes('ultimate-battle')) return false;
+        if (isSerialTag && !activeFilters.alternatives.includes('serial')) return false;
+      }
+
+      return true;
+    }).sort((a, b) => {
+      if (sortBy === 'name') return a.name.localeCompare(b.name);
+
+      if (sortBy === 'rarity') {
+        const diff = getRarityRank(a.rarity) - getRarityRank(b.rarity);
+        if (diff !== 0) return diff;
+      }
+
+      if (sortBy === 'missing-first') {
+        const aMissing = (ownedCardQuantities.get(a.id) || 0) < getTargetQuantity(a, collectionGoal) ? 0 : 1;
+        const bMissing = (ownedCardQuantities.get(b.id) || 0) < getTargetQuantity(b, collectionGoal) ? 0 : 1;
+        if (aMissing !== bMissing) return aMissing - bMissing;
+      }
+
+      if (sortBy === 'quantity') {
+        const aQty = ownedCardQuantities.get(a.id) || 0;
+        const bQty = ownedCardQuantities.get(b.id) || 0;
+        if (aQty !== bQty) return bQty - aQty;
+      }
+      
+      if (activeFilters.expansion !== 'Todos') {
+        const aBase = a.cardNumber.split('_')[0];
+        const bBase = b.cardNumber.split('_')[0];
         
-        // Custom PR / sub order parsing (e.g. 'PR' vs 'PR02')
-        const aSub = a.cardNumber.split('_')[1] || '';
-        const bSub = b.cardNumber.split('_')[1] || '';
-        return aSub.localeCompare(bSub, undefined, { numeric: true });
-      }
-      
-      // Native expansion cards first
-      let aIsNative = a.expansion === filters.expansion;
-      let bIsNative = b.expansion === filters.expansion;
-      if (gameType === 'fusion' && filters.expansion.length > 0) {
-        aIsNative = aBase.startsWith(filters.expansion + '-');
-        bIsNative = bBase.startsWith(filters.expansion + '-');
-      }
-      if (aIsNative && !bIsNative) return -1;
-      if (!aIsNative && bIsNative) return 1;
-      
-      // Special override: BT1-111 cards in BT18 should go to the end of the list
-      if (filters.expansion === 'BT18') {
-        const aIsBt1_111 = aBase.startsWith('BT1-111');
-        const bIsBt1_111 = bBase.startsWith('BT1-111');
-        if (aIsBt1_111 && !bIsBt1_111) return 1;
-        if (!aIsBt1_111 && bIsBt1_111) return -1;
-      }
+        if (aBase === bBase) {
+          const aIsBase = !a.cardNumber.includes('_');
+          const bIsBase = !b.cardNumber.includes('_');
+          if (aIsBase && !bIsBase) return -1;
+          if (!aIsBase && bIsBase) return 1;
+          
+          const aSub = a.cardNumber.split('_')[1] || '';
+          const bSub = b.cardNumber.split('_')[1] || '';
+          return aSub.localeCompare(bSub, undefined, { numeric: true });
+        }
+        
+        // Native expansion cards first
+        let aIsNative = a.expansion === activeFilters.expansion;
+        let bIsNative = b.expansion === activeFilters.expansion;
+        if (gameType === 'fusion' && activeFilters.expansion.length > 0) {
+          aIsNative = aBase.startsWith(activeFilters.expansion + '-');
+          bIsNative = bBase.startsWith(activeFilters.expansion + '-');
+        }
+        if (aIsNative && !bIsNative) return -1;
+        if (!aIsNative && bIsNative) return 1;
+        
+        // Special override: BT1-111 cards in BT18 should go to the end of the list
+        if (activeFilters.expansion === 'BT18') {
+          const aIsBt1_111 = aBase.startsWith('BT1-111');
+          const bIsBt1_111 = bBase.startsWith('BT1-111');
+          if (aIsBt1_111 && !bIsBt1_111) return 1;
+          if (!aIsBt1_111 && bIsBt1_111) return -1;
+        }
 
-      // Compare bases numerically
-      if (filters.expansion === 'ENM' || filters.expansion === 'ENM_FW') {
-        const aIsBT31 = aBase.startsWith('BT31-EM');
-        const bIsBT31 = bBase.startsWith('BT31-EM');
-        if (aIsBT31 && !bIsBT31) return 1;
-        if (!aIsBT31 && bIsBT31) return -1;
+        if (activeFilters.expansion === 'ENM' || activeFilters.expansion === 'ENM_FW') {
+          const aIsBT31 = aBase.startsWith('BT31-EM');
+          const bIsBT31 = bBase.startsWith('BT31-EM');
+          if (aIsBT31 && !bIsBT31) return 1;
+          if (!aIsBT31 && bIsBT31) return -1;
+        }
+        return aBase.localeCompare(bBase, undefined, { numeric: true });
       }
-      return aBase.localeCompare(bBase, undefined, { numeric: true });
-    }
-    
-    // Sort globally by baseIndex so promos group with their original card position
-    const aBaseIndex = (a as any).baseIndex ?? a.index;
-    const bBaseIndex = (b as any).baseIndex ?? b.index;
-    
-    if (aBaseIndex === bBaseIndex) {
-        // They share the same base, sort by their sub identifier
-        const aSub = a.cardNumber.split('_')[1] || '';
-        const bSub = b.cardNumber.split('_')[1] || '';
-        if (aSub === bSub) return a.index - b.index;
-        return aSub.localeCompare(bSub, undefined, { numeric: true });
-    }
-    
-    return aBaseIndex - bBaseIndex;
-  }); }, [cards, activeTab, searchQuery, filters, showAlternatives, collectionGoal, currentGroups, lang, gameType, needsOwnedFilter ? ownedCardQuantities : null, needsOwnedFilter ? exactInventoryMap : null]);
+      
+      // Sort globally by baseIndex so promos group with their original card position
+      const aBaseIndex = (a as any).baseIndex ?? a.index;
+      const bBaseIndex = (b as any).baseIndex ?? b.index;
+      
+      if (aBaseIndex === bBaseIndex) {
+          const aSub = a.cardNumber.split('_')[1] || '';
+          const bSub = b.cardNumber.split('_')[1] || '';
+          if (aSub === bSub) return a.index - b.index;
+          return aSub.localeCompare(bSub, undefined, { numeric: true });
+      }
+      
+      return aBaseIndex - bBaseIndex;
+    });
+  }, [cards, activeTab, deferredSearchQuery, activeFilters, activeAltMode, sortBy, collectionGoal, gameType, searchIndexMap, buildExpansionMatcher, getRarityRank, needsOwnedData ? ownedCardQuantities : null, needsOwnedData ? exactInventoryMap : null]);
 
   useEffect(() => {
     if (filteredCards.length > 200) {
@@ -9996,7 +10098,7 @@ export default function TrackerApp() {
       setRenderCount(filteredCards.length);
       setIsRendering(false);
     }
-  }, [filteredCards.length, filters, searchQuery, activeTab, currentCollectionCategory]);
+  }, [filteredCards.length, activeFilters, activeAltMode, sortBy, deferredSearchQuery, activeTab, currentCollectionCategory]);
 
   useEffect(() => {
     if (isRendering && renderCount < filteredCards.length) {
@@ -10010,124 +10112,104 @@ export default function TrackerApp() {
   }, [isRendering, renderCount, filteredCards.length]);
 
   const hasActiveFilters = useMemo(() => {
-    return filters.rarities.length > 0 || filters.colors.length > 0 || filters.expansion !== 'Todos' || filters.types.length > 0 || filters.legalStatus.length > 0 || filters.owned !== 'all' || filters.traits.length > 0 || filters.characters.length > 0 || filters.eras.length > 0;
-  }, [filters]);
+    return (
+      activeFilters.rarities.length > 0 ||
+      activeFilters.colors.length > 0 ||
+      activeFilters.expansion !== 'Todos' ||
+      activeFilters.types.length > 0 ||
+      activeFilters.legalStatus.length > 0 ||
+      activeFilters.owned !== 'all' ||
+      activeFilters.traits.length > 0 ||
+      activeFilters.characters.length > 0 ||
+      activeFilters.eras.length > 0 ||
+      activeAltMode !== 'all' ||
+      activeFilters.alternatives.length < DEFAULT_ALTERNATIVES.length
+    );
+  }, [activeFilters, activeAltMode]);
+
+  // Count active filters for the badge on the Filter button (excludes expansion when in Collection set view)
+  const activeFilterBadgeCount = useMemo(() => {
+    let count = 0;
+    if (activeTab === 'search' && activeFilters.expansion !== 'Todos') count += 1;
+    if (activeFilters.owned !== 'all') count += 1;
+    if (activeAltMode !== 'all') count += 1;
+    count += activeFilters.colors.length;
+    count += activeFilters.rarities.length;
+    count += activeFilters.types.length;
+    count += activeFilters.characters.length;
+    count += activeFilters.traits.length;
+    count += activeFilters.eras.length;
+    count += activeFilters.legalStatus.length;
+    if (activeFilters.alternatives.length < DEFAULT_ALTERNATIVES.length) count += 1;
+    return count;
+  }, [activeFilters, activeAltMode, activeTab]);
 
   const globalSearchResults = useMemo(() => {
-    if (searchQuery.length < 2 && !hasActiveFilters) {
-      // If we are in "Todos" expansion, return some default cards or empty
-      if (filters.expansion === 'Todos') return [];
+    if (deferredSearchQuery.trim().length < 2 && !hasActiveFilters) {
+      if (activeFilters.expansion === 'Todos') return [];
       return filteredCards;
     }
     return filteredCards;
-  }, [filteredCards, searchQuery, hasActiveFilters, filters.expansion]);
+  }, [filteredCards, deferredSearchQuery, hasActiveFilters, activeFilters.expansion]);
 
-  const hasActiveSubFilters =
-    filters.colors.length > 0 ||
-    filters.rarities.length > 0 ||
-    filters.types.length > 0 ||
-    filters.characters.length > 0 ||
-    filters.traits.length > 0 ||
-    filters.eras.length > 0;
+  // Cards scoped to current expansion (for accurate set header progress and availableOptions)
+  const scopedExpansionCards = useMemo(() => {
+    if (activeTab !== 'collection' && activeTab !== 'search') return [];
+    if (activeTab === 'collection' && activeFilters.expansion === 'Todos') return [];
+    const matcher = buildExpansionMatcher(activeFilters.expansion);
+    return cards.filter(matcher);
+  }, [cards, activeTab, activeFilters.expansion, buildExpansionMatcher]);
+
+  const currentSetHeaderStats = useMemo(() => {
+    if (activeTab !== 'collection' || filters.expansion === 'Todos') return null;
+    const { total, owned } = getDeduplicatedStats(scopedExpansionCards, exactInventoryMap, collectionGoal);
+    const pct = total > 0 ? Math.min(100, Math.round((owned / total) * 100)) : 0;
+    return { total, owned, pct, rawCount: scopedExpansionCards.length };
+  }, [activeTab, filters.expansion, scopedExpansionCards, exactInventoryMap, collectionGoal]);
 
   const availableOptions = useMemo(() => {
-    if (!isFilterSheetOpen && !hasActiveSubFilters) {
+    if (activeTab !== 'collection' && activeTab !== 'search') {
       return { colors: [] as string[], rarities: [] as string[], types: [] as string[], characters: [] as string[], traits: [] as string[], eras: [] as string[] };
     }
-    // Filter cards by expansion and search query first to determine valid sub-filters
-    const q = searchQuery.toLowerCase();
-    const normalize = (str: string) => (str || "").toLowerCase().replace(/[^a-z0-9]/g, '');
-    const nq = normalize(searchQuery);
-    const hasHyphen = searchQuery.includes('-');
-    const queryActive = searchQuery.length >= 2 && searchQuery !== 'Promo Vol.4' && searchQuery !== 'Tournament Pack 2' && searchQuery !== 'Tournament Pack 3' && searchQuery !== 'Tournament Pack 4' && searchQuery !== 'Tournament Pack 5' && searchQuery !== 'Tournament Pack 6' && searchQuery !== 'Store Tournament Vol.1' && searchQuery !== 'Store Tournament Vol.2' && searchQuery !== 'Store Tournament Vol.3' && searchQuery !== 'Store Tournament Vol.4' && searchQuery !== 'Energy Marker Pack 01' && !searchQuery.startsWith('Union Force PR') && !searchQuery.startsWith('Cross Worlds PR') && !searchQuery.startsWith('Colossal Warfare PR') && searchQuery !== 'Puzzle Hunt';
+    if (activeTab === 'collection' && activeFilters.expansion === 'Todos') {
+      return { colors: [] as string[], rarities: [] as string[], types: [] as string[], characters: [] as string[], traits: [] as string[], eras: [] as string[] };
+    }
 
-    const expansionCards = cards.filter(card => {
-      // 1. Check expansion
-      if (filters.expansion !== 'Todos') {
-        const isGiant = getCardTags(card).includes('giant');
-        if (filters.expansion === 'COL02' && !isGiant) return false;
-        else if (filters.expansion === 'COL05' && !getCardTags(card).includes('event')) return false;
-        else if (filters.expansion === 'COL06' && !getCardTags(card).includes('tournament')) return false;
-        else if (filters.expansion === 'COL07' && !getCardTags(card).includes('judge')) return false;
-        else if (PACK_ARRAYS[filters.expansion]) {
-          if (!PACK_ARRAYS[filters.expansion].includes(card.id)) return false;
-        } else {
-          let matchesExp = false;
-          if (card.expansion === filters.expansion) matchesExp = true;
-          if (typeof EXTRA_SET_CARDS !== 'undefined' && EXTRA_SET_CARDS[filters.expansion] && EXTRA_SET_CARDS[filters.expansion].includes(card.id)) matchesExp = true;
-          if (currentGroups) {
-            for (const g of currentGroups) {
-              const matchedItem = g.items?.find(i => i.id === filters.expansion);
-              if (matchedItem && matchedItem.subItems) {
-                if (matchedItem.subItems.some(sub => sub.id === card.expansion)) matchesExp = true;
-              }
-            }
-          }
-          if (!matchesExp) return false;
-        }
-      }
-      
-      // 2. Check search query (simplified version of the one used in filteredCards)
-      if (searchQuery.length >= 2 && searchQuery !== 'Promo Vol.4' && searchQuery !== 'Tournament Pack 2' && searchQuery !== 'Tournament Pack 3' && searchQuery !== 'Tournament Pack 4' && searchQuery !== 'Tournament Pack 5' && searchQuery !== 'Tournament Pack 6' && searchQuery !== 'Store Tournament Vol.1' && searchQuery !== 'Store Tournament Vol.2' && searchQuery !== 'Store Tournament Vol.3' && searchQuery !== 'Store Tournament Vol.4' && searchQuery !== 'Energy Marker Pack 01' && !searchQuery.startsWith('Union Force PR') && !searchQuery.startsWith('Cross Worlds PR') && !searchQuery.startsWith('Colossal Warfare PR') && searchQuery !== 'Puzzle Hunt') {
-        const q = searchQuery.toLowerCase();
-        const normalize = (str: string) => (str || "").toLowerCase().replace(/[^a-z0-9]/g, '');
-        const nq = normalize(searchQuery);
-        const hasHyphen = searchQuery.includes('-');
-        
-        let matchesSearch = false;
-        if (card.name && card.name.toLowerCase().includes(q)) matchesSearch = true;
-        else if (card.cardNumber && card.cardNumber.toLowerCase().includes(q)) matchesSearch = true;
-        else if (!hasHyphen && card.name && normalize(card.name).includes(nq)) matchesSearch = true;
-        else if (!hasHyphen && card.cardNumber && normalize(card.cardNumber).includes(nq)) matchesSearch = true;
-        else {
-          const specialCardInfo = CARD_METADATA[card.id];
-          const sourceProduct = specialCardInfo?.sourceProduct || card.sourceProduct || '';
-          const setMeta = SET_METADATA[card.expansion];
-          const setName = setMeta?.sourceProduct || '';
-          if (sourceProduct && sourceProduct.toLowerCase().includes(q)) matchesSearch = true;
-          else if (setName && setName.toLowerCase().includes(q)) matchesSearch = true;
-          else if (card.character && card.character.toLowerCase().includes(q)) matchesSearch = true;
-          else if (card.specialTrait && card.specialTrait.toLowerCase().includes(q)) matchesSearch = true;
-          else if (card.era && card.era.toLowerCase().includes(q)) matchesSearch = true;
-          else if (card.traits && card.traits.toLowerCase().includes(q)) matchesSearch = true;
-          else if (card.skill && card.skill.toLowerCase().includes(q)) matchesSearch = true;
-        }
-        if (!matchesSearch) return false;
-      }
-      return true;
-    });
+    const q = deferredSearchQuery.trim().toLowerCase();
+    const nq = q.replace(/[^a-z0-9]/g, '');
+    const hasHyphen = deferredSearchQuery.includes('-');
+    const queryActive = q.length >= 2 && q !== 'faltantes';
+
+    const expansionCards = queryActive
+      ? scopedExpansionCards.filter(card => {
+          const indexed = searchIndexMap.get(card.id);
+          if (!indexed) return true;
+          return indexed.lower.includes(q) || (!hasHyphen && nq.length > 0 && indexed.norm.includes(nq));
+        })
+      : scopedExpansionCards;
 
     const getEffectiveType = (card: Card) => {
       if (card.id.includes('_SLR')) return 'Leader Rare';
       return card.type;
     };
 
-    let colors = Array.from(new Set(expansionCards.map(c => c.color).filter(Boolean))).sort();
-    
-    if (gameType === 'fusion') {
-      colors = colors.filter(c => c !== 'Multi' && c !== 'None' && c !== 'Neutral');
-    } else {
-      colors = colors.filter(c => c !== 'None' && c !== 'Neutral');
-    }
-    
-    // Custom sort for Fusion World rarities
-    const FUSION_RARITY_ORDER = [
-      'L', 'L*', 'C', 'C*', 'UC', 'UC*', 'R', 'R*', 'SR', 'SR*', 'SCR', 'SCR*', 'SCR**', 
-      'ST', 'PR', 'PR*', 'E', 'E*'
-    ];
-    
-    const rarities = ['Todos', ...Array.from(new Set(expansionCards.map(c => c.rarity)))]
-      .filter(r => r && r !== 'EP12')
+    const COLOR_ORDER = ['Red', 'Blue', 'Green', 'Yellow', 'Black', 'Multi', 'White'];
+    let colors = Array.from(new Set(expansionCards.map(c => c.color).filter(Boolean)))
+      .filter(c => gameType === 'fusion' ? (c !== 'Multi' && c !== 'None' && c !== 'Neutral') : (c !== 'None' && c !== 'Neutral'))
       .sort((a, b) => {
-        if (a === 'Todos') return -1;
-        if (b === 'Todos') return 1;
-        if (gameType === 'fusion') {
-          const indexA = FUSION_RARITY_ORDER.indexOf(a);
-          const indexB = FUSION_RARITY_ORDER.indexOf(b);
-          if (indexA !== -1 && indexB !== -1) return indexA - indexB;
-          if (indexA !== -1) return -1;
-          if (indexB !== -1) return 1;
-        }
+        const iA = COLOR_ORDER.indexOf(a);
+        const iB = COLOR_ORDER.indexOf(b);
+        if (iA !== -1 && iB !== -1) return iA - iB;
+        if (iA !== -1) return -1;
+        if (iB !== -1) return 1;
+        return a.localeCompare(b);
+      });
+
+    const rarities = Array.from(new Set(expansionCards.map(c => c.rarity)))
+      .filter(r => r && r !== 'EP12' && r !== 'Todos')
+      .sort((a, b) => {
+        const rankDiff = getRarityRank(a) - getRarityRank(b);
+        if (rankDiff !== 0) return rankDiff;
         return a.localeCompare(b);
       });
 
@@ -10144,12 +10226,14 @@ export default function TrackerApp() {
         return a.localeCompare(b);
       });
 
-    const characters = Array.from(new Set(expansionCards.flatMap(c => c.character?.split(/[\/\-]/).map(s => s.trim()) || []).filter(Boolean))).sort();
-    const traits = Array.from(new Set(expansionCards.flatMap(c => (c.specialTrait || c.traits)?.split(/[\/\-]/).map(s => s.trim()) || []).filter(Boolean))).sort();
-    const eras = Array.from(new Set(expansionCards.flatMap(c => c.era?.split(/[\/\-]/).map(s => s.trim()) || []).filter(Boolean))).sort();
+    // Only compute heavy text option lists when filter sheet is open or already selected
+    const needDeepLists = isFilterSheetOpen || activeFilters.characters.length > 0 || activeFilters.traits.length > 0 || activeFilters.eras.length > 0;
+    const characters = needDeepLists ? Array.from(new Set(expansionCards.flatMap(c => c.character?.split(/[\/\-]/).map(s => s.trim()) || []).filter(Boolean))).sort() : [];
+    const traits = needDeepLists ? Array.from(new Set(expansionCards.flatMap(c => (c.specialTrait || c.traits)?.split(/[\/\-]/).map(s => s.trim()) || []).filter(Boolean))).sort() : [];
+    const eras = needDeepLists ? Array.from(new Set(expansionCards.flatMap(c => c.era?.split(/[\/\-]/).map(s => s.trim()) || []).filter(Boolean))).sort() : [];
 
     return { colors, rarities, types, characters, traits, eras };
-  }, [cards, filters.expansion, searchQuery, gameType, isFilterSheetOpen, hasActiveSubFilters]);
+  }, [activeTab, activeFilters.expansion, activeFilters.characters.length, activeFilters.traits.length, activeFilters.eras.length, scopedExpansionCards, deferredSearchQuery, searchIndexMap, gameType, getRarityRank, isFilterSheetOpen]);
 
   const globalStats = useMemo(() => {
     // Para el conteo deduplicado (slots de juego)
@@ -10198,45 +10282,48 @@ export default function TrackerApp() {
     };
   }, [cards, inventory, collectionGoal]);
 
-  // Reset filters if they become invalid when changing expansion
+  // Reset filters only if they become invalid within the active view
   useEffect(() => {
-    if (filters.colors.length > 0) {
-      const validSelectedColors = filters.colors.filter(c => availableOptions.colors.includes(c));
-      if (validSelectedColors.length !== filters.colors.length) {
-        setFilters(prev => ({ ...prev, colors: validSelectedColors }));
+    if (activeTab !== 'collection' && activeTab !== 'search') return;
+    if (activeTab === 'collection' && activeFilters.expansion === 'Todos') return;
+
+    if (activeFilters.colors.length > 0 && availableOptions.colors.length > 0) {
+      const validSelectedColors = activeFilters.colors.filter(c => availableOptions.colors.includes(c));
+      if (validSelectedColors.length !== activeFilters.colors.length) {
+        setActiveFilters(prev => ({ ...prev, colors: validSelectedColors }));
       }
     }
-    if (filters.rarities.length > 0) {
-      const validSelectedRarities = filters.rarities.filter(r => availableOptions.rarities.includes(r));
-      if (validSelectedRarities.length !== filters.rarities.length) {
-        setFilters(prev => ({ ...prev, rarities: validSelectedRarities }));
+    if (activeFilters.rarities.length > 0 && availableOptions.rarities.length > 0) {
+      const validSelectedRarities = activeFilters.rarities.filter(r => availableOptions.rarities.includes(r));
+      if (validSelectedRarities.length !== activeFilters.rarities.length) {
+        setActiveFilters(prev => ({ ...prev, rarities: validSelectedRarities }));
       }
     }
-    if (filters.types.length > 0) {
-      const validSelectedTypes = filters.types.filter(t => availableOptions.types.includes(t));
-      if (validSelectedTypes.length !== filters.types.length) {
-        setFilters(prev => ({ ...prev, types: validSelectedTypes }));
+    if (activeFilters.types.length > 0 && availableOptions.types.length > 0) {
+      const validSelectedTypes = activeFilters.types.filter(t => availableOptions.types.includes(t));
+      if (validSelectedTypes.length !== activeFilters.types.length) {
+        setActiveFilters(prev => ({ ...prev, types: validSelectedTypes }));
       }
     }
-    if (filters.characters.length > 0) {
-      const validSelectedCharacters = filters.characters.filter(c => availableOptions.characters.includes(c));
-      if (validSelectedCharacters.length !== filters.characters.length) {
-        setFilters(prev => ({ ...prev, characters: validSelectedCharacters }));
+    if (activeFilters.characters.length > 0 && availableOptions.characters.length > 0) {
+      const validSelectedCharacters = activeFilters.characters.filter(c => availableOptions.characters.includes(c));
+      if (validSelectedCharacters.length !== activeFilters.characters.length) {
+        setActiveFilters(prev => ({ ...prev, characters: validSelectedCharacters }));
       }
     }
-    if (filters.traits.length > 0) {
-      const validSelectedTraits = filters.traits.filter(t => availableOptions.traits.includes(t));
-      if (validSelectedTraits.length !== filters.traits.length) {
-        setFilters(prev => ({ ...prev, traits: validSelectedTraits }));
+    if (activeFilters.traits.length > 0 && availableOptions.traits.length > 0) {
+      const validSelectedTraits = activeFilters.traits.filter(t => availableOptions.traits.includes(t));
+      if (validSelectedTraits.length !== activeFilters.traits.length) {
+        setActiveFilters(prev => ({ ...prev, traits: validSelectedTraits }));
       }
     }
-    if (filters.eras.length > 0) {
-      const validSelectedEras = filters.eras.filter(e => availableOptions.eras.includes(e));
-      if (validSelectedEras.length !== filters.eras.length) {
-        setFilters(prev => ({ ...prev, eras: validSelectedEras }));
+    if (activeFilters.eras.length > 0 && availableOptions.eras.length > 0) {
+      const validSelectedEras = activeFilters.eras.filter(e => availableOptions.eras.includes(e));
+      if (validSelectedEras.length !== activeFilters.eras.length) {
+        setActiveFilters(prev => ({ ...prev, eras: validSelectedEras }));
       }
     }
-  }, [availableOptions, filters.colors.length, filters.rarities.length, filters.types.length, filters.characters.length, filters.traits.length, filters.eras.length]);
+  }, [activeTab, availableOptions, activeFilters.expansion, activeFilters.colors.length, activeFilters.rarities.length, activeFilters.types.length, activeFilters.characters.length, activeFilters.traits.length, activeFilters.eras.length]);
 
   // Main card data loading logic (lazy per format, skipped on landing page)
   useEffect(() => {
@@ -12419,27 +12506,33 @@ export default function TrackerApp() {
                   if (filters.expansion !== 'Todos') {
                     setFilters({...filters, expansion: 'Todos'});
                   } else if (currentCollectionSubCategory !== null) {
-                    let parentLabel = null;
-                    const findParent = (items: any[], currentLabel: string, currentParentLabel: string | null) => {
-                      for (const item of items) {
-                        if (item.label === currentLabel || item.id === currentLabel) {
-                          parentLabel = currentParentLabel;
-                          return true;
-                        }
-                        if (item.subItems) {
-                          if (findParent(item.subItems, currentLabel, item.label)) return true;
-                        }
-                      }
-                      return false;
-                    };
-                    for (const group of currentGroups) {
-                      if (findParent(group.items, currentCollectionSubCategory, null)) break;
-                    }
-                    if (parentLabel && parentLabel !== 'Store Events' && parentLabel !== 'Championship' && parentLabel !== 'Coleccionismo' && parentLabel !== 'Promos') {
-                      setCurrentCollectionSubCategory(parentLabel);
-                    } else {
-                      // If we are already at the top of the subcategory tree, stay in the category!
+                    const activeCatObj = currentCategories.find(c => c.id === currentCollectionCategory);
+                    const isSingleSubCat = activeCatObj && activeCatObj.categories.length === 1 && !['store-events', 'championship', 'coleccionismo'].includes(activeCatObj.id);
+                    if (isSingleSubCat) {
                       setCurrentCollectionSubCategory(null);
+                      setCurrentCollectionCategory(null);
+                    } else {
+                      let parentLabel = null;
+                      const findParent = (items: any[], currentLabel: string, currentParentLabel: string | null) => {
+                        for (const item of items) {
+                          if (item.label === currentLabel || item.id === currentLabel) {
+                            parentLabel = currentParentLabel;
+                            return true;
+                          }
+                          if (item.subItems) {
+                            if (findParent(item.subItems, currentLabel, item.label)) return true;
+                          }
+                        }
+                        return false;
+                      };
+                      for (const group of currentGroups) {
+                        if (findParent(group.items, currentCollectionSubCategory, null)) break;
+                      }
+                      if (parentLabel && parentLabel !== 'Store Events' && parentLabel !== 'Championship' && parentLabel !== 'Coleccionismo' && parentLabel !== 'Promos') {
+                        setCurrentCollectionSubCategory(parentLabel);
+                      } else {
+                        setCurrentCollectionSubCategory(null);
+                      }
                     }
                   } else {
                     setCurrentCollectionCategory(null);
@@ -12598,7 +12691,73 @@ export default function TrackerApp() {
         )}
 
         {activeTab === 'collection' && (
-          <div className="space-y-6">
+          <div className="space-y-4">
+            {/* Clickable Breadcrumbs when navigating inside Collection */}
+            {(currentCollectionCategory !== null || filters.expansion !== 'Todos') && (() => {
+              const activeCatObj = currentCategories.find(c => c.id === currentCollectionCategory);
+              const catLabel = activeCatObj ? (lang === 'es' ? activeCatObj.label.es : activeCatObj.label.en) : null;
+              const isSingleSubCat = activeCatObj && activeCatObj.categories.length === 1 && !['store-events', 'championship', 'coleccionismo'].includes(activeCatObj.id);
+              const showSubCrumb = currentCollectionSubCategory !== null && !isSingleSubCat;
+              const hasSetCrumb = filters.expansion !== 'Todos';
+
+              return (
+                <nav aria-label="Breadcrumb" className="flex items-center gap-1.5 overflow-x-auto no-scrollbar text-[10px] font-black uppercase tracking-wider px-1 pt-1">
+                  <button
+                    onClick={() => {
+                      setFilters(prev => ({ ...prev, expansion: 'Todos' }));
+                      setCurrentCollectionCategory(null);
+                      setCurrentCollectionSubCategory(null);
+                      window.scrollTo(0, 0);
+                    }}
+                    className="text-gray-500 hover:text-white transition-colors shrink-0"
+                  >
+                    {t.collection}
+                  </button>
+                  {catLabel && (
+                    <>
+                      <ChevronRight size={12} className="text-gray-700 shrink-0" />
+                      <button
+                        onClick={() => {
+                          setFilters(prev => ({ ...prev, expansion: 'Todos' }));
+                          if (isSingleSubCat && activeCatObj) {
+                            setCurrentCollectionSubCategory(activeCatObj.categories[0]);
+                          } else {
+                            setCurrentCollectionSubCategory(null);
+                          }
+                          window.scrollTo(0, 0);
+                        }}
+                        className={`transition-colors shrink-0 ${!showSubCrumb && !hasSetCrumb ? 'text-orange-400' : 'text-gray-500 hover:text-white'}`}
+                      >
+                        {catLabel}
+                      </button>
+                    </>
+                  )}
+                  {showSubCrumb && (
+                    <>
+                      <ChevronRight size={12} className="text-gray-700 shrink-0" />
+                      <button
+                        onClick={() => {
+                          setFilters(prev => ({ ...prev, expansion: 'Todos' }));
+                          window.scrollTo(0, 0);
+                        }}
+                        className={`transition-colors shrink-0 ${!hasSetCrumb ? 'text-orange-400' : 'text-gray-500 hover:text-white'}`}
+                      >
+                        {currentCollectionSubCategory}
+                      </button>
+                    </>
+                  )}
+                  {hasSetCrumb && (
+                    <>
+                      <ChevronRight size={12} className="text-gray-700 shrink-0" />
+                      <span className="text-orange-400 truncate">
+                        {getExpansionName(filters.expansion)}
+                      </span>
+                    </>
+                  )}
+                </nav>
+              );
+            })()}
+
             {filters.expansion === 'Todos' ? (
               <div className="space-y-8">
                 {currentCollectionCategory === null ? (
@@ -12653,6 +12812,9 @@ export default function TrackerApp() {
                                setFilters({...filters, expansion: 'FP'});
                             } else if (cat.id === 'energy-markers') {
                                setFilters({...filters, expansion: gameType === 'fusion' ? 'ENM_FW' : 'ENM'});
+                            } else if (cat.categories.length === 1 && !['store-events', 'championship', 'coleccionismo'].includes(cat.id)) {
+                               setCurrentCollectionCategory(cat.id);
+                               setCurrentCollectionSubCategory(cat.categories[0]);
                             } else {
                                setCurrentCollectionCategory(cat.id);
                                setCurrentCollectionSubCategory(null);
@@ -13017,42 +13179,107 @@ export default function TrackerApp() {
                         })())}
                       </div>
             ) : (
-              <div className="space-y-6">
-                <div className="flex justify-between items-center bg-[#1E1E1E] p-4 rounded-2xl border border-white/5 shadow-xl">
-                  <div className="flex items-center gap-3">
-                    <div className="text-left flex-1">
-                      <p className="text-[10px] font-black text-gray-500 uppercase tracking-widest leading-none mb-1">{t.currentSet}</p>
-                      <h3 className="font-black text-sm text-white leading-tight uppercase italic">{getExpansionName(filters.expansion)}</h3>
+              <div className="space-y-4">
+                <div className="bg-[#1E1E1E] p-4 rounded-2xl border border-white/5 shadow-xl space-y-3">
+                  <div className="flex justify-between items-center gap-3">
+                    <div className="text-left min-w-0 flex-1">
+                      <div className="flex items-center gap-2 mb-1">
+                        <p className="text-[10px] font-black text-gray-500 uppercase tracking-widest leading-none">{t.currentSet}</p>
+                        {currentSetHeaderStats && (
+                          <span className="text-[10px] font-black text-orange-400 bg-orange-500/10 border border-orange-500/20 px-1.5 py-0.5 rounded-md leading-none">
+                            {currentSetHeaderStats.owned}/{currentSetHeaderStats.total} · {currentSetHeaderStats.pct}%
+                          </span>
+                        )}
+                      </div>
+                      <h3 className="font-black text-sm text-white leading-tight uppercase italic truncate">{getExpansionName(filters.expansion)}</h3>
+                    </div>
+                    
+                    <div className="flex items-center gap-1.5 shrink-0">
+                      <button
+                        onClick={() => setViewMode(prev => prev === 'grid' ? 'list' : 'grid')}
+                        className="p-2.5 bg-white/5 text-gray-400 rounded-full border border-white/5 hover:bg-orange-500/10 hover:text-orange-500 transition-all"
+                        title={viewMode === 'grid' ? (lang === 'es' ? 'Vista lista' : 'List view') : (lang === 'es' ? 'Vista cuadrícula' : 'Grid view')}
+                      >
+                        {viewMode === 'grid' ? <List size={18} /> : <LayoutGrid size={18} />}
+                      </button>
+                      <button
+                        onClick={() => {
+                          if (isMultiSelectMode) {
+                            setIsMultiSelectMode(false);
+                            setSelectedCardIds(new Set());
+                          } else {
+                            setIsMultiSelectMode(true);
+                          }
+                        }}
+                        className={`p-2.5 rounded-full border transition-all ${
+                          isMultiSelectMode
+                            ? 'bg-orange-500 text-white border-orange-400 shadow-lg shadow-orange-500/20'
+                            : 'bg-white/5 text-gray-400 border-white/5 hover:bg-orange-500/10 hover:text-orange-500'
+                        }`}
+                        title={lang === 'es' ? 'Selección múltiple' : 'Multi-select'}
+                      >
+                        <CheckSquare size={18} />
+                      </button>
+                      <button 
+                        onClick={() => setIsExpansionSheetOpen(true)}
+                        className="p-2.5 bg-white/5 text-gray-400 rounded-full border border-white/5 hover:bg-orange-500/10 hover:text-orange-500 transition-all"
+                        title={t.changeCollection}
+                      >
+                        <Layers size={18} />
+                      </button>
+                      <button 
+                        onClick={() => setIsFilterSheetOpen(true)}
+                        className={`relative p-2.5 rounded-full border transition-all ${
+                          activeFilterBadgeCount > 0
+                            ? 'bg-orange-500/15 text-orange-400 border-orange-500/40'
+                            : 'bg-white/5 text-gray-400 border-white/5 hover:bg-orange-500/10 hover:text-orange-500'
+                        }`}
+                        title={t.filters}
+                      >
+                        <Filter size={18} />
+                        {activeFilterBadgeCount > 0 && (
+                          <span className="absolute -top-1 -right-1 min-w-[18px] h-[18px] px-1 rounded-full bg-orange-500 text-white text-[9px] font-black flex items-center justify-center shadow-md border border-[#1E1E1E]">
+                            {activeFilterBadgeCount}
+                          </span>
+                        )}
+                      </button>
                     </div>
                   </div>
-                  
-                  <div className="flex gap-2">
-                    <button 
-                      onClick={() => setShowAlternatives(!showAlternatives)}
-                      className={`px-3 py-2 rounded-full border transition-all flex items-center gap-2 ${showAlternatives ? 'bg-orange-500/10 border-orange-500/30 text-orange-500' : 'bg-white/5 border-white/5 text-gray-500 hover:bg-orange-500/10 hover:text-orange-500'}`}
-                      title={t.showAlternatives}
-                    >
-                      <Zap size={18} />
-                      <span className="text-[10px] font-black uppercase tracking-tight hidden sm:inline">{t.alternatives}</span>
-                    </button>
-                    <button 
-                      onClick={() => setIsExpansionSheetOpen(true)}
-                      className="p-2.5 bg-white/5 text-gray-500 rounded-full border border-white/5 hover:bg-orange-500/10 hover:text-orange-500 transition-all"
-                      title={t.changeCollection}
-                    >
-                      <Plus size={20} />
-                    </button>
-                    <button 
-                      onClick={() => setIsFilterSheetOpen(true)}
-                      className="p-2.5 bg-white/5 text-gray-500 rounded-full border border-white/5 hover:bg-orange-500/10 hover:text-orange-500 transition-all"
-                      title={t.filters}
-                    >
-                      <Filter size={20} />
-                    </button>
-                  </div>
+
+                  {currentSetHeaderStats && (
+                    <div className="w-full h-1.5 bg-black/40 rounded-full overflow-hidden border border-white/5">
+                      <div
+                        className="h-full bg-gradient-to-r from-orange-500 to-amber-400 transition-all duration-500"
+                        style={{ width: `${currentSetHeaderStats.pct}%` }}
+                      />
+                    </div>
+                  )}
                 </div>
 
-                <div className={viewMode === 'grid' ? "grid grid-cols-4 sm:grid-cols-5 md:grid-cols-6 lg:grid-cols-8 gap-3 relative" : "flex flex-col gap-2 relative"}>
+                <QuickFilterBar
+                  filters={filters}
+                  setFilters={setFilters}
+                  altMode={collectionAltMode}
+                  setAltMode={setCollectionAltMode}
+                  sortBy={sortBy}
+                  setSortBy={setSortBy}
+                  availableColors={availableOptions.colors}
+                  defaultAlternatives={DEFAULT_ALTERNATIVES}
+                  lang={lang}
+                  colorNames={(t as any).colorNames}
+                  typeNames={(t as any).typeNames}
+                  searchQuery={searchQuery}
+                  onClearSearch={() => setSearchQuery('')}
+                  onClearAll={() => {
+                    setFilters(createDefaultFilters(filters.expansion));
+                    setCollectionAltMode('all');
+                    setSearchQuery('');
+                  }}
+                  totalInScope={currentSetHeaderStats?.rawCount}
+                  visibleCount={filteredCards.length}
+                />
+
+                <div className={viewMode === 'grid' ? "grid grid-cols-4 sm:grid-cols-5 md:grid-cols-6 lg:grid-cols-8 gap-3 relative pb-8" : "flex flex-col gap-2 relative pb-8"}>
                   {isRendering && (
                     <div className="fixed bottom-10 left-1/2 -translate-x-1/2 z-50 bg-black/80 backdrop-blur-md px-6 py-3 rounded-full border border-orange-500/30 flex items-center gap-3 shadow-xl shadow-black/50 pointer-events-none">
                       <div className="w-5 h-5 border-2 border-orange-500 border-t-transparent rounded-full animate-spin" />
@@ -13098,7 +13325,8 @@ export default function TrackerApp() {
                     <p className="text-gray-400 font-bold">{t.noCardsFound}</p>
                     <button 
                       onClick={() => {
-                        setFilters({ rarities: [], colors: [], expansion: filters.expansion, types: [], legalStatus: [], alternatives: DEFAULT_ALTERNATIVES, traits: [], characters: [], eras: [], owned: 'all' });
+                        setFilters(createDefaultFilters(filters.expansion));
+                        setCollectionAltMode('all');
                         setSearchQuery('');
                       }}
                       className="mt-4 text-cyan-500 text-sm font-bold underline"
@@ -13916,97 +14144,190 @@ export default function TrackerApp() {
         </AnimatePresence>
 
         {activeTab === 'search' && (
-          <div className="space-y-6">
+          <div className="space-y-4">
             <div className="flex items-center gap-2 pt-2">
-              <div className="relative flex-1">
+              <div className="relative flex-1 min-w-0">
                 <input 
                   type="text"
                   placeholder={t.searchPlaceholder}
                   value={searchQuery}
                   onChange={(e) => setSearchQuery(e.target.value)}
                   autoFocus
-                  className="w-full bg-[#1E1E1E] border border-white/10 rounded-2xl px-12 py-4 text-base text-white focus:ring-2 focus:ring-orange-500 outline-none transition-all placeholder:text-gray-500"
+                  className="w-full bg-[#1E1E1E] border border-white/10 rounded-2xl pl-11 pr-10 py-3.5 text-sm sm:text-base text-white focus:ring-2 focus:ring-orange-500 outline-none transition-all placeholder:text-gray-500"
                 />
-                <Search size={22} className="absolute left-4 top-1/2 -translate-y-1/2 text-gray-500" />
+                <Search size={19} className="absolute left-3.5 top-1/2 -translate-y-1/2 text-gray-500" />
                 {searchQuery && (
                   <button 
                     onClick={() => setSearchQuery('')}
-                    className="absolute right-4 top-1/2 -translate-y-1/2 text-gray-500 hover:text-white transition-colors"
+                    className="absolute right-3.5 top-1/2 -translate-y-1/2 text-gray-500 hover:text-white transition-colors"
                   >
-                    <X size={22} />
+                    <X size={18} />
                   </button>
                 )}
               </div>
+              <button
+                onClick={() => setViewMode(prev => prev === 'grid' ? 'list' : 'grid')}
+                className="p-3.5 bg-[#1E1E1E] text-gray-400 rounded-2xl border border-white/10 hover:bg-orange-500/10 hover:text-orange-500 transition-all shrink-0"
+                title={viewMode === 'grid' ? (lang === 'es' ? 'Vista lista' : 'List view') : (lang === 'es' ? 'Vista cuadrícula' : 'Grid view')}
+              >
+                {viewMode === 'grid' ? <List size={20} /> : <LayoutGrid size={20} />}
+              </button>
+              <button
+                onClick={() => {
+                  if (isMultiSelectMode) {
+                    setIsMultiSelectMode(false);
+                    setSelectedCardIds(new Set());
+                  } else {
+                    setIsMultiSelectMode(true);
+                  }
+                }}
+                className={`p-3.5 rounded-2xl border transition-all shrink-0 ${
+                  isMultiSelectMode
+                    ? 'bg-orange-500 text-white border-orange-400 shadow-lg shadow-orange-500/20'
+                    : 'bg-[#1E1E1E] text-gray-400 border-white/10 hover:bg-orange-500/10 hover:text-orange-500'
+                }`}
+                title={lang === 'es' ? 'Selección múltiple' : 'Multi-select'}
+              >
+                <CheckSquare size={20} />
+              </button>
               <button 
                 onClick={() => setIsExpansionSheetOpen(true)}
-                className="p-4 bg-white/5 text-gray-500 rounded-2xl border border-white/5 hover:bg-orange-500/10 hover:text-orange-500 transition-all"
+                className={`p-3.5 rounded-2xl border transition-all shrink-0 ${
+                  searchFilters.expansion !== 'Todos'
+                    ? 'bg-orange-500/15 text-orange-400 border-orange-500/40'
+                    : 'bg-[#1E1E1E] text-gray-400 border-white/10 hover:bg-orange-500/10 hover:text-orange-500'
+                }`}
                 title={t.changeCollection}
               >
-                <Plus size={22} />
+                <Layers size={20} />
               </button>
               <button 
                 onClick={() => setIsFilterSheetOpen(true)}
-                className="p-4 bg-white/5 text-gray-500 rounded-2xl border border-white/5 hover:bg-orange-500/10 hover:text-orange-500 transition-all"
+                className={`relative p-3.5 rounded-2xl border transition-all shrink-0 ${
+                  activeFilterBadgeCount > 0
+                    ? 'bg-orange-500/15 text-orange-400 border-orange-500/40'
+                    : 'bg-[#1E1E1E] text-gray-400 border-white/10 hover:bg-orange-500/10 hover:text-orange-500'
+                }`}
                 title={t.filters}
               >
-                <Filter size={22} />
+                <Filter size={20} />
+                {activeFilterBadgeCount > 0 && (
+                  <span className="absolute -top-1 -right-1 min-w-[18px] h-[18px] px-1 rounded-full bg-orange-500 text-white text-[9px] font-black flex items-center justify-center shadow-md border border-[#121212]">
+                    {activeFilterBadgeCount}
+                  </span>
+                )}
               </button>
             </div>
 
-            {searchQuery.length < 2 && !hasActiveFilters ? (
-              <div className="flex flex-col items-center justify-center py-20 text-center px-4 opacity-70">
-                <div className="w-24 h-24 bg-white/5 rounded-full flex items-center justify-center mb-6 relative">
+            <QuickFilterBar
+              filters={searchFilters}
+              setFilters={setSearchFilters}
+              altMode={searchAltMode}
+              setAltMode={setSearchAltMode}
+              sortBy={sortBy}
+              setSortBy={setSortBy}
+              availableColors={availableOptions.colors}
+              defaultAlternatives={DEFAULT_ALTERNATIVES}
+              lang={lang}
+              colorNames={(t as any).colorNames}
+              typeNames={(t as any).typeNames}
+              searchQuery={searchQuery}
+              onClearSearch={() => setSearchQuery('')}
+              onClearAll={() => {
+                setSearchFilters(createDefaultFilters('Todos'));
+                setSearchAltMode('all');
+                setSearchQuery('');
+              }}
+              showExpansionChip={true}
+              expansionLabel={getExpansionName(searchFilters.expansion)}
+              onClearExpansion={() => setSearchFilters(prev => ({ ...prev, expansion: 'Todos' }))}
+              visibleCount={globalSearchResults.length}
+            />
+
+            {deferredSearchQuery.trim().length < 2 && !hasActiveFilters ? (
+              <div className="flex flex-col items-center justify-center py-16 text-center px-4 opacity-80">
+                <div className="w-20 h-20 bg-white/5 rounded-full flex items-center justify-center mb-5 relative">
                   <div className="absolute inset-0 bg-cyan-500/20 rounded-full animate-ping opacity-50" />
-                  <Search size={40} className="text-cyan-500 relative z-10" />
+                  <Search size={36} className="text-cyan-500 relative z-10" />
                 </div>
-                <h3 className="text-xl font-black text-white mb-3 tracking-tight">Empieza a buscar</h3>
-                <p className="text-gray-400 text-sm max-w-[280px] mb-8 leading-relaxed">
-                  Busca por <strong className="text-white">Nombre</strong> o <strong className="text-white">Código</strong> (ej. FB01-001).
-                  Usa el botón de filtros arriba a la derecha para un control más avanzado.
+                <h3 className="text-xl font-black text-white mb-2 tracking-tight">
+                  {lang === 'es' ? 'Empieza a buscar' : 'Start searching'}
+                </h3>
+                <p className="text-gray-400 text-sm max-w-[300px] mb-6 leading-relaxed">
+                  {lang === 'es' ? (
+                    <>Busca por <strong className="text-white">Nombre</strong>, <strong className="text-white">Código</strong> (ej. FB11-001) o usa los filtros rápidos de arriba.</>
+                  ) : (
+                    <>Search by <strong className="text-white">Name</strong>, <strong className="text-white">Code</strong> (e.g. FB11-001), or use the quick filters above.</>
+                  )}
                 </p>
                 <div className="flex items-center gap-4 w-full max-w-[280px]">
                   <div className="h-[1px] flex-1 bg-white/10" />
-                  <span className="text-[10px] font-black text-gray-500 uppercase tracking-widest">o prueba con</span>
+                  <span className="text-[10px] font-black text-gray-500 uppercase tracking-widest">
+                    {lang === 'es' ? 'o prueba con' : 'or try'}
+                  </span>
                   <div className="h-[1px] flex-1 bg-white/10" />
                 </div>
-                <div className="flex flex-wrap justify-center gap-2 mt-6">
+                <div className="flex flex-wrap justify-center gap-2 mt-5">
                    <button onClick={() => setSearchQuery('Son Goku')} className="px-4 py-2 bg-white/5 border border-white/10 rounded-full text-xs font-bold text-gray-300 hover:bg-orange-500/20 hover:text-orange-400 hover:border-orange-500/50 transition-all">Son Goku</button>
                    <button onClick={() => setSearchQuery('Vegeta')} className="px-4 py-2 bg-white/5 border border-white/10 rounded-full text-xs font-bold text-gray-300 hover:bg-orange-500/20 hover:text-orange-400 hover:border-orange-500/50 transition-all">Vegeta</button>
-                   <button onClick={() => setSearchQuery('Secret Rare')} className="px-4 py-2 bg-white/5 border border-white/10 rounded-full text-xs font-bold text-gray-300 hover:bg-orange-500/20 hover:text-orange-400 hover:border-orange-500/50 transition-all">Secret Rare</button>
+                   <button onClick={() => setSearchAltMode('only-alts')} className="px-4 py-2 bg-amber-500/10 border border-amber-500/25 rounded-full text-xs font-bold text-amber-400 hover:bg-amber-500/20 transition-all flex items-center gap-1.5">
+                     <Sparkles size={12} />
+                     {lang === 'es' ? 'Solo Alt-Arts' : 'Alt-Arts Only'}
+                   </button>
+                   <button onClick={() => setSearchFilters(prev => ({ ...prev, owned: 'not-owned' }))} className="px-4 py-2 bg-white/5 border border-white/10 rounded-full text-xs font-bold text-gray-300 hover:bg-orange-500/20 hover:text-orange-400 hover:border-orange-500/50 transition-all">
+                     {lang === 'es' ? 'Me faltan' : 'Missing'}
+                   </button>
                 </div>
               </div>
             ) : (
-              <div className="space-y-6">
-                <div className="flex items-center justify-between">
-                  <h3 className="text-[10px] font-black text-gray-500 uppercase tracking-widest px-1">
-                    {globalSearchResults.length} RESULTADOS
-                  </h3>
-                </div>
+              <div className="space-y-4">
+                {activeFilterBadgeCount === 0 && (
+                  <div className="flex items-center justify-between">
+                    <h3 className="text-[10px] font-black text-gray-500 uppercase tracking-widest px-1">
+                      {globalSearchResults.length} {lang === 'es' ? 'RESULTADOS' : 'RESULTS'}
+                    </h3>
+                  </div>
+                )}
 
                 {globalSearchResults.length > 0 ? (
-                  <div className="grid grid-cols-3 md:grid-cols-5 gap-3 pb-8">
-                    {globalSearchResults.map((card, idx) => (
-                      <CardItem 
-                        key={`${card.id}-${card.expansion}-${idx}`} 
-                        card={card} 
-                        quantity={getCardQty(card.id, exactInventoryMap)}
-                        collectionGoal={collectionGoal}
-                        isSelected={selectedCardIds.has(card.id)}
-                        isMultiSelectMode={isMultiSelectMode}
-                        onLongPress={handleLongPress}
-                        onSelect={toggleCardSelection}
-                        onClick={setSelectedCard}
-                        priority={idx < 15}
-                      />
+                  <div className={viewMode === 'grid' ? "grid grid-cols-3 sm:grid-cols-4 md:grid-cols-5 lg:grid-cols-6 gap-3 pb-8" : "flex flex-col gap-2 pb-8"}>
+                    {globalSearchResults.slice(0, isRendering ? renderCount : globalSearchResults.length).map((card, idx) => (
+                      viewMode === 'grid' ? (
+                        <CardItem 
+                          key={`${card.id}-${card.expansion}-${idx}`} 
+                          card={card} 
+                          quantity={getCardQty(card.id, exactInventoryMap)}
+                          collectionGoal={collectionGoal}
+                          isSelected={selectedCardIds.has(card.id)}
+                          isMultiSelectMode={isMultiSelectMode}
+                          onLongPress={handleLongPress}
+                          onSelect={toggleCardSelection}
+                          onClick={setSelectedCard}
+                          priority={idx < 15}
+                        />
+                      ) : (
+                        <CardListItem
+                          key={`${card.id}-${card.expansion}-${idx}`}
+                          card={card}
+                          quantity={getCardQty(card.id, exactInventoryMap)}
+                          collectionGoal={collectionGoal}
+                          lang={lang}
+                          isSelected={selectedCardIds.has(card.id)}
+                          isMultiSelectMode={isMultiSelectMode}
+                          onLongPress={handleLongPress}
+                          onSelect={toggleCardSelection}
+                          onClick={setSelectedCard}
+                        />
+                      )
                     ))}
                   </div>
-
                 ) : (
                   <div className="text-center py-20">
                     <p className="text-gray-500 font-bold">{t.noCardsFound}</p>
                     <button 
                       onClick={() => {
-                        setFilters({ rarities: [], colors: [], expansion: filters.expansion, types: [], legalStatus: [], alternatives: DEFAULT_ALTERNATIVES, traits: [], characters: [], eras: [], owned: 'all' });
+                        setSearchFilters(createDefaultFilters('Todos'));
+                        setSearchAltMode('all');
                         setSearchQuery('');
                       }}
                       className="mt-4 text-cyan-500 text-sm font-bold underline"
@@ -15203,65 +15524,120 @@ export default function TrackerApp() {
               animate={{ opacity: 1 }}
               exit={{ opacity: 0 }}
               onClick={() => setIsExpansionSheetOpen(false)}
-              className="fixed inset-0 bg-black/40 backdrop-blur-sm z-[70]"
+              className="fixed inset-0 bg-black/50 backdrop-blur-sm z-[70]"
             />
             <motion.div
               initial={{ y: "100%" }}
               animate={{ y: 0 }}
               exit={{ y: "100%" }}
               transition={{ type: "spring", damping: 25, stiffness: 200 }}
-              className="fixed bottom-0 left-0 right-0 bg-[#1E1E1E] rounded-t-[32px] z-[80] p-8 pb-12 shadow-2xl max-w-md mx-auto sm:max-w-none h-[80vh] overflow-y-auto border-t border-white/10"
+              className="fixed bottom-0 left-0 right-0 bg-[#1E1E1E] rounded-t-[32px] z-[80] p-6 sm:p-8 pb-12 shadow-2xl max-w-md mx-auto sm:max-w-2xl h-[80vh] overflow-y-auto border-t border-white/10"
             >
-              <div className="w-12 h-1.5 bg-white/10 rounded-full mx-auto mb-8 sticky top-0" />
-              <h3 className="text-xl font-black mb-6 text-white">{t.collection}</h3>
+              <div className="w-12 h-1.5 bg-white/10 rounded-full mx-auto mb-6 sticky top-0" />
+              <div className="flex items-center justify-between mb-6 sticky top-0 bg-[#1E1E1E] z-10 py-1">
+                <h3 className="text-xl font-black text-white uppercase italic">{t.collection}</h3>
+                <button
+                  onClick={() => setIsExpansionSheetOpen(false)}
+                  className="p-2 bg-white/5 hover:bg-white/10 rounded-full text-gray-400 hover:text-white transition-colors"
+                >
+                  <X size={18} />
+                </button>
+              </div>
               
-              <div className="space-y-8">
+              <div className="space-y-6">
                 <button 
                   onClick={() => {
-                    setFilters({...filters, expansion: 'Todos', types: [], colors: []});
+                    setActiveFilters(prev => ({ ...prev, expansion: 'Todos', types: [], colors: [] }));
                     setIsExpansionSheetOpen(false);
                   }}
-                  className={`w-full p-4 rounded-2xl border text-left transition-all flex items-center justify-between ${filters.expansion === 'Todos' ? 'bg-orange-500/10 border-orange-500/30' : 'bg-white/5 border-white/5'}`}
+                  className={`w-full p-4 rounded-2xl border text-left transition-all flex items-center justify-between ${activeFilters.expansion === 'Todos' ? 'bg-orange-500/10 border-orange-500/30' : 'bg-white/5 border-white/5 hover:bg-white/10'}`}
                 >
                   <div>
-                    <p className={`font-black text-sm ${filters.expansion === 'Todos' ? 'text-orange-500' : 'text-white'}`}>{t.allCollections}</p>
+                    <p className={`font-black text-sm ${activeFilters.expansion === 'Todos' ? 'text-orange-500' : 'text-white'}`}>{t.allCollections}</p>
                     <p className="text-[10px] text-gray-500 font-bold uppercase mt-0.5">{t.seeAll}</p>
                   </div>
-                  {filters.expansion === 'Todos' && <div className="w-2 h-2 bg-orange-500 rounded-full" />}
+                  {activeFilters.expansion === 'Todos' && <div className="w-2 h-2 bg-orange-500 rounded-full" />}
                 </button>
 
                 {currentGroups.map((group) => (
-                  <div key={group.category} className="space-y-3">
+                  <div key={group.category} className="space-y-2.5">
                     <div className="flex items-center justify-between px-1">
                       <h4 className="text-[10px] font-black text-gray-500 uppercase tracking-widest">{group.category}</h4>
-                      {group.category === 'Coleccionismo' && (
-                        <span className="text-[7px] bg-white/5 text-gray-600 px-1.5 py-0.5 rounded-md font-black uppercase tracking-tighter border border-white/5">PRÓXIMAMENTE</span>
-                      )}
                     </div>
                     <div className="grid grid-cols-1 gap-2">
-                      {group.items.map((set) => (
-                        <button 
-                          key={set.id}
-                          disabled={set.locked}
-                          onClick={() => {
-                            setFilters({...filters, expansion: set.id});
-                            setIsExpansionSheetOpen(false);
-                          }}
-                          className={`p-4 rounded-2xl border text-left transition-all flex items-center justify-between ${set.locked ? 'opacity-50 cursor-not-allowed border-white/5 bg-white/5' : (filters.expansion === set.id ? 'bg-orange-500/10 border-orange-500/30' : 'bg-white/5 border-white/5 hover:bg-white/10')}`}
-                        >
-                          <div className="text-left flex-1 mr-4">
-                            <div className="flex items-center gap-2">
-
-                              <p className={`font-black text-sm text-left ${filters.expansion === set.id ? 'text-orange-500' : 'text-white'}`}>{set.label}</p>
-                              {set.locked && (
-                                <span className="text-[8px] bg-black/40 text-gray-500 px-1.5 py-0.5 rounded-md font-black uppercase tracking-tighter border border-white/5">PRÓXIMAMENTE</span>
-                              )}
-                            </div>
+                      {group.items.map((set) => {
+                        const hasSubs = !!(set.subItems && set.subItems.length > 0);
+                        const isDirectSelected = activeFilters.expansion === set.id;
+                        return (
+                          <div key={set.id} className="space-y-1.5">
+                            <button 
+                              disabled={set.locked}
+                              onClick={() => {
+                                setActiveFilters(prev => ({ ...prev, expansion: set.id }));
+                                setIsExpansionSheetOpen(false);
+                              }}
+                              className={`w-full p-3.5 rounded-2xl border text-left transition-all flex items-center justify-between ${set.locked ? 'opacity-50 cursor-not-allowed border-white/5 bg-white/5' : (isDirectSelected ? 'bg-orange-500/10 border-orange-500/30' : 'bg-white/5 border-white/5 hover:bg-white/10')}`}
+                            >
+                              <div className="text-left flex-1 mr-4">
+                                <div className="flex items-center gap-2">
+                                  <p className={`font-black text-sm text-left ${isDirectSelected ? 'text-orange-500' : 'text-white'}`}>{set.label}</p>
+                                  {set.locked && (
+                                    <span className="text-[8px] bg-black/40 text-gray-500 px-1.5 py-0.5 rounded-md font-black uppercase tracking-tighter border border-white/5">
+                                      {lang === 'es' ? 'PRÓXIMAMENTE' : 'COMING SOON'}
+                                    </span>
+                                  )}
+                                </div>
+                              </div>
+                              {isDirectSelected && <div className="w-2 h-2 bg-orange-500 rounded-full shrink-0" />}
+                              {set.locked && <Lock size={14} className="text-gray-700 shrink-0" />}
+                            </button>
+                            {hasSubs && (
+                              <div className="pl-3 space-y-1 border-l border-white/10 ml-3">
+                                {set.subItems!.map((sub: any) => {
+                                  const isSubSelected = activeFilters.expansion === sub.id;
+                                  const hasNested = !!(sub.subItems && sub.subItems.length > 0);
+                                  return (
+                                    <div key={sub.id} className="space-y-1">
+                                      <button
+                                        disabled={sub.locked}
+                                        onClick={() => {
+                                          setActiveFilters(prev => ({ ...prev, expansion: sub.id }));
+                                          setIsExpansionSheetOpen(false);
+                                        }}
+                                        className={`w-full px-3.5 py-2.5 rounded-xl border text-left transition-all flex items-center justify-between ${sub.locked ? 'opacity-50 cursor-not-allowed border-white/5 bg-white/[0.02]' : (isSubSelected ? 'bg-orange-500/10 border-orange-500/30' : 'bg-white/[0.03] border-white/5 hover:bg-white/10')}`}
+                                      >
+                                        <span className={`font-bold text-xs ${isSubSelected ? 'text-orange-400' : 'text-gray-300'}`}>{sub.label}</span>
+                                        {isSubSelected && <div className="w-2 h-2 bg-orange-500 rounded-full shrink-0" />}
+                                      </button>
+                                      {hasNested && (
+                                        <div className="pl-3 space-y-1 border-l border-white/5 ml-2">
+                                          {sub.subItems.map((leaf: any) => {
+                                            const isLeafSelected = activeFilters.expansion === leaf.id;
+                                            return (
+                                              <button
+                                                key={leaf.id}
+                                                disabled={leaf.locked}
+                                                onClick={() => {
+                                                  setActiveFilters(prev => ({ ...prev, expansion: leaf.id }));
+                                                  setIsExpansionSheetOpen(false);
+                                                }}
+                                                className={`w-full px-3 py-2 rounded-xl border text-left transition-all flex items-center justify-between ${isLeafSelected ? 'bg-orange-500/10 border-orange-500/30 text-orange-400' : 'bg-black/20 border-white/5 text-gray-400 hover:text-white hover:bg-white/5'}`}
+                                              >
+                                                <span className="font-bold text-[11px]">{leaf.label}</span>
+                                                {isLeafSelected && <div className="w-1.5 h-1.5 bg-orange-500 rounded-full shrink-0" />}
+                                              </button>
+                                            );
+                                          })}
+                                        </div>
+                                      )}
+                                    </div>
+                                  );
+                                })}
+                              </div>
+                            )}
                           </div>
-                          {filters.expansion === set.id && <div className="w-2 h-2 bg-orange-500 rounded-full" />}
-                          {set.locked && <Lock size={14} className="text-gray-700" />}
-                        </button>
-                      ))}
+                        );
+                      })}
                     </div>
                   </div>
                 ))}
@@ -15279,39 +15655,60 @@ export default function TrackerApp() {
               animate={{ opacity: 1 }}
               exit={{ opacity: 0 }}
               onClick={() => setIsFilterSheetOpen(false)}
-              className="fixed inset-0 bg-black/40 backdrop-blur-sm z-[70]"
+              className="fixed inset-0 bg-black/50 backdrop-blur-sm z-[70]"
             />
             <motion.div
               initial={{ y: "100%" }}
               animate={{ y: 0 }}
               exit={{ y: "100%" }}
               transition={{ type: "spring", damping: 25, stiffness: 200 }}
-              className="fixed bottom-0 left-0 right-0 bg-[#1E1E1E] rounded-t-[32px] z-[80] p-8 pb-12 shadow-2xl max-w-md mx-auto sm:max-w-none max-h-[85vh] overflow-y-auto border-t border-white/10"
+              className="fixed bottom-0 left-0 right-0 bg-[#1E1E1E] rounded-t-[32px] z-[80] p-6 sm:p-8 pb-8 shadow-2xl max-w-md mx-auto sm:max-w-2xl max-h-[85vh] flex flex-col border-t border-white/10"
             >
-              <div className="w-12 h-1.5 bg-white/10 rounded-full mx-auto mb-8 sticky top-0 bg-[#1E1E1E]" />
-              <div className="flex justify-between items-center mb-6 sticky top-0 bg-[#1E1E1E] z-10 py-2">
-                <h3 className="text-xl font-black text-white">{t.filters}</h3>
-                <button 
-                  onClick={() => setFilters({ rarities: [], colors: [], expansion: filters.expansion, types: [], legalStatus: [], alternatives: DEFAULT_ALTERNATIVES, traits: [], characters: [], eras: [], owned: 'all' })}
-                  className="text-[10px] font-black text-orange-500 uppercase tracking-widest bg-orange-500/10 px-3 py-1.5 rounded-full border border-orange-500/20 active:scale-95 transition-transform"
-                >
-                  {lang === 'es' ? 'LIMPIAR TODO' : 'CLEAR ALL'}
-                </button>
+              <div className="w-12 h-1.5 bg-white/10 rounded-full mx-auto mb-5 shrink-0" />
+              <div className="flex justify-between items-center mb-5 shrink-0">
+                <div className="flex items-center gap-2.5">
+                  <h3 className="text-xl font-black text-white uppercase italic">{t.filters}</h3>
+                  {activeFilterBadgeCount > 0 && (
+                    <span className="text-[10px] font-black bg-orange-500/15 text-orange-400 border border-orange-500/30 px-2 py-0.5 rounded-full">
+                      {activeFilterBadgeCount}
+                    </span>
+                  )}
+                </div>
+                <div className="flex items-center gap-2">
+                  <button 
+                    onClick={() => {
+                      setActiveFilters(createDefaultFilters(activeTab === 'search' ? 'Todos' : activeFilters.expansion));
+                      setActiveAltMode('all');
+                      setSortBy('index');
+                    }}
+                    className="text-[10px] font-black text-orange-500 uppercase tracking-widest bg-orange-500/10 px-3 py-1.5 rounded-full border border-orange-500/20 active:scale-95 transition-transform"
+                  >
+                    {lang === 'es' ? 'LIMPIAR TODO' : 'CLEAR ALL'}
+                  </button>
+                  <button
+                    onClick={() => setIsFilterSheetOpen(false)}
+                    className="p-2 bg-white/5 hover:bg-white/10 rounded-full text-gray-400 hover:text-white transition-colors"
+                  >
+                    <X size={16} />
+                  </button>
+                </div>
               </div>
               
-              <div className="space-y-6">
-                <div className="space-y-3">
-                  <p className="text-[10px] font-black text-gray-500 uppercase tracking-widest">{t.ownedFilter}</p>
+              <div className="flex-1 overflow-y-auto pr-1 space-y-6 custom-scrollbar pb-4">
+                {/* Ownership */}
+                <div className="space-y-2.5">
+                  <p className="text-[10px] font-black text-gray-500 uppercase tracking-widest px-1">{t.ownedFilter}</p>
                   <div className="flex flex-wrap gap-2">
                     {[
                       { id: 'all', label: t.allCards },
                       { id: 'owned', label: t.onlyOwned },
-                      { id: 'not-owned', label: t.onlyNotOwned }
+                      { id: 'not-owned', label: t.onlyNotOwned },
+                      { id: 'duplicates', label: lang === 'es' ? 'Sobrantes (Repetidas)' : 'Extras (Duplicates)' }
                     ].map(opt => (
                       <button 
                         key={opt.id}
-                        onClick={() => setFilters({...filters, owned: opt.id as any})}
-                        className={`px-4 py-2 rounded-xl text-xs font-bold border transition-all ${filters.owned === opt.id ? 'bg-orange-500 text-white border-orange-500' : 'bg-white/5 text-gray-400 border-white/5'}`}
+                        onClick={() => setActiveFilters(prev => ({ ...prev, owned: opt.id as OwnedFilterMode }))}
+                        className={`px-3.5 py-2 rounded-xl text-xs font-bold border transition-all ${activeFilters.owned === opt.id ? 'bg-orange-500 text-white border-orange-500 shadow-sm' : 'bg-white/5 text-gray-400 border-white/5 hover:text-white hover:bg-white/10'}`}
                       >
                         {opt.label}
                       </button>
@@ -15319,137 +15716,242 @@ export default function TrackerApp() {
                   </div>
                 </div>
 
+                {/* Variants / Alt-Art mode */}
+                <div className="space-y-2.5">
+                  <p className="text-[10px] font-black text-gray-500 uppercase tracking-widest px-1">
+                    {lang === 'es' ? 'Variantes y Alt-Arts' : 'Variants & Alt-Arts'}
+                  </p>
+                  <div className="flex flex-wrap gap-2">
+                    {[
+                      { id: 'all', label: lang === 'es' ? 'Base + Alt-Arts' : 'Base + Alt-Arts' },
+                      { id: 'base', label: lang === 'es' ? 'Solo Base' : 'Base Only' },
+                      { id: 'only-alts', label: lang === 'es' ? 'Solo Alt-Arts' : 'Alt-Arts Only' }
+                    ].map(opt => (
+                      <button
+                        key={opt.id}
+                        onClick={() => setActiveAltMode(opt.id as AltFilterMode)}
+                        className={`px-3.5 py-2 rounded-xl text-xs font-bold border transition-all flex items-center gap-1.5 ${
+                          activeAltMode === opt.id
+                            ? opt.id === 'only-alts'
+                              ? 'bg-amber-500/20 text-amber-300 border-amber-500/50'
+                              : 'bg-orange-500 text-white border-orange-500'
+                            : 'bg-white/5 text-gray-400 border-white/5 hover:text-white hover:bg-white/10'
+                        }`}
+                      >
+                        {opt.id === 'only-alts' && <Sparkles size={12} />}
+                        {opt.label}
+                      </button>
+                    ))}
+                  </div>
+                </div>
+
+                {/* Colors - tactile chips with real color dots */}
                 {availableOptions.colors.length > 0 && (
-                  <div className="space-y-3">
+                  <div className="space-y-2.5">
                     <div className="flex justify-between items-center px-1">
                       <p className="text-[10px] font-black text-gray-500 uppercase tracking-widest">{t.color}</p>
-                      <button 
-                        onClick={() => setFilters({...filters, colors: []})}
-                        className="text-[10px] font-black text-orange-500 uppercase hover:underline"
-                      >
-                        {t.allCollections === 'Todas' || lang === 'es' ? 'LIMPIAR' : 'CLEAR'}
-                      </button>
+                      {activeFilters.colors.length > 0 && (
+                        <button 
+                          onClick={() => setActiveFilters(prev => ({ ...prev, colors: [] }))}
+                          className="text-[10px] font-black text-orange-500 uppercase hover:underline"
+                        >
+                          {lang === 'es' ? 'LIMPIAR' : 'CLEAR'}
+                        </button>
+                      )}
                     </div>
-                    <MultiSelect
-                      options={availableOptions.colors.map(c => ({ value: c, label: (t as any).colorNames?.[c] || c }))}
-                      values={filters.colors}
-                      onChange={(newColors) => setFilters({...filters, colors: newColors})}
-                      placeholder={lang === 'es' ? 'Seleccionar colores...' : 'Select colors...'}
-                      searchPlaceholder={lang === 'es' ? 'Buscar colores...' : 'Search colors...'}
-                    />
+                    <div className="flex flex-wrap gap-2">
+                      {availableOptions.colors.map(c => {
+                        const isSelected = activeFilters.colors.includes(c);
+                        const style = COLOR_DOT_STYLES[c] || { dot: 'bg-gray-400', ring: 'border-orange-500 bg-orange-500/15 text-white' };
+                        return (
+                          <button
+                            key={c}
+                            onClick={() => {
+                              setActiveFilters(prev => ({
+                                ...prev,
+                                colors: isSelected ? prev.colors.filter(x => x !== c) : [...prev.colors, c]
+                              }));
+                            }}
+                            className={`px-3.5 py-2 rounded-xl text-xs font-bold border transition-all flex items-center gap-2 ${
+                              isSelected
+                                ? style.ring
+                                : 'bg-white/5 text-gray-400 border-white/5 hover:text-white hover:bg-white/10'
+                            }`}
+                          >
+                            <span className={`w-2.5 h-2.5 rounded-full ${style.dot}`} />
+                            <span>{(t as any).colorNames?.[c] || c}</span>
+                          </button>
+                        );
+                      })}
+                    </div>
                   </div>
                 )}
 
-                <div className="space-y-3">
-                  <div className="flex justify-between items-center px-1">
-                    <p className="text-[10px] font-black text-gray-500 uppercase tracking-widest">{t.raritiesFound.split(' ')[0]}</p>
-                    <button 
-                      onClick={() => setFilters({...filters, rarities: []})}
-                      className="text-[10px] font-black text-orange-500 uppercase hover:underline"
-                    >
-                      {t.allCollections === 'Todas' || lang === 'es' ? 'LIMPIAR' : 'CLEAR'}
-                    </button>
+                {/* Rarities - tactile chips (no 'Todos' bug) */}
+                {availableOptions.rarities.length > 0 && (
+                  <div className="space-y-2.5">
+                    <div className="flex justify-between items-center px-1">
+                      <p className="text-[10px] font-black text-gray-500 uppercase tracking-widest">{t.raritiesFound.split(' ')[0]}</p>
+                      {activeFilters.rarities.length > 0 && (
+                        <button 
+                          onClick={() => setActiveFilters(prev => ({ ...prev, rarities: [] }))}
+                          className="text-[10px] font-black text-orange-500 uppercase hover:underline"
+                        >
+                          {lang === 'es' ? 'LIMPIAR' : 'CLEAR'}
+                        </button>
+                      )}
+                    </div>
+                    <div className="flex flex-wrap gap-1.5">
+                      {availableOptions.rarities.map(r => {
+                        const isSelected = activeFilters.rarities.includes(r);
+                        const label = (r || '').replace(/\*/g, '★');
+                        return (
+                          <button
+                            key={r}
+                            onClick={() => {
+                              setActiveFilters(prev => ({
+                                ...prev,
+                                rarities: isSelected ? prev.rarities.filter(x => x !== r) : [...prev.rarities, r]
+                              }));
+                            }}
+                            className={`px-3 py-1.5 rounded-xl text-xs font-black border transition-all ${
+                              isSelected
+                                ? 'bg-orange-500 text-white border-orange-500 shadow-sm'
+                                : 'bg-white/5 text-gray-300 border-white/5 hover:bg-white/10 hover:text-white'
+                            }`}
+                          >
+                            {label}
+                          </button>
+                        );
+                      })}
+                    </div>
                   </div>
-                  <MultiSelect
-                    options={availableOptions.rarities.map(r => ({ value: r, label: (r || "").replace(/\*/g, "★") }))}
-                    values={filters.rarities}
-                    onChange={(newRarities) => setFilters({...filters, rarities: newRarities})}
-                    placeholder={lang === 'es' ? 'Seleccionar rarezas...' : 'Select rarities...'}
-                    searchPlaceholder={lang === 'es' ? 'Buscar rarezas...' : 'Search rarities...'}
-                  />
-                </div>
+                )}
 
-                <div className="space-y-3">
-                  <div className="flex justify-between items-center px-1">
-                    <p className="text-[10px] font-black text-gray-500 uppercase tracking-widest">{t.distributionByType.split(' ').pop()}</p>
-                    <button 
-                      onClick={() => setFilters({...filters, types: []})}
-                      className="text-[10px] font-black text-orange-500 uppercase hover:underline"
-                    >
-                      {t.allCollections === 'Todas' || lang === 'es' ? 'LIMPIAR' : 'CLEAR'}
-                    </button>
+                {/* Types - tactile chips */}
+                {availableOptions.types.length > 0 && (
+                  <div className="space-y-2.5">
+                    <div className="flex justify-between items-center px-1">
+                      <p className="text-[10px] font-black text-gray-500 uppercase tracking-widest">{t.distributionByType.split(' ').pop()}</p>
+                      {activeFilters.types.length > 0 && (
+                        <button 
+                          onClick={() => setActiveFilters(prev => ({ ...prev, types: [] }))}
+                          className="text-[10px] font-black text-orange-500 uppercase hover:underline"
+                        >
+                          {lang === 'es' ? 'LIMPIAR' : 'CLEAR'}
+                        </button>
+                      )}
+                    </div>
+                    <div className="flex flex-wrap gap-2">
+                      {availableOptions.types.map(typeVal => {
+                        const isSelected = activeFilters.types.includes(typeVal);
+                        return (
+                          <button
+                            key={typeVal}
+                            onClick={() => {
+                              setActiveFilters(prev => ({
+                                ...prev,
+                                types: isSelected ? prev.types.filter(x => x !== typeVal) : [...prev.types, typeVal]
+                              }));
+                            }}
+                            className={`px-3.5 py-2 rounded-xl text-xs font-bold border transition-all ${
+                              isSelected
+                                ? 'bg-orange-500 text-white border-orange-500 shadow-sm'
+                                : 'bg-white/5 text-gray-400 border-white/5 hover:text-white hover:bg-white/10'
+                            }`}
+                          >
+                            {(t as any).typeNames?.[typeVal] || typeVal}
+                          </button>
+                        );
+                      })}
+                    </div>
                   </div>
-                  <MultiSelect
-                    options={availableOptions.types.map(typeVal => ({ value: typeVal, label: (t as any).typeNames?.[typeVal] || typeVal }))}
-                    values={filters.types}
-                    onChange={(newTypes) => setFilters({...filters, types: newTypes})}
-                    placeholder={lang === 'es' ? 'Seleccionar tipos...' : 'Select types...'}
-                    searchPlaceholder={lang === 'es' ? 'Buscar tipos...' : 'Search types...'}
-                  />
-                </div>
+                )}
 
+                {/* Characters - MultiSelect for large lists */}
                 {availableOptions.characters?.length > 0 && (
-                  <div className="space-y-3">
+                  <div className="space-y-2.5">
                     <div className="flex justify-between items-center px-1">
                       <p className="text-[10px] font-black text-gray-500 uppercase tracking-widest">{lang === 'es' ? 'Personaje' : 'Character'}</p>
-                      <button 
-                        onClick={() => setFilters({...filters, characters: []})}
-                        className="text-[10px] font-black text-orange-500 uppercase hover:underline"
-                      >
-                        {lang === 'es' ? 'LIMPIAR' : 'CLEAR'}
-                      </button>
+                      {activeFilters.characters.length > 0 && (
+                        <button 
+                          onClick={() => setActiveFilters(prev => ({ ...prev, characters: [] }))}
+                          className="text-[10px] font-black text-orange-500 uppercase hover:underline"
+                        >
+                          {lang === 'es' ? 'LIMPIAR' : 'CLEAR'}
+                        </button>
+                      )}
                     </div>
                     <MultiSelect
                       options={availableOptions.characters.map(c => ({ value: c, label: c }))}
-                      values={filters.characters}
-                      onChange={(newCharacters) => setFilters({...filters, characters: newCharacters})}
+                      values={activeFilters.characters}
+                      onChange={(newCharacters) => setActiveFilters(prev => ({ ...prev, characters: newCharacters }))}
                       placeholder={lang === 'es' ? 'Seleccionar personaje...' : 'Select character...'}
                       searchPlaceholder={lang === 'es' ? 'Buscar personaje...' : 'Search character...'}
                     />
                   </div>
                 )}
 
+                {/* Special Traits - MultiSelect for large lists */}
                 {availableOptions.traits?.length > 0 && (
-                  <div className="space-y-3">
+                  <div className="space-y-2.5">
                     <div className="flex justify-between items-center px-1">
                       <p className="text-[10px] font-black text-gray-500 uppercase tracking-widest">{lang === 'es' ? 'Rasgo especial' : 'Special Trait'}</p>
-                      <button 
-                        onClick={() => setFilters({...filters, traits: []})}
-                        className="text-[10px] font-black text-orange-500 uppercase hover:underline"
-                      >
-                        {lang === 'es' ? 'LIMPIAR' : 'CLEAR'}
-                      </button>
+                      {activeFilters.traits.length > 0 && (
+                        <button 
+                          onClick={() => setActiveFilters(prev => ({ ...prev, traits: [] }))}
+                          className="text-[10px] font-black text-orange-500 uppercase hover:underline"
+                        >
+                          {lang === 'es' ? 'LIMPIAR' : 'CLEAR'}
+                        </button>
+                      )}
                     </div>
                     <MultiSelect
                       options={availableOptions.traits.map(tOption => ({ value: tOption, label: tOption }))}
-                      values={filters.traits}
-                      onChange={(newTraits) => setFilters({...filters, traits: newTraits})}
+                      values={activeFilters.traits}
+                      onChange={(newTraits) => setActiveFilters(prev => ({ ...prev, traits: newTraits }))}
                       placeholder={lang === 'es' ? 'Seleccionar rasgo...' : 'Select trait...'}
                       searchPlaceholder={lang === 'es' ? 'Buscar rasgo...' : 'Search trait...'}
                     />
                   </div>
                 )}
 
+                {/* Eras - MultiSelect */}
                 {availableOptions.eras?.length > 0 && (
-                  <div className="space-y-3">
+                  <div className="space-y-2.5">
                     <div className="flex justify-between items-center px-1">
                       <p className="text-[10px] font-black text-gray-500 uppercase tracking-widest">Era</p>
-                      <button 
-                        onClick={() => setFilters({...filters, eras: []})}
-                        className="text-[10px] font-black text-orange-500 uppercase hover:underline"
-                      >
-                        {lang === 'es' ? 'LIMPIAR' : 'CLEAR'}
-                      </button>
+                      {activeFilters.eras.length > 0 && (
+                        <button 
+                          onClick={() => setActiveFilters(prev => ({ ...prev, eras: [] }))}
+                          className="text-[10px] font-black text-orange-500 uppercase hover:underline"
+                        >
+                          {lang === 'es' ? 'LIMPIAR' : 'CLEAR'}
+                        </button>
+                      )}
                     </div>
                     <MultiSelect
                       options={availableOptions.eras.map(e => ({ value: e, label: e }))}
-                      values={filters.eras}
-                      onChange={(newEras) => setFilters({...filters, eras: newEras})}
+                      values={activeFilters.eras}
+                      onChange={(newEras) => setActiveFilters(prev => ({ ...prev, eras: newEras }))}
                       placeholder={lang === 'es' ? 'Seleccionar era...' : 'Select era...'}
                       searchPlaceholder={lang === 'es' ? 'Buscar era...' : 'Search era...'}
                     />
                   </div>
                 )}
 
-                <div className="space-y-3">
+                {/* Event / Pack sources */}
+                <div className="space-y-2.5">
                   <div className="flex justify-between items-center px-1">
                     <p className="text-[10px] font-black text-gray-500 uppercase tracking-widest">{t.alternatives}</p>
-                    <button 
-                      onClick={() => setFilters({...filters, alternatives: DEFAULT_ALTERNATIVES})}
-                      className="text-[10px] font-black text-orange-500 uppercase hover:underline"
-                    >
-                      {lang === 'es' ? 'TODAS' : 'ALL'}
-                    </button>
+                    {activeFilters.alternatives.length < DEFAULT_ALTERNATIVES.length && (
+                      <button 
+                        onClick={() => setActiveFilters(prev => ({ ...prev, alternatives: DEFAULT_ALTERNATIVES }))}
+                        className="text-[10px] font-black text-orange-500 uppercase hover:underline"
+                      >
+                        {lang === 'es' ? 'TODAS' : 'ALL'}
+                      </button>
+                    )}
                   </div>
                   <div className="flex flex-wrap gap-2">
                     {(gameType === 'fusion' ? [
@@ -15464,15 +15966,15 @@ export default function TrackerApp() {
                       { id: 'judge', label: 'Judge Packs' },
                       { id: 'giant', label: 'Giant Size' }
                     ]).map(alt => {
-                      const isSelected = filters.alternatives.includes(alt.id);
+                      const isSelected = activeFilters.alternatives.includes(alt.id);
                       return (
                         <button 
                           key={alt.id}
                           onClick={() => {
                             const newAlts = isSelected 
-                              ? filters.alternatives.filter(x => x !== alt.id)
-                              : [...filters.alternatives, alt.id];
-                            setFilters({...filters, alternatives: newAlts});
+                              ? activeFilters.alternatives.filter(x => x !== alt.id)
+                              : [...activeFilters.alternatives, alt.id];
+                            setActiveFilters(prev => ({ ...prev, alternatives: newAlts }));
                           }}
                           className={`px-3 py-1.5 rounded-lg text-[10px] font-bold border transition-all ${isSelected ? 'bg-orange-500 text-white border-orange-500' : 'bg-white/5 text-gray-400 border-white/5'}`}
                         >
@@ -15483,15 +15985,18 @@ export default function TrackerApp() {
                   </div>
                 </div>
 
-                <div className="space-y-3">
+                {/* Legal Status */}
+                <div className="space-y-2.5">
                   <div className="flex justify-between items-center px-1">
                     <p className="text-[10px] font-black text-gray-500 uppercase tracking-widest">{t.legalStatusLabel}</p>
-                    <button 
-                      onClick={() => setFilters({...filters, legalStatus: []})}
-                      className="text-[10px] font-black text-orange-500 uppercase hover:underline"
-                    >
-                      {t.allCollections === 'Todas' || lang === 'es' ? 'LIMPIAR' : 'CLEAR'}
-                    </button>
+                    {activeFilters.legalStatus.length > 0 && (
+                      <button 
+                        onClick={() => setActiveFilters(prev => ({ ...prev, legalStatus: [] }))}
+                        className="text-[10px] font-black text-orange-500 uppercase hover:underline"
+                      >
+                        {lang === 'es' ? 'LIMPIAR' : 'CLEAR'}
+                      </button>
+                    )}
                   </div>
                   <div className="flex flex-wrap gap-2">
                     {[
@@ -15500,15 +16005,15 @@ export default function TrackerApp() {
                       { id: 'limited', label: gameType === 'fusion' ? (lang === 'es' ? 'Restringida' : 'Restricted') : t.limited, color: 'bg-blue-500' },
                       { id: 'errata', label: t.errata, color: 'bg-yellow-400' }
                     ].filter(st => gameType !== 'fusion' ? true : (st.id === 'banned' || st.id === 'limited')).map(st => {
-                      const isSelected = filters.legalStatus.includes(st.id);
+                      const isSelected = activeFilters.legalStatus.includes(st.id);
                       return (
                         <button 
                           key={st.id}
                           onClick={() => {
                             const newStatus = isSelected 
-                              ? filters.legalStatus.filter(x => x !== st.id)
-                              : [...filters.legalStatus, st.id];
-                            setFilters({...filters, legalStatus: newStatus});
+                              ? activeFilters.legalStatus.filter(x => x !== st.id)
+                              : [...activeFilters.legalStatus, st.id];
+                            setActiveFilters(prev => ({ ...prev, legalStatus: newStatus }));
                           }}
                           className={`px-3 py-1.5 rounded-lg text-[10px] font-bold border transition-all flex items-center gap-2 ${isSelected ? 'bg-orange-500 text-white border-orange-500' : 'bg-white/5 text-gray-400 border-white/5'}`}
                         >
@@ -15520,29 +16025,40 @@ export default function TrackerApp() {
                   </div>
                 </div>
 
-                <div className="space-y-3">
-                  <p className="text-[10px] font-black text-gray-500 uppercase tracking-widest">{t.sortBy}</p>
+                {/* Sort By - expanded */}
+                <div className="space-y-2.5">
+                  <p className="text-[10px] font-black text-gray-500 uppercase tracking-widest px-1">{t.sortBy}</p>
                   <div className="flex flex-wrap gap-2">
                     {[
                       { id: 'index', label: t.collectionNumber },
+                      { id: 'rarity', label: lang === 'es' ? 'Rareza (Mayor a menor)' : 'Rarity (High to Low)' },
+                      { id: 'missing-first', label: lang === 'es' ? 'Faltantes primero' : 'Missing first' },
+                      { id: 'quantity', label: lang === 'es' ? 'Más repetidas' : 'Most owned' },
                       { id: 'name', label: t.nameAZ }
                     ].map(s => (
                       <button 
                         key={s.id}
-                        onClick={() => setSortBy(s.id as any)}
-                        className={`px-4 py-2 rounded-xl text-xs font-bold border transition-all ${sortBy === s.id ? 'bg-orange-500 text-white border-orange-500' : 'bg-white/5 text-gray-400 border-white/5'}`}
+                        onClick={() => setSortBy(s.id as SortByMode)}
+                        className={`px-3.5 py-2 rounded-xl text-xs font-bold border transition-all ${sortBy === s.id ? 'bg-orange-500 text-white border-orange-500' : 'bg-white/5 text-gray-400 border-white/5 hover:text-white hover:bg-white/10'}`}
                       >
                         {s.label}
                       </button>
                     ))}
                   </div>
                 </div>
+              </div>
 
+              <div className="pt-4 border-t border-white/5 shrink-0">
                 <button 
                   onClick={() => setIsFilterSheetOpen(false)}
-                  className="w-full py-4 bg-orange-500 text-white font-black rounded-2xl mt-4 shadow-lg db-glow-orange"
+                  className="w-full py-4 bg-orange-500 hover:bg-orange-400 text-white font-black rounded-2xl shadow-lg db-glow-orange uppercase tracking-wider text-xs sm:text-sm transition-colors"
                 >
-                  {t.apply}
+                  {(() => {
+                    const count = activeTab === 'search' ? globalSearchResults.length : filteredCards.length;
+                    return lang === 'es'
+                      ? `VER ${count} ${count === 1 ? 'CARTA' : 'CARTAS'}`
+                      : `SHOW ${count} ${count === 1 ? 'CARD' : 'CARDS'}`;
+                  })()}
                 </button>
               </div>
             </motion.div>
@@ -15594,6 +16110,50 @@ export default function TrackerApp() {
       </AnimatePresence>
 
       <Navbar activeTab={activeTab} handleTabChange={handleTabChange} lang={lang} />
+
+      {/* Multi-Select Helper Pill when active with 0 selected */}
+      <AnimatePresence>
+        {isMultiSelectMode && selectedCardIds.size === 0 && (
+          <motion.div
+            initial={{ y: 80, opacity: 0 }}
+            animate={{ y: 0, opacity: 1 }}
+            exit={{ y: 80, opacity: 0 }}
+            className="fixed bottom-24 left-1/2 -translate-x-1/2 z-[90] w-[94%] max-w-md"
+          >
+            <div className="bg-[#1a1a1a]/95 backdrop-blur-xl border border-orange-500/30 px-4 py-3 rounded-2xl shadow-2xl flex items-center justify-between gap-3">
+              <div className="flex items-center gap-2.5 min-w-0">
+                <CheckSquare size={18} className="text-orange-500 shrink-0" />
+                <span className="text-xs font-bold text-gray-200 truncate">
+                  {lang === 'es' ? 'Toca cartas para seleccionar' : 'Tap cards to select'}
+                </span>
+              </div>
+              <div className="flex items-center gap-1.5 shrink-0">
+                <button
+                  onClick={() => {
+                    const list = activeTab === 'search' ? globalSearchResults : filteredCards;
+                    if (list.length > 0) {
+                      setSelectedCardIds(new Set(list.map(c => c.id)));
+                    }
+                  }}
+                  className="px-3 py-1.5 rounded-xl bg-orange-500/15 hover:bg-orange-500/25 border border-orange-500/30 text-orange-400 text-[10px] font-black uppercase tracking-wider transition-colors"
+                >
+                  {lang === 'es' ? 'Todas' : 'Select all'}
+                </button>
+                <button
+                  onClick={() => {
+                    setIsMultiSelectMode(false);
+                    setSelectedCardIds(new Set());
+                  }}
+                  className="p-1.5 rounded-xl hover:bg-white/10 text-gray-400 hover:text-white transition-colors"
+                  title={lang === 'es' ? 'Cancelar' : 'Cancel'}
+                >
+                  <X size={16} />
+                </button>
+              </div>
+            </div>
+          </motion.div>
+        )}
+      </AnimatePresence>
 
       {/* Multi-Select Action Bar */}
       <AnimatePresence>
