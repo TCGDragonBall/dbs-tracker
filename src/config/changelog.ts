@@ -6,6 +6,24 @@ export interface ChangelogEntry {
 
 export const CHANGELOG: ChangelogEntry[] = [
   {
+    version: '5.8.0',
+    date: '9 de diciembre de 2026',
+    changes: [
+      {
+        es: 'Nuevas celebraciones holográficas al registrar Pulls Épicos: al añadir por primera vez una carta especial de forma individual —Divina (GDR, AGDR, SCR★★), Legendaria (SCR, SCR★, Leader Rare, SLR) o Épica (SPR, RLR, PRW y Alt-Art ★)— aparece una animación con efecto foil 3D interactivo, destellos de energía y autocierre suave sin interrumpir la selección múltiple.',
+        en: 'New holographic celebrations when registering Epic Pulls: adding a special card for the first time individually —Divine (GDR, AGDR, SCR★★), Legendary (SCR, SCR★, Leader Rare, SLR), or Epic (SPR, RLR, PRW & Alt-Art ★)— triggers an interactive 3D foil highlight with energy bursts and gentle auto-dismiss without interrupting multi-select.'
+      },
+      {
+        es: 'Celebración de Set Masterizado al 100% con Tarjeta PNG descargable: al completar la última carta de cualquier colección (en modo Coleccionista o Playset), salta una pantalla conmemorativa con confeti dorado, la carta decisiva y descarga directa de una tarjeta HD en PNG personalizada con el aura de tu Dragón activo para compartir en redes.',
+        en: '100% Set Mastered celebration with downloadable PNG Card: completing the final card of any set (Collector or Playset mode) launches a golden confetti showcase highlighting your decisive card and letting you download a custom HD PNG card themed with your active Dragon Aura.'
+      },
+      {
+        es: 'Control rápido desde Perfil: nuevo interruptor «Celebraciones de Pull Épico y Set 100%» para activar o desactivar estos efectos en cualquier momento.',
+        en: 'Quick toggle in Profile: new "Epic Pull & 100% Set Celebrations" switch to enable or disable these effects anytime.'
+      }
+    ]
+  },
+  {
     version: '5.7.0',
     date: '9 de diciembre de 2026',
     changes: [
