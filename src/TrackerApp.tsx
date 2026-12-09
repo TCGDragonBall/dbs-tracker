@@ -8910,6 +8910,23 @@ export default function TrackerApp() {
   }, []);
 
   useEffect(() => {
+    if (unlockedQueue.length > 5) {
+      const collapsedCount = unlockedQueue.length + (unlockedAchievement ? 1 : 0);
+      unlockedQueue.forEach(item => {
+        const tierKey = item.tier !== undefined ? `${item.def.id}_tier_${item.tier}` : item.def.id;
+        localStorage.setItem(`seen_ach_${tierKey}`, 'true');
+        const userAch = userAchievements.find(a => a.achievementId === item.def.id);
+        if (userAch && !userAch.isSeen) {
+          updateDoc(doc(db, 'achievements', userAch.id), { isSeen: true })
+            .catch((err) => handleFirestoreError(err, OperationType.UPDATE, `achievements/${userAch.id}`));
+        }
+      });
+      setUnlockedAchievement(null);
+      setUnlockedQueue([]);
+      setNewAchievementsCount(prev => prev + collapsedCount);
+      return;
+    }
+
     if (unlockedQueue.length > 0 && !unlockedAchievement) {
       const next = unlockedQueue[0];
       console.log(`[ACHIEVEMENT] Pulling from queue: ${next.def.id} (Tier: ${next.tier ?? 'N/A'})`);
@@ -10417,8 +10434,8 @@ export default function TrackerApp() {
         return { def, tierKey, ach: a };
       }).filter((x): x is { def: AchievementDef, tierKey: string, ach: UserAchievement } => x !== null);
       
-      if (toQueue.length > 3) {
-        setNewAchievementsCount(toQueue.length);
+      if (toQueue.length > 5) {
+        setNewAchievementsCount(prev => prev + toQueue.length);
         const batch = writeBatch(db);
         toQueue.forEach(item => {
           batch.update(doc(db, 'achievements', item.ach.id), { isSeen: true });
@@ -10558,22 +10575,43 @@ export default function TrackerApp() {
 
     const runChecks = async () => {
       if (!achievementsLoaded.current || achievementsList.length === 0) return;
-      
-      const addingInThisRun = new Set<string>();
-      
-      for (const def of achievementsList) {
-        const { earned, progress, tier } = def.check(cards, inventory, exactInventoryMap);
+
+      // Pre-evaluate all achievements in memory so we know upfront if >5 unlocked simultaneously
+      const evaluated = achievementsList.map((def) => {
+        const res = def.check(cards, inventory, exactInventoryMap);
         const allMatching = userAchievementsRef.current.filter(a => a.achievementId === def.id);
         const existing = allMatching[0];
+        return { def, res, allMatching, existing };
+      });
+
+      const pendingUnlockDefs: { def: AchievementDef; tier: number; tierKey: string }[] = [];
+      for (const { def, res, existing } of evaluated) {
+        if (!res.earned || failedWrites.current.has(def.id)) continue;
+        const newTier = res.tier || 0;
+        const tierKey = res.tier !== undefined ? `${def.id}_tier_${res.tier}` : def.id;
+        if (!existing && !processedAchievementIds.current.has(tierKey)) {
+          pendingUnlockDefs.push({ def, tier: newTier, tierKey });
+        } else if (existing && def.type === 'tiered' && newTier > (existing.currentTier || 0)) {
+          const tierKeyUpdate = `${def.id}_tier_${newTier}`;
+          if (!processedAchievementIds.current.has(tierKeyUpdate)) {
+            pendingUnlockDefs.push({ def, tier: newTier, tierKey: tierKeyUpdate });
+          }
+        }
+      }
+
+      const shouldCollapseBatch = pendingUnlockDefs.length > 5;
+      const batchUnlockedNow: QueuedAchievement[] = [];
+      const addingInThisRun = new Set<string>();
+
+      for (const { def, res, allMatching, existing } of evaluated) {
+        const { earned, progress, tier } = res;
 
         if (earned) {
           const tierKey = tier !== undefined ? `${def.id}_tier_${tier}` : def.id;
-          
           if (failedWrites.current.has(def.id)) continue;
 
           // Heal/clean up any database duplicates for this achievement in the background
           if (allMatching.length > 1) {
-            console.log(`[ACHIEVEMENT] Cleaning up ${allMatching.length - 1} duplicate achievements for: ${def.id}`);
             for (let idx = 1; idx < allMatching.length; idx++) {
               try {
                 await deleteDoc(doc(db, 'achievements', allMatching[idx].id));
@@ -10584,9 +10622,11 @@ export default function TrackerApp() {
           }
 
           if (!existing && !addingInThisRun.has(def.id) && !processedAchievementIds.current.has(tierKey)) {
-            console.log(`[ACHIEVEMENT] Unlocking unique: ${def.id}`);
             addingInThisRun.add(def.id);
             processedAchievementIds.current.add(tierKey);
+            if (shouldCollapseBatch) {
+              localStorage.setItem(`seen_ach_${tierKey}`, 'true');
+            }
             try {
               await addDoc(collection(db, 'achievements'), {
                 achievementId: def.id,
@@ -10594,13 +10634,9 @@ export default function TrackerApp() {
                 unlockedAt: serverTimestamp(),
                 currentProgress: progress,
                 currentTier: tier || 0,
-                isSeen: false
+                isSeen: shouldCollapseBatch
               });
-              setUnlockedQueue(prev => {
-                const alreadyQueued = prev.some(a => a.def.id === def.id && a.tier === (tier || 0));
-                if (alreadyQueued || (unlockedAchievement?.def.id === def.id && unlockedAchievement?.tier === (tier || 0))) return prev;
-                return [...prev, { def, tier: tier || 0 }];
-              });
+              batchUnlockedNow.push({ def, tier: tier || 0 });
             } catch (err) {
               if (!handleFirestoreError(err, OperationType.CREATE, 'achievements')) {
                 console.error("Failed to add achievement, skipping future retries this session", err);
@@ -10617,20 +10653,18 @@ export default function TrackerApp() {
               if (tierIncreased) {
                 const tierKeyUpdate = `${def.id}_tier_${newTier}`;
                 if (!processedAchievementIds.current.has(tierKeyUpdate)) {
-                  console.log(`[ACHIEVEMENT] Tiering up: ${def.id} to tier ${newTier}`);
                   processedAchievementIds.current.add(tierKeyUpdate);
+                  if (shouldCollapseBatch) {
+                    localStorage.setItem(`seen_ach_${tierKeyUpdate}`, 'true');
+                  }
                   try {
                     await updateDoc(doc(db, 'achievements', existing.id), {
                       currentTier: newTier,
                       currentProgress: progress,
                       unlockedAt: serverTimestamp(),
-                      isSeen: false
+                      isSeen: shouldCollapseBatch
                     });
-                    setUnlockedQueue(prev => {
-                      const alreadyQueued = prev.some(a => a.def.id === def.id && a.tier === newTier);
-                      if (alreadyQueued || (unlockedAchievement?.def.id === def.id && unlockedAchievement?.tier === newTier)) return prev;
-                      return [...prev, { def, tier: newTier }];
-                    });
+                    batchUnlockedNow.push({ def, tier: newTier });
                   } catch (err) {
                     if (!handleFirestoreError(err, OperationType.UPDATE, 'achievements')) {
                       console.error("Failed to update achievement tier, skipping future retries", err);
@@ -10639,7 +10673,6 @@ export default function TrackerApp() {
                   }
                 }
               } else {
-                console.log(`[ACHIEVEMENT] Tiering down: ${def.id} to tier ${newTier}`);
                 try {
                   await updateDoc(doc(db, 'achievements', existing.id), {
                     currentTier: newTier,
@@ -10671,7 +10704,6 @@ export default function TrackerApp() {
           }
         } else {
           if (allMatching.length > 0) {
-            console.log(`[ACHIEVEMENT] Revoking achievement and cleaning up ${allMatching.length} entries for: ${def.id}`);
             for (const item of allMatching) {
               try {
                 await deleteDoc(doc(db, 'achievements', item.id));
@@ -10690,6 +10722,20 @@ export default function TrackerApp() {
             }
           }
         }
+      }
+
+      if (batchUnlockedNow.length > 5) {
+        setUnlockedAchievement(null);
+        setUnlockedQueue([]);
+        setNewAchievementsCount(prev => prev + batchUnlockedNow.length);
+      } else if (batchUnlockedNow.length > 0) {
+        setUnlockedQueue(prev => {
+          const nextItems = batchUnlockedNow.filter(item =>
+            !prev.some(a => a.def.id === item.def.id && a.tier === item.tier) &&
+            !(unlockedAchievement?.def.id === item.def.id && unlockedAchievement?.tier === item.tier)
+          );
+          return [...prev, ...nextItems];
+        });
       }
     };
 
@@ -16241,43 +16287,47 @@ export default function TrackerApp() {
         )}
       </AnimatePresence>
 
-      {/* Backlog Achievement Notification Summary */}
+      {/* Bulk Achievement Notification Summary (>5 unlocked) */}
       <AnimatePresence>
         {newAchievementsCount > 0 && (
           <motion.div
-            initial={{ opacity: 0, y: -50 }}
-            animate={{ opacity: 1, y: 0 }}
-            exit={{ opacity: 0, y: -50 }}
-            className="fixed top-24 left-1/2 -translate-x-1/2 z-[100] w-[90%] max-w-sm"
+            initial={{ opacity: 0, y: -40, scale: 0.96 }}
+            animate={{ opacity: 1, y: 0, scale: 1 }}
+            exit={{ opacity: 0, y: -40, scale: 0.96 }}
+            className="fixed top-20 left-1/2 lg:left-[calc(50%+2.5rem)] xl:left-[calc(50%+7rem)] -translate-x-1/2 z-[120] w-[92%] max-w-md"
           >
-            <div className="bg-orange-500 p-6 rounded-2xl shadow-2xl flex items-center gap-4 border border-white/20">
-              <div className="w-16 h-16 bg-white/20 rounded-2xl flex items-center justify-center flex-shrink-0 animate-pulse">
-                <Trophy size={32} className="text-white" />
+            <div className="bg-gradient-to-r from-[#1E1A16] via-[#241B14] to-[#1A1A1D] p-4 rounded-2xl shadow-2xl flex items-center gap-3.5 border border-orange-500/45 backdrop-blur-xl">
+              <div className="w-12 h-12 bg-gradient-to-br from-orange-500 to-amber-400 rounded-2xl flex items-center justify-center shrink-0 shadow-lg shadow-orange-500/25">
+                <Trophy size={24} className="text-white" />
               </div>
-              <div className="flex-1">
-                <p className="text-white font-black text-lg leading-tight uppercase italic flex items-center gap-2">
-                  ¡Bienvenido de nuevo! 
-                  <Zap size={18} className="fill-white" />
+              <div className="flex-1 min-w-0 text-left">
+                <p className="text-white font-black text-sm leading-tight uppercase italic flex items-center gap-1.5">
+                  <span>{lang === 'es' ? '+5 logros desbloqueados' : '+5 achievements unlocked'}</span>
+                  <Zap size={14} className="text-amber-400 fill-amber-400 shrink-0" />
                 </p>
-                <p className="text-white/80 text-sm font-bold mt-1">
-                  Has desbloqueado <span className="text-white text-xl font-black">{newAchievementsCount}</span> nuevos logros mientras no estabas.
+                <p className="text-gray-300 text-xs font-medium mt-0.5">
+                  {lang === 'es'
+                    ? `${newAchievementsCount} nuevas medallas listas en tu bóveda`
+                    : `${newAchievementsCount} new medals ready in your vault`}
                 </p>
-                <button 
+                <button
                   onClick={() => {
                     setNewAchievementsCount(0);
+                    setReturnOrigin(null);
                     setActiveTab('profile');
                     setProfileView('achievements');
+                    window.scrollTo({ top: 0, behavior: 'smooth' });
                   }}
-                  className="mt-3 px-4 py-2 bg-white text-orange-600 text-[10px] font-black uppercase rounded-full shadow-lg"
+                  className="mt-2.5 inline-flex items-center gap-1.5 px-3.5 py-1.5 bg-orange-500 hover:bg-orange-400 text-white text-[10px] font-black uppercase tracking-wider rounded-xl shadow-md transition-colors cursor-pointer"
                 >
-                  Ver todos los logros
+                  <span>{lang === 'es' ? 'Ir a Logros →' : 'Go to Achievements →'}</span>
                 </button>
               </div>
-              <button 
+              <button
                 onClick={() => setNewAchievementsCount(0)}
-                className="p-2 hover:bg-black/10 rounded-full transition-colors self-start"
+                className="p-1.5 hover:bg-white/10 rounded-lg text-gray-400 hover:text-white transition-colors self-start cursor-pointer"
               >
-                <X size={20} className="text-white" />
+                <X size={16} />
               </button>
             </div>
           </motion.div>
