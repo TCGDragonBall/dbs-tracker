@@ -40,30 +40,34 @@ export const DRAGON_ARTWORKS: Record<DragonId, {
   objectPos: string;
   glowColor: string;
   ringGradient: string;
+  backdropGradient: string;
   badgeText: string;
 }> = {
   shenron: {
-    imageUrl: 'https://www.dbs-cardgame.com/images/cardlist/cardimg/BT21-147.png',
+    imageUrl: '/assets/dragons/shenron.webp',
     fallbackUrl: 'https://www.dbs-cardgame.com/images/cardlist/cardimg/BT21-147.png',
-    objectPos: '50% 18%',
-    glowColor: 'rgba(16, 185, 129, 0.6)',
+    objectPos: '50% 50%',
+    glowColor: 'rgba(16, 185, 129, 0.65)',
     ringGradient: 'from-emerald-400 via-amber-300 to-emerald-600',
+    backdropGradient: 'from-emerald-950 via-[#041f12] to-black',
     badgeText: 'SHENRON',
   },
   porunga: {
-    imageUrl: 'https://www.dbs-cardgame.com/images/cardlist/cardimg/TB3-066_SPR.png',
+    imageUrl: '/assets/dragons/porunga.webp',
     fallbackUrl: 'https://www.dbs-cardgame.com/images/cardlist/cardimg/TB3-066.png',
-    objectPos: '50% 22%',
-    glowColor: 'rgba(45, 212, 191, 0.6)',
+    objectPos: '50% 50%',
+    glowColor: 'rgba(45, 212, 191, 0.65)',
     ringGradient: 'from-teal-300 via-emerald-400 to-cyan-600',
+    backdropGradient: 'from-teal-950 via-[#042126] to-black',
     badgeText: 'PORUNGA',
   },
   'super-shenron': {
-    imageUrl: 'https://www.dbs-cardgame.com/images/cardlist/cardimg/BT23-139.png',
+    imageUrl: '/assets/dragons/super_shenron.webp',
     fallbackUrl: 'https://www.dbs-cardgame.com/images/cardlist/cardimg/BT23-139.png',
-    objectPos: '50% 20%',
-    glowColor: 'rgba(251, 191, 36, 0.72)',
+    objectPos: '50% 50%',
+    glowColor: 'rgba(251, 191, 36, 0.78)',
     ringGradient: 'from-amber-300 via-yellow-400 to-purple-500',
+    backdropGradient: 'from-amber-950 via-[#2a1245] to-black',
     badgeText: 'SUPER SHENRON',
   },
 };

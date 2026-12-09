@@ -1,4 +1,4 @@
-import React, { useMemo, useState } from 'react';
+import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { motion, AnimatePresence } from 'motion/react';
 import {
   ChevronLeft,
@@ -23,6 +23,8 @@ import {
   Compass,
   Wand2,
   Check,
+  ArrowRight,
+  RotateCcw,
 } from 'lucide-react';
 import { getOptimizedCardImageUrl, handleCardImageError } from '../utils/imageOptimizer';
 import {
@@ -231,7 +233,7 @@ const DragonPortrait: React.FC<{
       : size === 'sm'
       ? 'w-12 h-12'
       : size === 'lg'
-      ? 'w-36 h-36 sm:w-44 sm:h-44'
+      ? 'w-44 h-44 sm:w-52 sm:h-52'
       : 'w-14 h-14 sm:w-16 sm:h-16';
 
   return (
@@ -239,53 +241,79 @@ const DragonPortrait: React.FC<{
       {/* Unique animated outer halo per dragon */}
       {animated && (
         <>
-          <div
-            className="absolute -inset-2 rounded-full blur-xl opacity-70 animate-pulse pointer-events-none"
+          <motion.div
+            animate={{ scale: [0.96, 1.12, 0.96], opacity: [0.55, 0.85, 0.55] }}
+            transition={{ repeat: Infinity, duration: 2.4, ease: 'easeInOut' }}
+            className="absolute -inset-3 rounded-full blur-2xl pointer-events-none"
             style={{ backgroundColor: art.glowColor }}
           />
           {dragonId === 'super-shenron' && (
-            <motion.div
-              animate={{ rotate: 360 }}
-              transition={{ repeat: Infinity, duration: 10, ease: 'linear' }}
-              className="absolute -inset-1.5 rounded-full border-2 border-dashed border-amber-300/70 pointer-events-none"
-            />
+            <>
+              <motion.div
+                animate={{ rotate: 360 }}
+                transition={{ repeat: Infinity, duration: 9, ease: 'linear' }}
+                className="absolute -inset-2 rounded-full border-2 border-dashed border-amber-300/80 pointer-events-none"
+              />
+              <motion.div
+                animate={{ rotate: -360 }}
+                transition={{ repeat: Infinity, duration: 14, ease: 'linear' }}
+                className="absolute -inset-4 rounded-full border border-dotted border-fuchsia-400/60 pointer-events-none"
+              />
+            </>
           )}
           {dragonId === 'porunga' && (
-            <motion.div
-              animate={{ scale: [1, 1.12, 1], opacity: [0.65, 0.25, 0.65] }}
-              transition={{ repeat: Infinity, duration: 2.2, ease: 'easeInOut' }}
-              className="absolute -inset-1.5 rounded-full border-2 border-teal-300/60 pointer-events-none"
-            />
+            <>
+              <motion.div
+                animate={{ scale: [1, 1.16, 1], opacity: [0.75, 0.2, 0.75] }}
+                transition={{ repeat: Infinity, duration: 2.0, ease: 'easeInOut' }}
+                className="absolute -inset-2 rounded-full border-2 border-teal-300/70 pointer-events-none"
+              />
+              <motion.div
+                animate={{ scale: [1.04, 1.24, 1.04], opacity: [0.45, 0.08, 0.45] }}
+                transition={{ repeat: Infinity, duration: 2.6, ease: 'easeInOut', delay: 0.4 }}
+                className="absolute -inset-3 rounded-full border border-emerald-400/50 pointer-events-none"
+              />
+            </>
           )}
           {dragonId === 'shenron' && (
-            <motion.div
-              animate={{ scale: [1, 1.08, 1], opacity: [0.8, 0.35, 0.8] }}
-              transition={{ repeat: Infinity, duration: 1.8, ease: 'easeInOut' }}
-              className="absolute -inset-1 rounded-full border-2 border-emerald-400/70 pointer-events-none"
-            />
+            <>
+              <motion.div
+                animate={{ scale: [1, 1.12, 1], opacity: [0.85, 0.3, 0.85] }}
+                transition={{ repeat: Infinity, duration: 1.7, ease: 'easeInOut' }}
+                className="absolute -inset-1.5 rounded-full border-2 border-emerald-400/80 pointer-events-none"
+              />
+              <motion.div
+                animate={{ rotate: 360, opacity: [0.4, 0.8, 0.4] }}
+                transition={{ repeat: Infinity, duration: 6, ease: 'linear' }}
+                className="absolute -inset-3 rounded-full border border-dashed border-amber-300/60 pointer-events-none"
+              />
+            </>
           )}
         </>
       )}
 
       {/* Metallic gradient ring */}
       <div
-        className={`relative w-full h-full rounded-full p-[2px] bg-gradient-to-tr ${art.ringGradient} shadow-lg`}
-        style={{ boxShadow: size === 'xs' ? undefined : `0 0 18px ${art.glowColor}` }}
+        className={`relative w-full h-full rounded-full p-[2.5px] bg-gradient-to-tr ${art.ringGradient} shadow-lg`}
+        style={{ boxShadow: size === 'xs' ? undefined : `0 0 24px ${art.glowColor}` }}
       >
-        <div className="w-full h-full rounded-full overflow-hidden bg-black relative">
+        <div className={`w-full h-full rounded-full overflow-hidden bg-gradient-to-b ${art.backdropGradient} relative`}>
           <img
-            src={getOptimizedCardImageUrl(art.imageUrl, size === 'lg' ? 480 : 240)}
+            src={art.imageUrl}
             alt={art.badgeText}
-            loading="lazy"
-            referrerPolicy="no-referrer"
+            loading="eager"
+            decoding="sync"
             onError={(e) => {
               const el = e.currentTarget;
-              if (el.src !== art.fallbackUrl) el.src = art.fallbackUrl;
+              if (el.dataset.fb !== '1') {
+                el.dataset.fb = '1';
+                el.src = art.fallbackUrl;
+              }
             }}
             style={{ objectPosition: art.objectPos }}
-            className="w-full h-full object-cover scale-[1.45]"
+            className="w-full h-full object-cover scale-[1.04]"
           />
-          <div className="absolute inset-0 bg-gradient-to-t from-black/35 via-transparent to-transparent pointer-events-none" />
+          <div className="absolute inset-0 bg-gradient-to-t from-black/25 via-transparent to-transparent pointer-events-none" />
         </div>
       </div>
     </div>
@@ -318,7 +346,21 @@ export const AchievementsHub: React.FC<AchievementsHubProps> = ({
   const [selectedAch, setSelectedAch] = useState<HubAchievementDef | null>(null);
   const [summonModalDragon, setSummonModalDragon] = useState<DragonId | null>(null);
   const [summonStage, setSummonStage] = useState<'flash' | 'wish'>('flash');
+  const [summonPhase, setSummonPhase] = useState<'orbs' | 'emerge' | 'ready'>('orbs');
   const [showTitlesModal, setShowTitlesModal] = useState(false);
+  const summonTimersRef = useRef<number[]>([]);
+
+  // Preload all 3 local dragon portraits immediately on mount for zero-latency summon rendering
+  useEffect(() => {
+    (Object.values(DRAGON_ARTWORKS) as { imageUrl: string }[]).forEach((art) => {
+      const img = new Image();
+      img.src = art.imageUrl;
+    });
+    return () => {
+      summonTimersRef.current.forEach((id) => window.clearTimeout(id));
+      summonTimersRef.current = [];
+    };
+  }, []);
 
   // Fast lookup maps
   const { exactInventoryMap, cardByIdMap, userAchMap } = useMemo(() => {
@@ -695,16 +737,32 @@ export const AchievementsHub: React.FC<AchievementsHubProps> = ({
     onUpdateDragonPrefs({ ...dragonPrefs, pinnedAchievements: nextPins });
   };
 
+  const clearSummonTimers = () => {
+    summonTimersRef.current.forEach((id) => window.clearTimeout(id));
+    summonTimersRef.current = [];
+  };
+
+  const startSummonSequence = () => {
+    clearSummonTimers();
+    setSummonStage('flash');
+    setSummonPhase('orbs');
+    const t1 = window.setTimeout(() => setSummonPhase('emerge'), 950);
+    const t2 = window.setTimeout(() => setSummonPhase('ready'), 2050);
+    summonTimersRef.current = [t1, t2];
+  };
+
+  const handleCloseSummon = () => {
+    clearSummonTimers();
+    setSummonModalDragon(null);
+  };
+
   const handleOpenSummon = (dragonId: DragonId) => {
     setSummonModalDragon(dragonId);
-    setSummonStage('flash');
+    startSummonSequence();
     if (!dragonPrefs.summonedDragons.includes(dragonId)) {
       const nextSummoned: DragonId[] = [...dragonPrefs.summonedDragons, dragonId];
       onUpdateDragonPrefs({ ...dragonPrefs, summonedDragons: nextSummoned });
     }
-    window.setTimeout(() => {
-      setSummonStage('wish');
-    }, 1250);
   };
 
   const handleToggleWish = (dragonId: DragonId, wishId: DragonWishId) => {
@@ -1611,43 +1669,257 @@ export const AchievementsHub: React.FC<AchievementsHubProps> = ({
           const dragonPool = DRAGON_WISH_IDS[dragon.id];
           const activeForThisDragon = dragonPrefs.dragonWishes.filter((w) => dragonPool.includes(w)).length;
 
+          const dragonArt = DRAGON_ARTWORKS[dragon.id];
+          const summonChant =
+            dragon.id === 'porunga'
+              ? lang === 'es'
+                ? '¡Takkaraputo Popporunga Pupirittoparo!'
+                : 'Takkaraputo Popporunga Pupirittoparo!'
+              : dragon.id === 'super-shenron'
+              ? lang === 'es'
+                ? '¡Sal de ahí, Dios de los Dragones, y concede mi deseo!'
+                : 'Come forth, Dragon of the Gods, and grant my wish!'
+              : lang === 'es'
+              ? '¡Sal de ahí, Shenron, y cumple mi deseo!'
+              : 'Come forth, Shenron, and grant my wish!';
+
+          const dragonOriginTag =
+            dragon.id === 'porunga'
+              ? lang === 'es'
+                ? 'DRAGÓN SAGRADO DE NAMEK'
+                : 'SACRED DRAGON OF NAMEK'
+              : dragon.id === 'super-shenron'
+              ? lang === 'es'
+                ? 'DIOS DE LOS DRAGONES · MULTIVERSO'
+                : 'DRAGON OF THE GODS · MULTIVERSE'
+              : lang === 'es'
+              ? 'DRAGÓN ETERNO DE LA TIERRA'
+              : 'ETERNAL DRAGON OF EARTH';
+
+          const shockwaveBorder =
+            dragon.id === 'porunga'
+              ? 'border-teal-300'
+              : dragon.id === 'super-shenron'
+              ? 'border-amber-300'
+              : 'border-emerald-400';
+
+          const moteColor =
+            dragon.id === 'porunga'
+              ? 'bg-teal-300'
+              : dragon.id === 'super-shenron'
+              ? 'bg-amber-300'
+              : 'bg-emerald-300';
+
           return (
             <>
               <motion.div
                 initial={{ opacity: 0 }}
                 animate={{ opacity: 1 }}
                 exit={{ opacity: 0 }}
-                onClick={() => setSummonModalDragon(null)}
-                className="fixed inset-0 bg-black/90 backdrop-blur-md z-[210]"
+                onClick={handleCloseSummon}
+                className="fixed inset-0 bg-black/92 backdrop-blur-md z-[210]"
               />
               <motion.div
                 initial={{ opacity: 0, scale: 0.92 }}
                 animate={{ opacity: 1, scale: 1 }}
                 exit={{ opacity: 0, scale: 0.92 }}
-                className={`fixed top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[94%] max-w-xl bg-gradient-to-b ${dragon.summonGradient} rounded-3xl p-6 z-[220] border border-amber-400/40 shadow-[0_0_60px_rgba(250,204,21,0.25)] max-h-[90vh] overflow-y-auto custom-scrollbar`}
+                className={`fixed top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[94%] max-w-xl bg-gradient-to-b ${dragon.summonGradient} rounded-3xl p-6 z-[220] border border-amber-400/40 shadow-[0_0_65px_rgba(250,204,21,0.28)] max-h-[90vh] overflow-y-auto overflow-x-hidden custom-scrollbar`}
               >
                 {summonStage === 'flash' ? (
-                  <div className="py-12 flex flex-col items-center justify-center text-center space-y-6">
-                    <motion.div
-                      initial={{ scale: 0.35, opacity: 0, rotate: -10 }}
-                      animate={{ scale: [0.5, 1.15, 1], opacity: 1, rotate: 0 }}
-                      transition={{ duration: 0.95, ease: 'easeOut' }}
-                    >
-                      <DragonPortrait dragonId={dragon.id} size="lg" animated />
-                    </motion.div>
-                    <motion.div
-                      initial={{ opacity: 0, y: 12 }}
-                      animate={{ opacity: 1, y: 0 }}
-                      transition={{ delay: 0.25 }}
-                      className="space-y-1"
-                    >
-                      <p className="text-2xl font-black text-amber-200 uppercase italic tracking-wider">
-                        {lang === 'es' ? `¡${dragon.name} ha aparecido!` : `${dragon.name} has appeared!`}
-                      </p>
-                      <p className="text-xs text-gray-300 italic">
-                        {lang === 'es' ? dragon.quoteES : dragon.quoteEN}
-                      </p>
-                    </motion.div>
+                  <div className="relative min-h-[410px] py-6 flex flex-col items-center justify-center text-center overflow-hidden">
+                    {/* Top-right Skip / Close controls */}
+                    <div className="absolute top-0 right-0 z-20 flex items-center gap-2">
+                      <button
+                        onClick={() => {
+                          clearSummonTimers();
+                          setSummonStage('wish');
+                        }}
+                        className="px-3 py-1.5 rounded-xl bg-white/10 hover:bg-white/20 text-[10px] font-black uppercase tracking-wider text-amber-200 border border-white/10 transition-colors cursor-pointer"
+                      >
+                        {lang === 'es' ? 'Saltar' : 'Skip'}
+                      </button>
+                      <button
+                        onClick={handleCloseSummon}
+                        className="p-1.5 rounded-xl bg-white/10 hover:bg-white/20 text-white cursor-pointer"
+                        aria-label="Close"
+                      >
+                        <X size={15} />
+                      </button>
+                    </div>
+
+                    {summonPhase === 'orbs' ? (
+                      <div className="flex flex-col items-center justify-center space-y-8 w-full py-6">
+                        {/* 7 Converging Dragon Balls Orbit */}
+                        <div className="relative w-56 h-56 flex items-center justify-center">
+                          {/* Pulsing convergence core */}
+                          <motion.div
+                            initial={{ scale: 0.2, opacity: 0.2 }}
+                            animate={{ scale: [0.3, 1.05, 1.9], opacity: [0.25, 0.85, 1] }}
+                            transition={{ duration: 0.92, ease: 'easeIn' }}
+                            className="absolute w-24 h-24 rounded-full blur-2xl pointer-events-none"
+                            style={{ backgroundColor: dragonArt.glowColor }}
+                          />
+                          <motion.div
+                            initial={{ scale: 0.1, opacity: 0 }}
+                            animate={{ scale: [0.1, 0.6, 1.4], opacity: [0, 0.85, 1] }}
+                            transition={{ duration: 0.92, ease: 'easeIn' }}
+                            className="absolute w-12 h-12 rounded-full bg-amber-200 blur-md pointer-events-none"
+                          />
+
+                          {/* Rotating orbit container */}
+                          <motion.div
+                            initial={{ rotate: 0 }}
+                            animate={{ rotate: 240 }}
+                            transition={{ duration: 0.92, ease: 'easeIn' }}
+                            className="relative w-full h-full flex items-center justify-center"
+                          >
+                            {[1, 2, 3, 4, 5, 6, 7].map((star, idx) => {
+                              const angle = (idx * 2 * Math.PI) / 7 - Math.PI / 2;
+                              const radius = 88;
+                              const startX = Math.cos(angle) * radius;
+                              const startY = Math.sin(angle) * radius;
+                              return (
+                                <motion.div
+                                  key={star}
+                                  initial={{ x: startX, y: startY, scale: 1.05, opacity: 0.9 }}
+                                  animate={{
+                                    x: [startX, startX * 0.68, 0],
+                                    y: [startY, startY * 0.68, 0],
+                                    scale: [1.05, 1.2, 0.35],
+                                    opacity: [0.95, 1, 0.9],
+                                  }}
+                                  transition={{ duration: 0.9, ease: 'easeIn' }}
+                                  className="absolute w-9 h-9 rounded-full bg-gradient-to-br from-amber-200 via-orange-400 to-orange-600 shadow-[0_0_20px_rgba(251,191,36,0.9)] border border-yellow-200/80 flex items-center justify-center"
+                                >
+                                  <span className="text-[11px] font-black text-red-700 drop-shadow-[0_0_2px_rgba(255,255,255,0.8)]">
+                                    ★
+                                  </span>
+                                </motion.div>
+                              );
+                            })}
+                          </motion.div>
+                        </div>
+
+                        <motion.div
+                          initial={{ opacity: 0, y: 10 }}
+                          animate={{ opacity: 1, y: 0 }}
+                          transition={{ duration: 0.35 }}
+                          className="space-y-1.5 px-4"
+                        >
+                          <p className="text-[10px] font-black uppercase tracking-[0.25em] text-amber-300/90">
+                            {lang === 'es' ? 'INVOCANDO LAS 7 ESFERAS...' : 'SUMMONING THE 7 DRAGON BALLS...'}
+                          </p>
+                          <p className="text-base sm:text-lg font-black text-white italic">
+                            {summonChant}
+                          </p>
+                        </motion.div>
+                      </div>
+                    ) : (
+                      <div className="relative flex flex-col items-center justify-center w-full py-4 space-y-6">
+                        {/* Radial energy flash burst on emergence */}
+                        <motion.div
+                          initial={{ scale: 0.25, opacity: 0.95 }}
+                          animate={{ scale: 3.1, opacity: 0 }}
+                          transition={{ duration: 0.9, ease: 'easeOut' }}
+                          className="absolute top-28 w-44 h-44 rounded-full bg-gradient-radial from-amber-100 via-amber-300/70 to-transparent blur-xl pointer-events-none"
+                          style={{
+                            background: `radial-gradient(circle, rgba(254,243,199,0.95) 0%, ${dragonArt.glowColor} 45%, transparent 75%)`,
+                          }}
+                        />
+
+                        {/* Expanding twin shockwave rings */}
+                        <motion.div
+                          initial={{ scale: 0.45, opacity: 0.9 }}
+                          animate={{ scale: 2.35, opacity: 0 }}
+                          transition={{ duration: 1.05, ease: 'easeOut' }}
+                          className={`absolute top-24 w-44 h-44 rounded-full border-2 ${shockwaveBorder} pointer-events-none`}
+                        />
+                        <motion.div
+                          initial={{ scale: 0.4, opacity: 0.75 }}
+                          animate={{ scale: 2.8, opacity: 0 }}
+                          transition={{ duration: 1.35, delay: 0.18, ease: 'easeOut' }}
+                          className="absolute top-24 w-44 h-44 rounded-full border border-amber-300/80 pointer-events-none"
+                        />
+
+                        {/* Floating ambient energy particles */}
+                        {[
+                          { left: '16%', delay: 0.0, size: 'w-1.5 h-1.5' },
+                          { left: '28%', delay: 0.5, size: 'w-2 h-2' },
+                          { left: '42%', delay: 0.2, size: 'w-1.5 h-1.5' },
+                          { left: '58%', delay: 0.7, size: 'w-2 h-2' },
+                          { left: '72%', delay: 0.3, size: 'w-1.5 h-1.5' },
+                          { left: '84%', delay: 0.85, size: 'w-1.5 h-1.5' },
+                        ].map((mote, i) => (
+                          <motion.span
+                            key={i}
+                            style={{ left: mote.left }}
+                            initial={{ y: 90, opacity: 0 }}
+                            animate={{ y: -110, opacity: [0, 0.9, 0] }}
+                            transition={{
+                              repeat: Infinity,
+                              duration: 2.4 + (i % 3) * 0.45,
+                              delay: mote.delay,
+                              ease: 'easeOut',
+                            }}
+                            className={`absolute top-44 ${mote.size} rounded-full ${moteColor} blur-[0.5px] pointer-events-none`}
+                          />
+                        ))}
+
+                        {/* Dragon emergence + gentle continuous levitation */}
+                        <motion.div
+                          initial={{ scale: 0.35, opacity: 0, y: 26 }}
+                          animate={{ scale: [0.35, 1.07, 1], opacity: 1, y: 0 }}
+                          transition={{ duration: 0.9, ease: [0.16, 1, 0.3, 1] }}
+                          className="relative z-10 mt-2"
+                        >
+                          <motion.div
+                            animate={{ y: [0, -7, 0] }}
+                            transition={{ repeat: Infinity, duration: 3.2, ease: 'easeInOut' }}
+                          >
+                            <DragonPortrait dragonId={dragon.id} size="lg" animated />
+                          </motion.div>
+                        </motion.div>
+
+                        {/* Dragon title & quote */}
+                        <motion.div
+                          initial={{ opacity: 0, y: 14 }}
+                          animate={{ opacity: 1, y: 0 }}
+                          transition={{ delay: 0.25, duration: 0.55 }}
+                          className="relative z-10 space-y-2 max-w-md px-2"
+                        >
+                          <span className="inline-block px-3 py-1 rounded-full bg-black/50 border border-amber-400/35 text-[9px] font-black uppercase tracking-[0.22em] text-amber-300">
+                            {dragonOriginTag}
+                          </span>
+                          <p className="text-2xl sm:text-3xl font-black text-amber-200 uppercase italic tracking-wider drop-shadow-[0_2px_14px_rgba(251,191,36,0.45)]">
+                            {lang === 'es' ? `¡${dragon.name} ha aparecido!` : `${dragon.name} has appeared!`}
+                          </p>
+                          <p className="text-xs sm:text-sm text-gray-200 italic leading-relaxed">
+                            «{lang === 'es' ? dragon.quoteES : dragon.quoteEN}»
+                          </p>
+                        </motion.div>
+
+                        {/* User-controlled CTA to enter Wish Selection */}
+                        <div className="relative z-10 min-h-[54px] flex items-center justify-center w-full pt-1">
+                          {summonPhase === 'ready' && (
+                            <motion.button
+                              initial={{ opacity: 0, y: 10, scale: 0.95 }}
+                              animate={{ opacity: 1, y: 0, scale: 1 }}
+                              transition={{ duration: 0.4, ease: 'easeOut' }}
+                              onClick={() => setSummonStage('wish')}
+                              className="px-7 py-3.5 rounded-2xl bg-gradient-to-r from-amber-400 via-yellow-300 to-amber-400 hover:brightness-110 text-black font-black text-xs sm:text-sm uppercase tracking-widest shadow-[0_0_30px_rgba(251,191,36,0.5)] transition-all cursor-pointer flex items-center gap-2.5"
+                            >
+                              <Sparkles size={16} />
+                              <span>
+                                {lang === 'es'
+                                  ? `Pedir ${dragon.wishAllowance === 1 ? 'mi deseo' : `mis ${dragon.wishAllowance} deseos`}`
+                                  : `Speak ${dragon.wishAllowance === 1 ? 'my wish' : `my ${dragon.wishAllowance} wishes`}`}
+                              </span>
+                              <ArrowRight size={16} />
+                            </motion.button>
+                          )}
+                        </div>
+                      </div>
+                    )}
                   </div>
                 ) : (
                   <div className="space-y-5">
@@ -1663,12 +1935,21 @@ export const AchievementsHub: React.FC<AchievementsHubProps> = ({
                           </p>
                         </div>
                       </div>
-                      <button
-                        onClick={() => setSummonModalDragon(null)}
-                        className="p-2 rounded-xl bg-white/10 hover:bg-white/20 text-white cursor-pointer"
-                      >
-                        <X size={16} />
-                      </button>
+                      <div className="flex items-center gap-1.5 shrink-0">
+                        <button
+                          onClick={startSummonSequence}
+                          title={lang === 'es' ? 'Repetir invocación' : 'Replay summoning'}
+                          className="p-2 rounded-xl bg-white/10 hover:bg-white/20 text-amber-300 cursor-pointer transition-colors"
+                        >
+                          <RotateCcw size={15} />
+                        </button>
+                        <button
+                          onClick={handleCloseSummon}
+                          className="p-2 rounded-xl bg-white/10 hover:bg-white/20 text-white cursor-pointer"
+                        >
+                          <X size={16} />
+                        </button>
+                      </div>
                     </div>
 
                     <div className="flex items-center justify-between bg-black/45 border border-white/10 rounded-2xl px-4 py-2.5 text-xs">
@@ -1713,7 +1994,7 @@ export const AchievementsHub: React.FC<AchievementsHubProps> = ({
                     </div>
 
                     <button
-                      onClick={() => setSummonModalDragon(null)}
+                      onClick={handleCloseSummon}
                       className="w-full py-3.5 rounded-2xl bg-amber-400 hover:bg-amber-300 text-black font-black text-xs uppercase tracking-widest transition-all cursor-pointer"
                     >
                       {lang === 'es' ? 'Confirmar Deseos' : 'Confirm Wishes'}
