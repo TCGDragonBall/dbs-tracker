@@ -41,6 +41,7 @@ import {
 } from 'lucide-react';
 import { DonutChart } from './DonutChart';
 import { getOptimizedCardImageUrl, handleCardImageError } from '../utils/imageOptimizer';
+import { DRAGON_AURA_STYLES, type DragonAuraId } from '../config/dragonPrefs';
 
 export interface StatsCardItem {
   id: string;
@@ -107,6 +108,11 @@ export interface StatsDashboardProps {
   onOpenAchievements: () => void;
   userDisplayName?: string;
   userPhotoUrl?: string | null;
+  initialSubTab?: 'overview' | 'sets' | 'ranks';
+  initialScopeId?: string;
+  onViewStateChange?: (subTab: 'overview' | 'sets' | 'ranks', scopeId: string) => void;
+  activeDragonAura?: DragonAuraId;
+  equippedTitle?: string;
 }
 
 interface TierDef {
@@ -383,9 +389,22 @@ export const StatsDashboard: React.FC<StatsDashboardProps> = ({
   onOpenAchievements,
   userDisplayName,
   userPhotoUrl,
+  initialSubTab = 'overview',
+  initialScopeId = 'all',
+  onViewStateChange,
+  activeDragonAura = 'none',
+  equippedTitle = '',
 }) => {
-  const [subTab, setSubTab] = useState<'overview' | 'sets' | 'ranks'>('overview');
-  const [scopeId, setScopeId] = useState<string>('all');
+  const [subTab, setSubTabState] = useState<'overview' | 'sets' | 'ranks'>(initialSubTab);
+  const [scopeId, setScopeIdState] = useState<string>(initialScopeId);
+  const setSubTab = (next: 'overview' | 'sets' | 'ranks') => {
+    setSubTabState(next);
+    onViewStateChange?.(next, scopeId);
+  };
+  const setScopeId = (next: string) => {
+    setScopeIdState(next);
+    onViewStateChange?.(subTab, next);
+  };
   const [colorMetric, setColorMetric] = useState<'pct' | 'owned'>('pct');
   const [rarityMetric, setRarityMetric] = useState<'pct' | 'owned'>('pct');
   const [activeTypeIdx, setActiveTypeIdx] = useState<number | null>(null);
@@ -850,8 +869,9 @@ export const StatsDashboard: React.FC<StatsDashboardProps> = ({
     canvas.height = h;
     const ctx = canvas.getContext('2d')!;
 
-    const [stop0, stop1, stop2] = tierInfo.themeStyle.canvasStops;
-    const accent = tierInfo.themeStyle.canvasAccent;
+    const dragonAura = activeDragonAura !== 'none' ? DRAGON_AURA_STYLES[activeDragonAura] : null;
+    const [stop0, stop1, stop2] = dragonAura ? dragonAura.canvasStops : tierInfo.themeStyle.canvasStops;
+    const accent = dragonAura ? dragonAura.canvasAccent : tierInfo.themeStyle.canvasAccent;
 
     // Outer card rounded rect clip
     const drawRoundRect = (x: number, y: number, rw: number, rh: number, r: number) => {
@@ -1322,7 +1342,7 @@ export const StatsDashboard: React.FC<StatsDashboardProps> = ({
           <div className="flex flex-wrap items-center gap-2 relative z-10 pt-1">
             <button
               onClick={() => {
-                setCustomTitle(tierInfo.title);
+                setCustomTitle(equippedTitle || tierInfo.title);
                 setShowShareCardModal(true);
               }}
               className="flex-1 sm:flex-initial px-4 py-2.5 bg-orange-500 hover:bg-orange-400 text-white font-black text-[11px] uppercase tracking-wider rounded-xl shadow-lg shadow-orange-500/20 flex items-center justify-center gap-2 transition-all active:scale-95 cursor-pointer"
@@ -1517,7 +1537,7 @@ export const StatsDashboard: React.FC<StatsDashboardProps> = ({
                         alt={card.name}
                         loading="lazy"
                         referrerPolicy="no-referrer"
-                        onError={(e) => handleCardImageError(e, card.imageUrl)}
+                        onError={(e) => handleCardImageError(e, card)}
                         className="w-full h-full object-cover transition-transform duration-300 group-hover:scale-105"
                       />
                       <span
@@ -1778,7 +1798,9 @@ export const StatsDashboard: React.FC<StatsDashboardProps> = ({
                                 alt={char.name}
                                 loading="lazy"
                                 referrerPolicy="no-referrer"
-                                onError={(e) => handleCardImageError(e, char.img)}
+                                onError={(e) => {
+                                  if (char.img && e.currentTarget.src !== char.img) e.currentTarget.src = char.img;
+                                }}
                                 className="w-full h-full object-cover object-top group-hover:scale-110 transition-transform duration-300"
                               />
                             ) : (
@@ -2359,7 +2381,7 @@ export const StatsDashboard: React.FC<StatsDashboardProps> = ({
                       transform: `rotateX(${tilt.rx}deg) rotateY(${tilt.ry}deg)`,
                       transition: tilt.rx === 0 && tilt.ry === 0 ? 'transform 0.45s ease-out' : 'transform 0.08s linear',
                     }}
-                    className={`relative w-[290px] h-[425px] bg-gradient-to-b ${tierInfo.themeStyle.bg} rounded-[1.8rem] border-4 ${tierInfo.themeStyle.borderColor} p-4 shadow-2xl flex flex-col justify-between overflow-hidden select-none ${tierInfo.themeStyle.glow}`}
+                    className={`relative w-[290px] h-[425px] bg-gradient-to-b ${activeDragonAura !== 'none' ? DRAGON_AURA_STYLES[activeDragonAura].bgGradient : tierInfo.themeStyle.bg} rounded-[1.8rem] border-4 ${activeDragonAura !== 'none' ? DRAGON_AURA_STYLES[activeDragonAura].ringClass : `${tierInfo.themeStyle.borderColor} ${tierInfo.themeStyle.glow}`} p-4 shadow-2xl flex flex-col justify-between overflow-hidden select-none`}
                   >
                     {/* Dynamic Holographic Foil Sheen */}
                     <div

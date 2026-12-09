@@ -81,6 +81,8 @@ const TurtleHub = lazy(() => import('./components/turtle/TurtleHub').then(m => (
 const CareerMode = lazy(() => import('./components/career/CareerMode').then(m => ({ default: m.CareerMode })));
 const LegalPolicyModal = lazy(() => import('./components/LegalPolicyModal').then(m => ({ default: m.LegalPolicyModal })));
 const StatsDashboard = lazy(() => import('./components/StatsDashboard').then(m => ({ default: m.StatsDashboard })));
+const AchievementsHub = lazy(() => import('./components/AchievementsHub').then(m => ({ default: m.AchievementsHub })));
+import { DEFAULT_DRAGON_PREFS, DRAGON_AURA_STYLES, type DragonPrefs, type MedalRarity } from './config/dragonPrefs';
 import { db, auth, googleProvider, handleFirestoreError, OperationType, isQuotaError } from './firebase';
 import { signInWithPopup, signOut, signInWithEmailAndPassword, createUserWithEmailAndPassword } from 'firebase/auth';
 import { useAuth } from './AuthContext';
@@ -2303,6 +2305,12 @@ interface AchievementDef {
   category: string;
   subCategory?: string;
   hidden?: boolean;
+  rarity?: MedalRarity;
+  hint?: Record<'es' | 'en', string>;
+  radarHint?: Record<'es' | 'en', string>;
+  rewardTitle?: Record<'es' | 'en', string>;
+  requiredCardIds?: string[];
+  setId?: string;
   tiers?: { goal: number; title: Record<'es' | 'en', string> }[];
   check: (cards: Card[], inventory: InventoryItem[], inventoryMap: Map<string, number>) => { earned: boolean; progress?: number; tier?: number };
 }
@@ -4113,12 +4121,67 @@ const getTargetQuantity = (card: Card, goal: 'collector' | 'player') => {
 
 // Dynamic achievement generator
 const getAchievementsList = (cards: Card[], groups: ExpansionGroup[], gameType: 'masters' | 'fusion' = 'masters') => {
+  const buildSetMasteryTiers = () => [
+    { goal: 25, title: { es: 'Bronce (25%)', en: 'Bronze (25%)' } },
+    { goal: 50, title: { es: 'Plata (50%)', en: 'Silver (50%)' } },
+    { goal: 75, title: { es: 'Oro (75%)', en: 'Gold (75%)' } },
+    { goal: 100, title: { es: 'Platino (100%)', en: 'Platinum (100%)' } }
+  ];
+
+  const evalSetMastery = (subsetCards: Card[], inventoryMap?: Map<string, number>) => {
+    if (subsetCards.length === 0) return { earned: false, progress: 0 };
+    let owned = 0;
+    for (let i = 0; i < subsetCards.length; i++) {
+      if ((inventoryMap?.get(subsetCards[i].id) || 0) > 0) owned++;
+    }
+    const pct = (owned / subsetCards.length) * 100;
+    let tier: number | undefined = undefined;
+    if (pct >= 100) tier = 3;
+    else if (pct >= 75) tier = 2;
+    else if (pct >= 50) tier = 1;
+    else if (pct >= 25) tier = 0;
+    return { earned: tier !== undefined, progress: pct, tier };
+  };
+
+  const evalTieredCount = (count: number, goals: number[]) => {
+    let currentTier = -1;
+    for (let i = 0; i < goals.length; i++) {
+      if (count >= goals[i]) currentTier = i;
+    }
+    const nextGoal = goals[currentTier + 1] || goals[goals.length - 1];
+    return {
+      earned: currentTier >= 0,
+      progress: Math.min((count / nextGoal) * 100, 100),
+      tier: currentTier >= 0 ? currentTier : undefined
+    };
+  };
+
   if (gameType === 'fusion') {
+    const fwLeaders = cards.filter(c => (c.type || '').toLowerCase().includes('leader'));
+    const fwAltArts = cards.filter(c => (c.rarity || '').includes('*') || (c.rarity || '').includes('★') || c.id.includes('_p'));
+    const fwSuperAlts = cards.filter(c => (c.rarity || '').includes('**') || (c.rarity || '').includes('★★'));
+    const fwScrs = cards.filter(c => (c.rarity || '').toUpperCase().startsWith('SCR'));
+    const fwMarkers = cards.filter(c => c.expansion === 'ENM_FW' || (c.type || '').toLowerCase().includes('marker') || c.cardNumber.startsWith('E-'));
+    const fwStarters = cards.filter(c => (c.expansion || '').startsWith('FS'));
+    const fwManga = cards.filter(c => c.expansion === 'SB01' || c.expansion === 'SB02');
+    const fwGoku = cards.filter(c => (c.character || c.name || '').toLowerCase().includes('goku'));
+    const fwVegeta = cards.filter(c => (c.character || c.name || '').toLowerCase().includes('vegeta'));
+    const fwBroly = cards.filter(c => (c.character || c.name || '').toLowerCase().includes('broly'));
+    const fwStoreEvents = cards.filter(c => {
+      const tags = getCardTags(c);
+      return tags.includes('tournament') || tags.includes('ultimate-battle') || tags.includes('event') || (c.expansion || '').includes('TP') || (c.expansion || '').includes('UB');
+    });
+    const fwChampionship = cards.filter(c => {
+      const tags = getCardTags(c);
+      return tags.includes('championship') || (c.expansion || '').toUpperCase().includes('CHAMP');
+    });
+
     const fusionList: AchievementDef[] = [
       {
         id: 'fw_journey_begins',
         category: 'General',
         icon: 'Sparkles',
+        rarity: 'bronze',
         title: { es: 'Tu camino comienza', en: 'Your journey begins' },
         description: { es: 'Consigue tu primera carta de Fusion World.', en: 'Obtain your first Fusion World card.' },
         type: 'unique',
@@ -4131,6 +4194,8 @@ const getAchievementsList = (cards: Card[], groups: ExpansionGroup[], gameType: 
         id: 'fw_total_cards_milestone',
         category: 'General',
         icon: 'Library',
+        rarity: 'silver',
+        rewardTitle: { es: 'Maestro Fusion World', en: 'Fusion World Master' },
         title: { es: 'Explorador Fusion World', en: 'Fusion World Explorer' },
         description: { es: 'Consigue hitos de cartas únicas en Fusion World.', en: 'Reach unique card milestones in Fusion World.' },
         type: 'tiered',
@@ -4138,90 +4203,288 @@ const getAchievementsList = (cards: Card[], groups: ExpansionGroup[], gameType: 
           { goal: 50, title: { es: 'Iniciación (50)', en: 'Initiation (50)' } },
           { goal: 150, title: { es: 'Coleccionista (150)', en: 'Collector (150)' } },
           { goal: 300, title: { es: 'Maestro FW (300)', en: 'FW Master (300)' } },
-          { goal: 500, title: { es: 'Gran Maestro FW (500)', en: 'Grand FW Master (500)' } }
+          { goal: 600, title: { es: 'Gran Maestro FW (600)', en: 'Grand FW Master (600)' } }
         ],
         check: (cards, inventory, inventoryMap) => {
           const count = cards.filter(c => (inventoryMap?.get(c.id) || 0) > 0).length;
-          const goals = [50, 150, 300, 500];
-          let currentTier = -1;
-          for (let i = 0; i < goals.length; i++) {
-            if (count >= goals[i]) currentTier = i;
-          }
-          const nextGoal = goals[currentTier + 1] || goals[goals.length - 1];
-          return { 
-            earned: currentTier >= 0, 
-            progress: Math.min((count / nextGoal) * 100, 100),
-            tier: currentTier >= 0 ? currentTier : undefined
-          };
+          return evalTieredCount(count, [50, 150, 300, 600]);
+        }
+      },
+      {
+        id: 'fw_leaders_collector',
+        category: 'General',
+        icon: 'Crown',
+        rarity: 'silver',
+        rewardTitle: { es: 'Comandante FW', en: 'FW Commander' },
+        title: { es: 'Comandante de Líderes', en: 'Leader Commander' },
+        description: { es: 'Reúne Líderes únicos de Fusion World.', en: 'Collect unique Fusion World Leaders.' },
+        type: 'tiered',
+        tiers: [
+          { goal: 5, title: { es: '5 Líderes', en: '5 Leaders' } },
+          { goal: 15, title: { es: '15 Líderes', en: '15 Leaders' } },
+          { goal: 30, title: { es: '30 Líderes', en: '30 Leaders' } },
+          { goal: 50, title: { es: '50 Líderes', en: '50 Leaders' } }
+        ],
+        check: (cards, inventory, inventoryMap) => {
+          const count = fwLeaders.filter(c => (inventoryMap?.get(c.id) || 0) > 0).length;
+          return evalTieredCount(count, [5, 15, 30, 50]);
+        }
+      },
+      {
+        id: 'fw_alt_art_hunter',
+        category: 'General',
+        icon: 'Star',
+        rarity: 'gold',
+        rewardTitle: { es: 'Cazador de Alt-Arts', en: 'Alt-Art Hunter' },
+        title: { es: 'Cazador de Alt-Arts ★', en: 'Alt-Art Hunter ★' },
+        description: { es: 'Consigue variantes Alternate Art (★) en Fusion World.', en: 'Collect Alternate Art (★) cards in Fusion World.' },
+        type: 'tiered',
+        tiers: [
+          { goal: 1, title: { es: 'Primera Alt-Art', en: 'First Alt-Art' } },
+          { goal: 10, title: { es: '10 Alt-Arts', en: '10 Alt-Arts' } },
+          { goal: 25, title: { es: '25 Alt-Arts', en: '25 Alt-Arts' } },
+          { goal: 50, title: { es: '50 Alt-Arts', en: '50 Alt-Arts' } }
+        ],
+        check: (cards, inventory, inventoryMap) => {
+          const count = fwAltArts.filter(c => (inventoryMap?.get(c.id) || 0) > 0).length;
+          return evalTieredCount(count, [1, 10, 25, 50]);
+        }
+      },
+      {
+        id: 'fw_energy_markers_collector',
+        category: 'General',
+        icon: 'Zap',
+        rarity: 'gold',
+        rewardTitle: { es: 'Maestro de Energía', en: 'Energy Master' },
+        title: { es: 'Coleccionista de Energy Markers', en: 'Energy Marker Collector' },
+        description: { es: 'Reúne Energy Markers únicos para tus partidas y álbum.', en: 'Collect unique Energy Markers for play and display.' },
+        type: 'tiered',
+        tiers: [
+          { goal: 1, title: { es: 'Primer Marker', en: 'First Marker' } },
+          { goal: 10, title: { es: '10 Markers', en: '10 Markers' } },
+          { goal: 25, title: { es: '25 Markers', en: '25 Markers' } },
+          { goal: 50, title: { es: '50 Markers', en: '50 Markers' } }
+        ],
+        check: (cards, inventory, inventoryMap) => {
+          const count = fwMarkers.filter(c => (inventoryMap?.get(c.id) || 0) > 0).length;
+          return evalTieredCount(count, [1, 10, 25, 50]);
+        }
+      },
+      {
+        id: 'fw_five_colors_balance',
+        category: 'General',
+        icon: 'Flame',
+        rarity: 'gold',
+        rewardTitle: { es: 'Equilibrio Elemental', en: 'Elemental Balance' },
+        title: { es: 'Armonía de los 5 Colores', en: 'Harmony of 5 Colors' },
+        description: { es: 'Consigue al menos 15 cartas únicas de cada uno de los 5 colores (Rojo, Azul, Verde, Amarillo y Negro).', en: 'Collect at least 15 unique cards in each of the 5 colors (Red, Blue, Green, Yellow, Black).' },
+        type: 'unique',
+        check: (cards, inventory, inventoryMap) => {
+          const cols = ['Red', 'Blue', 'Green', 'Yellow', 'Black'];
+          let met = 0;
+          cols.forEach(col => {
+            const cnt = cards.filter(c => c.color === col && (inventoryMap?.get(c.id) || 0) > 0).length;
+            if (cnt >= 15) met++;
+          });
+          return { earned: met === 5, progress: (met / 5) * 100 };
+        }
+      },
+      {
+        id: 'fw_starter_master',
+        category: 'General',
+        icon: 'Layers',
+        rarity: 'silver',
+        title: { es: 'Estratega de Starters', en: 'Starter Deck Tactician' },
+        description: { es: 'Reúne 30 cartas únicas procedentes de Starter Decks (FS).', en: 'Collect 30 unique cards from Starter Decks (FS).' },
+        type: 'unique',
+        check: (cards, inventory, inventoryMap) => {
+          const count = fwStarters.filter(c => (inventoryMap?.get(c.id) || 0) > 0).length;
+          return { earned: count >= 30, progress: Math.min((count / 30) * 100, 100) };
+        }
+      },
+      {
+        id: 'fw_scr_collector',
+        category: 'General',
+        icon: 'Star',
+        rarity: 'platinum',
+        hidden: true,
+        rewardTitle: { es: 'Buscador de Secretas', en: 'Secret Seeker' },
+        hint: { es: 'Las cartas más codiciadas de cada Booster Box esconden un brillo especial...', en: 'The most coveted cards in every Booster Box hide a special shine...' },
+        radarHint: { es: 'Consigue cartas de rareza SCR en Fusion World (1, 5, 10, 20).', en: 'Collect SCR rarity cards in Fusion World (1, 5, 10, 20).' },
+        title: { es: 'Buscador de Secretas FW', en: 'FW Secret Seeker' },
+        description: { es: 'Consigue cartas Secret Rare (SCR) en Fusion World.', en: 'Collect Secret Rare (SCR) cards in Fusion World.' },
+        type: 'tiered',
+        tiers: [
+          { goal: 1, title: { es: 'Primera SCR', en: 'First SCR' } },
+          { goal: 5, title: { es: '5 SCR', en: '5 SCR' } },
+          { goal: 10, title: { es: '10 SCR', en: '10 SCR' } },
+          { goal: 20, title: { es: '20 SCR', en: '20 SCR' } }
+        ],
+        check: (cards, inventory, inventoryMap) => {
+          const count = fwScrs.filter(c => (inventoryMap?.get(c.id) || 0) > 0).length;
+          return evalTieredCount(count, [1, 5, 10, 20]);
+        }
+      },
+      {
+        id: 'fw_super_alt_hunter',
+        category: 'General',
+        icon: 'Crown',
+        rarity: 'divine',
+        hidden: true,
+        rewardTitle: { es: 'Ojo de los Dioses', en: 'Eye of the Gods' },
+        hint: { es: 'Dos estrellas brillan por encima de todas las demás en Fusion World...', en: 'Two stars shine above all others in Fusion World...' },
+        radarHint: { es: 'Consigue al menos 1 carta Super Alt-Art de doble estrella (★★ / SCR**).', en: 'Obtain at least 1 double-star Super Alt-Art card (★★ / SCR**).' },
+        title: { es: 'Reliquia Doble Estrella ★★', en: 'Double Star Relic ★★' },
+        description: { es: 'Consigue una carta Super Alt-Art (★★) en Fusion World.', en: 'Obtain a Super Alt-Art (★★) card in Fusion World.' },
+        type: 'unique',
+        check: (cards, inventory, inventoryMap) => {
+          const owned = fwSuperAlts.some(c => (inventoryMap?.get(c.id) || 0) > 0);
+          return { earned: owned, progress: owned ? 100 : 0 };
+        }
+      },
+      {
+        id: 'fw_manga_40th_tribute',
+        category: 'General',
+        icon: 'Sparkles',
+        rarity: 'platinum',
+        hidden: true,
+        rewardTitle: { es: 'Homenaje 40 Aniversario', en: '40th Anniversary Tribute' },
+        hint: { es: 'Viñetas clásicas del manga original cobran vida en sobres especiales...', en: 'Classic panels from the original manga come alive in special boosters...' },
+        radarHint: { es: 'Consigue 10 cartas únicas de Manga Booster 01 (SB01) o Manga Booster 02 (SB02).', en: 'Collect 10 unique cards from Manga Booster 01 (SB01) or 02 (SB02).' },
+        title: { es: 'Legado del Manga (40º Aniv.)', en: 'Manga Legacy (40th Anniv.)' },
+        description: { es: 'Reúne 10 cartas únicas de los sets Manga Booster (SB01 / SB02).', en: 'Collect 10 unique cards from Manga Booster sets (SB01 / SB02).' },
+        type: 'unique',
+        check: (cards, inventory, inventoryMap) => {
+          const count = fwManga.filter(c => (inventoryMap?.get(c.id) || 0) > 0).length;
+          return { earned: count >= 10, progress: Math.min((count / 10) * 100, 100) };
+        }
+      },
+      {
+        id: 'fw_store_events_champ',
+        category: 'General',
+        icon: 'Trophy',
+        rarity: 'gold',
+        hidden: true,
+        rewardTitle: { es: 'Campeón de Tienda', en: 'Store Champion' },
+        hint: { es: 'Quienes compiten en su tienda local se llevan recompensas exclusivas...', en: 'Those who battle at their local game store earn exclusive rewards...' },
+        radarHint: { es: 'Consigue 5 cartas de Store Events (Tournament Packs o Ultimate Battle).', en: 'Collect 5 Store Events cards (Tournament Packs or Ultimate Battle).' },
+        title: { es: 'Veterano de Store Events', en: 'Store Events Veteran' },
+        description: { es: 'Consigue 5 cartas únicas de Store Events, Tournament Packs o Ultimate Battle.', en: 'Collect 5 unique cards from Store Events, Tournament Packs, or Ultimate Battle.' },
+        type: 'unique',
+        check: (cards, inventory, inventoryMap) => {
+          const count = fwStoreEvents.filter(c => (inventoryMap?.get(c.id) || 0) > 0).length;
+          return { earned: count >= 5, progress: Math.min((count / 5) * 100, 100) };
+        }
+      },
+      {
+        id: 'fw_championship_prestige',
+        category: 'General',
+        icon: 'Crown',
+        rarity: 'divine',
+        hidden: true,
+        rewardTitle: { es: 'Aspirante al Mundial', en: 'World Contender' },
+        hint: { es: 'Solo los guerreros del circuito oficial Championship tocan estas cartas...', en: 'Only warriors of the official Championship circuit hold these cards...' },
+        radarHint: { es: 'Consigue al menos 1 carta de la categoría Championship.', en: 'Obtain at least 1 card from the Championship category.' },
+        title: { es: 'Prestigio Championship', en: 'Championship Prestige' },
+        description: { es: 'Consigue al menos 1 carta oficial del circuito Championship.', en: 'Obtain at least 1 official Championship circuit card.' },
+        type: 'unique',
+        check: (cards, inventory, inventoryMap) => {
+          const owned = fwChampionship.some(c => (inventoryMap?.get(c.id) || 0) > 0);
+          return { earned: owned, progress: owned ? 100 : 0 };
+        }
+      },
+      {
+        id: 'fw_goku_fan',
+        category: 'General',
+        icon: 'Flame',
+        rarity: 'silver',
+        hidden: true,
+        rewardTitle: { es: 'Discípulo de Goku', en: 'Goku Disciple' },
+        hint: { es: 'El Saiyan criado en la Tierra protagoniza tu colección...', en: 'The Saiyan raised on Earth stars in your binder...' },
+        radarHint: { es: 'Consigue 25 cartas únicas de Son Goku en Fusion World.', en: 'Collect 25 unique Son Goku cards in Fusion World.' },
+        title: { es: 'Espíritu de Son Goku', en: 'Spirit of Son Goku' },
+        description: { es: 'Reúne 25 cartas únicas de Son Goku en Fusion World.', en: 'Collect 25 unique Son Goku cards in Fusion World.' },
+        type: 'unique',
+        check: (cards, inventory, inventoryMap) => {
+          const count = fwGoku.filter(c => (inventoryMap?.get(c.id) || 0) > 0).length;
+          return { earned: count >= 25, progress: Math.min((count / 25) * 100, 100) };
+        }
+      },
+      {
+        id: 'fw_vegeta_fan',
+        category: 'General',
+        icon: 'Zap',
+        rarity: 'silver',
+        hidden: true,
+        rewardTitle: { es: 'Orgullo Saiyan', en: 'Saiyan Pride' },
+        hint: { es: 'El orgullo del Príncipe de los Saiyans exige tributo en tus álbumes...', en: 'The pride of the Prince of Saiyans demands tribute in your albums...' },
+        radarHint: { es: 'Consigue 20 cartas únicas de Vegeta en Fusion World.', en: 'Collect 20 unique Vegeta cards in Fusion World.' },
+        title: { es: 'Príncipe de los Saiyans', en: 'Prince of All Saiyans' },
+        description: { es: 'Reúne 20 cartas únicas de Vegeta en Fusion World.', en: 'Collect 20 unique Vegeta cards in Fusion World.' },
+        type: 'unique',
+        check: (cards, inventory, inventoryMap) => {
+          const count = fwVegeta.filter(c => (inventoryMap?.get(c.id) || 0) > 0).length;
+          return { earned: count >= 20, progress: Math.min((count / 20) * 100, 100) };
+        }
+      },
+      {
+        id: 'fw_broly_fan',
+        category: 'General',
+        icon: 'Flame',
+        rarity: 'gold',
+        hidden: true,
+        rewardTitle: { es: 'Furia Legendaria', en: 'Legendary Fury' },
+        hint: { es: 'Un poder verde descontrolado ruge entre tus cartas...', en: 'An unstoppable green power roars among your cards...' },
+        radarHint: { es: 'Consigue 8 cartas únicas de Broly en Fusion World.', en: 'Collect 8 unique Broly cards in Fusion World.' },
+        title: { es: 'Poder Descontrolado', en: 'Unleashed Power' },
+        description: { es: 'Reúne 8 cartas únicas de Broly en Fusion World.', en: 'Collect 8 unique Broly cards in Fusion World.' },
+        type: 'unique',
+        check: (cards, inventory, inventoryMap) => {
+          const count = fwBroly.filter(c => (inventoryMap?.get(c.id) || 0) > 0).length;
+          return { earned: count >= 8, progress: Math.min((count / 8) * 100, 100) };
         }
       }
     ];
 
-    const rarityNames: Record<string, { es: string, en: string }> = {
-      'L': { es: 'Líderes', en: 'Leaders' },
-      'C': { es: 'Comunes', en: 'Commons' },
-      'UC': { es: 'Infrecuentes', en: 'Uncommons' },
-      'R': { es: 'Raras', en: 'Rares' },
-      'SR': { es: 'Super Raras', en: 'Super Rares' },
-      'SCR': { es: 'Secretas', en: 'Secret Rares' },
-      'PR': { es: 'Promocionales', en: 'Promos' }
-    };
-
-    // Set completion for Fusion sets
-    groups.forEach(group => {
-      group.items.forEach(set => {
-        const setCards = cards.filter(c => c.expansion === set.id);
+    // 1 clean Evolving Set Mastery medal per Fusion World set (Bronze 25% -> Silver 50% -> Gold 75% -> Platinum 100%)
+    const seenFwSets = new Set<string>();
+    const addFwSetMedals = (items: any[], groupCat: string) => {
+      items.forEach(set => {
+        if (set.locked) return;
+        if (set.subItems && set.subItems.length > 0) {
+          addFwSetMedals(set.subItems, groupCat);
+          return;
+        }
+        if (!set.id || seenFwSets.has(set.id)) return;
+        const setCards = cards.filter(c => c.expansion === set.id || (PACK_ARRAYS[set.id] && PACK_ARRAYS[set.id].includes(c.id)));
         if (setCards.length === 0) return;
+        seenFwSets.add(set.id);
 
-        // 100% Set Completion
         fusionList.push({
           id: `fw_set_completion_${set.id}`,
-          category: group.category,
+          category: groupCat,
           subCategory: set.label,
-          icon: 'Package',
-          title: { es: `Completar al 100%: ${set.id}`, en: `100% Completion: ${set.id}` },
-          description: { es: `Colecciona todas las cartas de la expansión ${set.label}.`, en: `Collect all cards from the ${set.label} expansion.` },
-          type: 'unique',
-          
-          check: (cards, inventory, inventoryMap) => {
-            const owned = setCards.filter(s => (inventoryMap?.get(s.id) || 0) > 0).length;
-            const isDone = owned === setCards.length;
-            return { earned: isDone, progress: (owned / setCards.length) * 100 };
-          }
-        });
-
-        // Rarity Completion for this set
-        ['L', 'C', 'UC', 'R', 'SR', 'SCR', 'PR'].forEach(rarity => {
-          const rarityCards = setCards.filter(c => c.rarity === rarity || c.rarity === `${rarity}*`);
-          if (rarityCards.length > 0) {
-            fusionList.push({
-              id: `fw_rarity_${set.id}_${rarity}`,
-              category: group.category,
-              subCategory: set.label,
-              icon: 'Award',
-              title: { 
-                es: `Colección ${rarityNames[rarity]?.es || rarity}: ${set.id}`, 
-                en: `${rarityNames[rarity]?.en || rarity} Collection: ${set.id}` 
-              },
-              description: { 
-                es: `Consigue todas las cartas de rareza ${rarityNames[rarity]?.es || rarity} de ${set.label}.`, 
-                en: `Obtain all ${rarityNames[rarity]?.en || rarity} cards from ${set.label}.` 
-              },
-              type: 'unique',
-              check: (cards, inventory, inventoryMap) => {
-                const owned = rarityCards.filter(s => (inventoryMap?.get(s.id) || 0) > 0).length;
-                const isDone = owned === rarityCards.length;
-                return { earned: isDone, progress: (owned / rarityCards.length) * 100 };
-              }
-            });
-          }
+          setId: set.id,
+          icon: SET_BG[set.id] || 'Package',
+          rarity: 'bronze',
+          title: { es: `Maestría: ${set.id}`, en: `Mastery: ${set.id}` },
+          description: { es: `Evoluciona tu medalla de ${set.label} alcanzando 25%, 50%, 75% y 100%.`, en: `Evolve your ${set.label} medal by reaching 25%, 50%, 75%, and 100%.` },
+          type: 'tiered',
+          tiers: buildSetMasteryTiers(),
+          check: (cards, inventory, inventoryMap) => evalSetMastery(setCards, inventoryMap)
         });
       });
+    };
+
+    groups.forEach(group => {
+      if (group.category === 'Sellado') return;
+      if (group.items) addFwSetMedals(group.items, group.category);
     });
 
     return fusionList;
   }
 
+  // ================= MASTERS ACHIEVEMENTS =================
   const serranoCardGroups: Record<string, string[]> = {};
   cards.forEach(c => {
     const base = c.cardNumber.split('_')[0];
@@ -4242,34 +4505,28 @@ const getAchievementsList = (cards: Card[], groups: ExpansionGroup[], gameType: 
       id: 'total_cards_milestone',
       category: 'General',
       icon: 'Library',
+      rarity: 'silver',
+      rewardTitle: { es: 'Gran Maestro Coleccionista', en: 'Grand Master Collector' },
       title: { es: 'Hitos de Colección', en: 'Collection Milestones' },
-      description: { es: 'Añade cartas únicas a tu colección.', en: 'Add unique cards to your collection.' },
+      description: { es: 'Añade cartas únicas a tu colección de Masters.', en: 'Add unique cards to your Masters collection.' },
       type: 'tiered',
       tiers: [
         { goal: 100, title: { es: 'Primeras 100', en: 'First 100' } },
-        { goal: 250, title: { es: 'Colección Estable (250)', en: 'Steady Collection (250)' } },
+        { goal: 250, title: { es: 'Estable (250)', en: 'Steady (250)' } },
         { goal: 500, title: { es: 'Veterano (500)', en: 'Veteran (500)' } },
         { goal: 1000, title: { es: 'Gran Maestro (1000)', en: 'Grand Master (1000)' } }
       ],
       check: (cards, inventory, inventoryMap) => {
         const count = inventoryMap ? inventoryMap.size : 0;
-        const goals = [100, 250, 500, 1000];
-        let currentTier = -1;
-        for (let i = 0; i < goals.length; i++) {
-          if (count >= goals[i]) currentTier = i;
-        }
-        const nextGoal = goals[currentTier + 1] || goals[goals.length - 1];
-        return { 
-          earned: currentTier >= 0, 
-          progress: Math.min((count / nextGoal) * 100, 100),
-          tier: currentTier >= 0 ? currentTier : undefined
-        };
+        return evalTieredCount(count, [100, 250, 500, 1000]);
       }
     },
     {
       id: 'leader_milestone',
       category: 'General',
-      icon: 'Medal',
+      icon: 'Crown',
+      rarity: 'silver',
+      rewardTitle: { es: 'Comandante de Líderes', en: 'Leader Commander' },
       title: { es: 'Comandante de Líderes', en: 'Leader Commander' },
       description: { es: 'Consigue líderes únicos de todos los sets.', en: 'Collect unique leaders from all sets.' },
       type: 'tiered',
@@ -4281,128 +4538,139 @@ const getAchievementsList = (cards: Card[], groups: ExpansionGroup[], gameType: 
       ],
       check: (cards, inventory, inventoryMap) => {
         const count = globalLeaderCards.filter(c => (inventoryMap?.get(c.id) || 0) > 0).length;
-        const goals = [10, 25, 50, 100];
-        let currentTier = -1;
-        for (let i = 0; i < goals.length; i++) {
-          if (count >= goals[i]) currentTier = i;
-        }
-        const nextGoal = goals[currentTier + 1] || goals[goals.length - 1];
-        return { 
-          earned: currentTier >= 0, 
-          progress: Math.min((count / nextGoal) * 100, 100),
-          tier: currentTier >= 0 ? currentTier : undefined
-        };
+        return evalTieredCount(count, [10, 25, 50, 100]);
+      }
+    },
+    {
+      id: 'battle_specialist',
+      category: 'General',
+      icon: 'Flame',
+      rarity: 'bronze',
+      title: { es: 'Especialista de Combate', en: 'Battle Specialist' },
+      description: { es: 'Consigue 5 cartas únicas de tipo Battle.', en: 'Collect 5 unique Battle type cards.' },
+      type: 'unique',
+      check: (cards, inventory, inventoryMap) => {
+        const uniqueCount = globalBattleCards.filter(c => (inventoryMap?.get(c.id) || 0) > 0).length;
+        return { earned: uniqueCount >= 5, progress: Math.min((uniqueCount / 5) * 100, 100) };
+      }
+    },
+    {
+      id: 'promo_count_100',
+      category: 'Promos',
+      icon: 'Layers',
+      rarity: 'gold',
+      rewardTitle: { es: 'Archivista Promo', en: 'Promo Archivist' },
+      title: { es: 'Coleccionista de Promos', en: 'Promo Collector' },
+      description: { es: 'Reúne cartas promocionales únicas de la serie P.', en: 'Collect unique promotional cards from the P series.' },
+      type: 'tiered',
+      tiers: [
+        { goal: 50, title: { es: '50 Promos', en: '50 Promos' } },
+        { goal: 150, title: { es: '150 Promos', en: '150 Promos' } },
+        { goal: 300, title: { es: '300 Promos', en: '300 Promos' } },
+        { goal: 500, title: { es: '500 Promos', en: '500 Promos' } }
+      ],
+      check: (cards, inventory, inventoryMap) => {
+        const count = globalFpCards.filter(c => (inventoryMap?.get(c.id) || 0) > 0).length;
+        return evalTieredCount(count, [50, 150, 300, 500]);
       }
     },
     {
       id: 'scr_milestone',
       category: 'General',
       icon: 'Star',
-      title: { es: 'Buscador de Secretas', en: 'Secret Seeker' },
-      description: { es: 'Colecciona las cartas más raras del juego.', en: 'Collect the rarest cards in the game.' },
-      type: 'tiered',
+      rarity: 'platinum',
       hidden: true,
+      rewardTitle: { es: 'Buscador de Secretas', en: 'Secret Seeker' },
+      hint: { es: 'Solo las cartas de rareza secreta despiertan esta medalla...', en: 'Only Secret Rare cards awaken this medal...' },
+      radarHint: { es: 'Consigue cartas SCR (1, 5, 10, 25, 50).', en: 'Collect SCR cards (1, 5, 10, 25, 50).' },
+      title: { es: 'Buscador de Secretas', en: 'Secret Seeker' },
+      description: { es: 'Colecciona las cartas más raras del juego (SCR).', en: 'Collect the rarest Secret Rare (SCR) cards in the game.' },
+      type: 'tiered',
       tiers: [
-        { goal: 1, title: { es: 'Tu Primera SCR', en: 'Your First SCR' } },
+        { goal: 1, title: { es: 'Primera SCR', en: 'First SCR' } },
         { goal: 5, title: { es: 'Elite SCR (5)', en: 'Elite SCR (5)' } },
-        { goal: 10, title: { es: 'Maestro de Secretas (10)', en: 'Secret Master (10)' } },
-        { goal: 25, title: { es: 'Coleccionista SCR (25)', en: 'SCR Collector (25)' } },
+        { goal: 10, title: { es: 'Maestro SCR (10)', en: 'SCR Master (10)' } },
+        { goal: 25, title: { es: 'Coleccionista (25)', en: 'Collector (25)' } },
         { goal: 50, title: { es: 'Omnipotente (50)', en: 'Omnipotent (50)' } }
       ],
       check: (cards, inventory, inventoryMap) => {
         const count = globalScrCards.filter(c => (inventoryMap?.get(c.id) || 0) > 0).length;
-        const goals = [1, 5, 10, 25, 50];
-        let currentTier = -1;
-        for (let i = 0; i < goals.length; i++) {
-          if (count >= goals[i]) currentTier = i;
-        }
-        const nextGoal = goals[currentTier + 1] || goals[goals.length - 1];
-        return { 
-          earned: currentTier >= 0, 
-          progress: Math.min((count / nextGoal) * 100, 100),
-          tier: currentTier >= 0 ? currentTier : undefined
-        };
+        return evalTieredCount(count, [1, 5, 10, 25, 50]);
       }
     },
     {
       id: 'gdr_milestone',
       category: 'General',
       icon: 'Zap',
-      title: { es: 'Cazador de God Rares', en: 'God Rare Hunter' },
-      description: { es: 'Consigue la rareza máxima: God Rare.', en: 'Collect the ultimate rarity: God Rare.' },
-      type: 'tiered',
+      rarity: 'divine',
       hidden: true,
+      rewardTitle: { es: 'Cazador de Dioses', en: 'God Rare Hunter' },
+      hint: { es: 'Existe una rareza divina por encima incluso de las Secret Rares...', en: 'A divine rarity exists even above Secret Rares...' },
+      radarHint: { es: 'Consigue cartas GDR o AGDR (1, 5, 10, 25, 50).', en: 'Collect GDR or AGDR cards (1, 5, 10, 25, 50).' },
+      title: { es: 'Cazador de God Rares', en: 'God Rare Hunter' },
+      description: { es: 'Consigue la rareza máxima: God Rare (GDR / AGDR).', en: 'Collect the ultimate rarity: God Rare (GDR / AGDR).' },
+      type: 'tiered',
       tiers: [
         { goal: 1, title: { es: 'Primera GDR', en: 'First GDR' } },
         { goal: 5, title: { es: 'Iluminado (5)', en: 'Enlightened (5)' } },
-        { goal: 10, title: { es: 'Avatar de los Dioses (10)', en: 'Avatar of the Gods (10)' } },
+        { goal: 10, title: { es: 'Avatar Divino (10)', en: 'Divine Avatar (10)' } },
         { goal: 25, title: { es: 'Poder Infinito (25)', en: 'Infinite Power (25)' } },
-        { goal: 50, title: { es: 'Creador de Universos (50)', en: 'Creator of Universes (50)' } }
+        { goal: 50, title: { es: 'Creador (50)', en: 'Creator (50)' } }
       ],
       check: (cards, inventory, inventoryMap) => {
         const count = globalGdrCards.filter(c => (inventoryMap?.get(c.id) || 0) > 0).length;
-        const goals = [1, 5, 10, 25, 50];
-        let currentTier = -1;
-        for (let i = 0; i < goals.length; i++) {
-          if (count >= goals[i]) currentTier = i;
-        }
-        const nextGoal = goals[currentTier + 1] || goals[goals.length - 1];
-        return { 
-          earned: currentTier >= 0, 
-          progress: Math.min((count / nextGoal) * 100, 100),
-          tier: currentTier >= 0 ? currentTier : undefined
-        };
+        return evalTieredCount(count, [1, 5, 10, 25, 50]);
       }
     },
     {
       id: 'ultimate_god_hunter',
       category: 'General',
-      icon: 'Zap',
+      icon: 'Crown',
+      rarity: 'divine',
+      hidden: true,
+      rewardTitle: { es: 'Elegido de los Dioses', en: 'Chosen of the Gods' },
+      hint: { es: 'La hazaña definitiva: poseer absolutamente todas las reliquias divinas.', en: 'The ultimate feat: owning every single divine relic in existence.' },
+      radarHint: { es: 'Reúne TODAS las cartas GDR y AGDR del catálogo de Masters.', en: 'Collect ALL GDR and AGDR cards in the Masters catalog.' },
       title: { es: 'Elegido de los Dioses', en: 'Chosen of the Gods' },
       description: { es: 'Consigue TODAS las God Rares de la base de datos.', en: 'Collect ALL God Rares in the database.' },
       type: 'unique',
-      hidden: true,
       check: (cards, inventory, inventoryMap) => {
         if (globalGdrCards.length === 0) return { earned: false, progress: 0 };
         const owned = globalGdrCards.filter(c => (inventoryMap?.get(c.id) || 0) > 0);
-        return { earned: owned.length === globalGdrCards.length && globalGdrCards.length > 0, progress: (owned.length / globalGdrCards.length) * 100 };
+        return { earned: owned.length === globalGdrCards.length, progress: (owned.length / globalGdrCards.length) * 100 };
       }
     },
     {
       id: 'puzzle_hunt_treasure',
       category: 'General',
       icon: 'https://www.dbs-cardgame.com/images/cardlist/cardimg/P-005.png',
+      rarity: 'platinum',
+      hidden: true,
+      rewardTitle: { es: 'Cazatesoros 2017', en: '2017 Treasure Hunter' },
+      hint: { es: 'Un joven guerrero con espada apareció en la Anime Expo de 2017...', en: 'A young sword-wielding warrior appeared at Anime Expo 2017...' },
+      radarHint: { es: 'Consigue la carta promocional P-005_PR (Trunks).', en: 'Obtain promo card P-005_PR (Trunks).' },
+      requiredCardIds: ['P-005_PR'],
       title: { es: 'Búsqueda del tesoro', en: 'Treasure Hunt' },
       description: { es: 'Has encontrado la carta secreta de la Anime Expo 2017: Trunks P-005.', en: 'You have found the secret card from Anime Expo 2017: Trunks P-005.' },
       type: 'unique',
-      hidden: true,
       check: (cards, inventory, inventoryMap) => {
         const isOwned = (inventoryMap?.get('P-005_PR') || 0) > 0;
         return { earned: isOwned, progress: isOwned ? 100 : 0 };
       }
     },
     {
-      id: 'battle_specialist',
-      category: 'General',
-      icon: 'Sword',
-      title: { es: 'Especialista de Combate', en: 'Battle Specialist' },
-      description: { es: 'Consigue 5 cartas únicas de tipo Battle.', en: 'Collect 5 unique Battle type cards.' },
-      type: 'unique',
-      check: (cards, inventory, inventoryMap) => {
-        const uniqueOwnedBattleCards = globalBattleCards.filter(c => (inventoryMap?.get(c.id) || 0) > 0);
-        const uniqueCount = uniqueOwnedBattleCards.length;
-        const progress = Math.min((uniqueCount / 5) * 100, 100);
-        return { earned: uniqueCount >= 5, progress };
-      }
-    },
-    {
       id: 'lone_wolf_desert',
       category: 'General',
       icon: '/assets/achievements/yamcha.jpg',
+      rarity: 'gold',
+      hidden: true,
+      rewardTitle: { es: 'Lobo Solitario', en: 'Lone Wolf' },
+      hint: { es: 'Un bandido del desierto protagonizó dos líderes en los primeros diez sets...', en: 'A desert bandit starred as a Leader twice within the first ten sets...' },
+      radarHint: { es: 'Consigue los líderes Yamcha BT5-001 y BT10-001.', en: 'Collect Yamcha leaders BT5-001 and BT10-001.' },
+      requiredCardIds: ['BT5-001', 'BT10-001'],
       title: { es: 'El Lobo Solitario del Desierto', en: 'Lone Wolf of the Desert' },
       description: { es: 'Consigue los dos líderes Yamcha de BT5 y BT10.', en: 'Collect both Yamcha leaders from BT5 and BT10.' },
       type: 'unique',
-      hidden: true,
       check: (cards, inventory, inventoryMap) => {
         const yamchaIds = ['BT5-001', 'BT10-001'];
         const owned = yamchaIds.filter(id => (inventoryMap?.get(id) || 0) > 0);
@@ -4413,13 +4681,17 @@ const getAchievementsList = (cards: Card[], groups: ExpansionGroup[], gameType: 
       id: 'turtle_school_master',
       category: 'General',
       icon: '/assets/achievements/masterroshi.jpg',
+      rarity: 'gold',
+      hidden: true,
+      rewardTitle: { es: 'Maestro Tortuga', en: 'Turtle Master' },
+      hint: { es: 'El maestro de Kame House lidera la batalla en BT18...', en: 'The master of Kame House leads the fight in BT18...' },
+      radarHint: { es: 'Consigue el líder Master Roshi BT18-059.', en: 'Collect Master Roshi leader BT18-059.' },
+      requiredCardIds: ['BT18-059'],
       title: { es: 'Turtle School', en: 'Turtle School' },
       description: { es: 'Consigue el líder Master Roshi de BT18.', en: 'Collect the Master Roshi leader from BT18.' },
       type: 'unique',
-      hidden: true,
       check: (cards, inventory, inventoryMap) => {
-        const roshiId = 'BT18-059';
-        const isOwned = (inventoryMap?.get(roshiId) || 0) > 0;
+        const isOwned = (inventoryMap?.get('BT18-059') || 0) > 0;
         return { earned: isOwned, progress: isOwned ? 100 : 0 };
       }
     },
@@ -4427,14 +4699,19 @@ const getAchievementsList = (cards: Card[], groups: ExpansionGroup[], gameType: 
       id: 'dragon_ball_history',
       category: 'General',
       icon: '/assets/achievements/oolong.jpg',
+      rarity: 'platinum',
+      hidden: true,
+      rewardTitle: { es: 'Historiador Z', en: 'Z Historian' },
+      hint: { es: 'Siete cartas narran la historia clásica de Dragon Ball bajo una rareza única...', en: 'Seven cards retell the classic Dragon Ball story under a unique rarity...' },
+      radarHint: { es: 'Consigue las 7 cartas de rareza DBR (History of Dragon Ball).', en: 'Collect all 7 DBR rarity cards.' },
+      requiredCardIds: globalDbrCards.map(c => c.id),
       title: { es: 'Historia de Dragon Ball', en: 'Dragon Ball History' },
       description: { es: 'Consigue las 7 cartas de rareza DBR (History of Dragon Ball).', en: 'Collect the 7 DBR rarity cards (History of Dragon Ball).' },
       type: 'unique',
-      hidden: true,
       check: (cards, inventory, inventoryMap) => {
         const dbrIds = globalDbrCards.map(c => c.id);
-        const owned = dbrIds.filter(id => (inventoryMap?.get(id) || 0) > 0);
         if (dbrIds.length === 0) return { earned: false, progress: 0 };
+        const owned = dbrIds.filter(id => (inventoryMap?.get(id) || 0) > 0);
         return { earned: owned.length >= dbrIds.length, progress: Math.min((owned.length / dbrIds.length) * 100, 100) };
       }
     },
@@ -4442,10 +4719,15 @@ const getAchievementsList = (cards: Card[], groups: ExpansionGroup[], gameType: 
       id: 'kefla_fanatic',
       category: 'General',
       icon: '/assets/achievements/kefla.jpg',
+      rarity: 'gold',
+      hidden: true,
+      rewardTitle: { es: 'Fusión del Universo 6', en: 'Universe 6 Fusion' },
+      hint: { es: 'La fusión más explosiva del Universo 6 cuenta con 4 cartas Líder...', en: 'Universe 6’s most explosive fusion has 4 Leader cards...' },
+      radarHint: { es: 'Consigue los 4 líderes de Kefla: P-184, EX3-01, BT7-075 y BT23-100.', en: 'Collect the 4 Kefla leaders: P-184, EX3-01, BT7-075, and BT23-100.' },
+      requiredCardIds: ['P-184', 'EX3-01', 'BT7-075', 'BT23-100'],
       title: { es: 'Keflaaaaaa', en: 'Keflaaaaaa' },
       description: { es: 'Consigue los 4 líderes de Kefla: P-184, EX3-01, BT7-075 y BT23-100.', en: 'Collect the 4 Kefla leaders: P-184, EX3-01, BT7-075 and BT23-100.' },
       type: 'unique',
-      hidden: true,
       check: (cards, inventory, inventoryMap) => {
         const keflaIds = ['P-184', 'EX3-01', 'BT7-075', 'BT23-100'];
         const owned = keflaIds.filter(id => (inventoryMap?.get(id) || 0) > 0);
@@ -4456,10 +4738,15 @@ const getAchievementsList = (cards: Card[], groups: ExpansionGroup[], gameType: 
       id: 'how_it_started',
       category: 'General',
       icon: '/assets/achievements/gokubulma.jpg',
+      rarity: 'gold',
+      hidden: true,
+      rewardTitle: { es: 'Comienzo del Viaje', en: 'Start of a Journey' },
+      hint: { es: 'Una chica en moto y un niño con cola iniciaron la mayor aventura en BT27...', en: 'A girl on a motorbike and a boy with a tail started the grandest journey in BT27...' },
+      radarHint: { es: 'Consigue Goku & Bulma (BT27-044 o SLR) y Start of a Journey (BT27-060).', en: 'Collect Goku & Bulma (BT27-044 or SLR) and Start of a Journey (BT27-060).' },
+      requiredCardIds: ['BT27-044', 'BT27-060'],
       title: { es: 'Así empezó todo', en: 'How it all started' },
       description: { es: 'Consigue el líder Goku & Bulma (BT27-044 o SLR) y la carta Extra "Start of a Journey" (BT27-060).', en: 'Collect the Goku & Bulma leader (BT27-044 or SLR) and the Extra card "Start of a Journey" (BT27-060).' },
       type: 'unique',
-      hidden: true,
       check: (cards, inventory, inventoryMap) => {
         const hasLeader = (inventoryMap?.get('BT27-044') || 0) > 0 || (inventoryMap?.get('BT27-044_SLR') || 0) > 0;
         const hasExtra = (inventoryMap?.get('BT27-060') || 0) > 0;
@@ -4471,10 +4758,15 @@ const getAchievementsList = (cards: Card[], groups: ExpansionGroup[], gameType: 
       id: 'started_with_you',
       category: 'General',
       icon: '/assets/achievements/comingsoon.png',
+      rarity: 'platinum',
+      hidden: true,
+      rewardTitle: { es: 'Pionero de 2017', en: '2017 Pioneer' },
+      hint: { es: 'La primera carta jamás creada en toda la historia del juego...', en: 'The very first card ever created in the entire history of the game...' },
+      radarHint: { es: 'Consigue el líder Son Goku Promo BT1-030_PR.', en: 'Collect promo Son Goku leader BT1-030_PR.' },
+      requiredCardIds: ['BT1-030_PR'],
       title: { es: 'Contigo empezó todo', en: 'It all started with you' },
       description: { es: 'Consigue la primera carta que existió del juego: el líder Son Goku Promo (BT1-030_PR).', en: 'Collect the first card that ever existed: the promo Son Goku leader (BT1-030_PR).' },
       type: 'unique',
-      hidden: true,
       check: (cards, inventory, inventoryMap) => {
         const isOwned = (inventoryMap?.get('BT1-030_PR') || 0) > 0;
         return { earned: isOwned, progress: isOwned ? 100 : 0 };
@@ -4484,15 +4776,16 @@ const getAchievementsList = (cards: Card[], groups: ExpansionGroup[], gameType: 
       id: 'kruskalf_fan',
       category: 'General',
       icon: '/assets/achievements/kruskalf.jpg',
+      rarity: 'gold',
+      hidden: true,
+      hint: { es: 'Un guiño legendario de la comunidad: acumular 10 copias de cierta carta de EX4...', en: 'A legendary community easter egg: hoarding 10 copies of a certain EX4 card...' },
+      radarHint: { es: 'Añade 10 o más copias de EX4-03.', en: 'Add 10 or more copies of EX4-03.' },
+      requiredCardIds: ['EX4-03'],
       title: { es: 'Kruskalf', en: 'Kruskalf' },
       description: { es: 'Añade 10 o más unidades de la carta EX4-03.', en: 'Add 10 or more units of the card EX4-03.' },
       type: 'unique',
-      hidden: true,
       check: (cards, inventory, inventoryMap) => {
-        // Tolerant search for EX4-03 variants
-        let quantity = (inventoryMap?.get('EX4-03') || 0) + 
-                       (inventoryMap?.get('EX4-003') || 0) + 
-                       (inventoryMap?.get('EX04-03') || 0);
+        const quantity = (inventoryMap?.get('EX4-03') || 0) + (inventoryMap?.get('EX4-003') || 0) + (inventoryMap?.get('EX04-03') || 0);
         return { earned: quantity >= 10, progress: Math.min((quantity / 10) * 100, 100) };
       }
     },
@@ -4500,10 +4793,14 @@ const getAchievementsList = (cards: Card[], groups: ExpansionGroup[], gameType: 
       id: 'nuclear_clown',
       category: 'General',
       icon: '/assets/achievements/belmod.jpg',
+      rarity: 'gold',
+      hidden: true,
+      hint: { es: 'Un Dios de la Destrucción con sonrisa inquietante trama algo en BT28 y EX6...', en: 'A grinning God of Destruction plots something across BT28 and EX6...' },
+      radarHint: { es: 'Consigue BT28-106_SLR, BT28-150 y EX6-35.', en: 'Collect BT28-106_SLR, BT28-150, and EX6-35.' },
+      requiredCardIds: ['BT28-106_SLR', 'BT28-150', 'EX6-35'],
       title: { es: 'Payasada Nuclear', en: 'Nuclear Clown Business' },
       description: { es: 'Consigue las cartas BT28-106_SLR, BT28-150 y EX6-35.', en: 'Collect cards BT28-106_SLR, BT28-150 and EX6-35.' },
       type: 'unique',
-      hidden: true,
       check: (cards, inventory, inventoryMap) => {
         const reqIds = ['BT28-106_SLR', 'BT28-150', 'EX6-35'];
         const owned = reqIds.filter(id => (inventoryMap?.get(id) || 0) > 0);
@@ -4514,42 +4811,45 @@ const getAchievementsList = (cards: Card[], groups: ExpansionGroup[], gameType: 
       id: 'tarraco_one',
       category: 'General',
       icon: '/assets/achievements/tarraco.jpg',
+      rarity: 'platinum',
+      hidden: true,
+      rewardTitle: { es: 'The Tarraco One', en: 'The Tarraco One' },
+      hint: { es: 'Cuatro líderes icónicos (tres SLR y un Starter) forjan esta leyenda de la comunidad...', en: 'Four iconic leaders (three SLRs and a Starter) forge this community legend...' },
+      radarHint: { es: 'Consigue BT27-001_SLR, BT24-001_SLR, SD17-01 y BT30-001_SLR.', en: 'Collect BT27-001_SLR, BT24-001_SLR, SD17-01, and BT30-001_SLR.' },
+      requiredCardIds: ['BT27-001_SLR', 'BT24-001_SLR', 'SD17-01', 'BT30-001_SLR'],
       title: { es: 'The Tarraco One', en: 'The Tarraco One' },
       description: { es: 'Consigue las cartas BT27-001_SLR, BT24-001_SLR, SD17-01 y BT30-001_SLR.', en: 'Collect cards BT27-001_SLR, BT24-001_SLR, SD17-01 and BT30-001_SLR.' },
       type: 'unique',
-      hidden: true,
       check: (cards, inventory, inventoryMap) => {
         const reqIds = ['BT27-001_SLR', 'BT24-001_SLR', 'SD17-01', 'ST17-01', 'BT30-001_SLR'];
         const owned = reqIds.filter(id => (inventoryMap?.get(id) || 0) > 0);
-        // We count only unique matches in case both SD and ST exist (unlikely but safe)
         const uniqueMatches = new Set(owned.map(id => id.replace('SD', 'ST'))).size;
-        const targetCount = 4; // BT27, BT24, (SD17/ST17), BT30
-        return { earned: uniqueMatches >= targetCount, progress: (uniqueMatches / targetCount) * 100 };
+        return { earned: uniqueMatches >= 4, progress: (uniqueMatches / 4) * 100 };
       }
     },
     {
       id: 'serrano_style',
       category: 'General',
       icon: '/serranos.jpg',
+      rarity: 'gold',
+      hidden: true,
+      rewardTitle: { es: 'Serrano Style', en: 'Serrano Style' },
+      hint: { es: 'Un auténtico fan reúne un playset completo de una carta con múltiples artes alternativos...', en: 'A true collector completes a playset of a card with many alternate printings...' },
+      radarHint: { es: 'Reúne 4 copias combinadas de cualquier carta que tenga 5 o más versiones en el catálogo.', en: 'Collect 4 combined copies of any card that has 5+ versions in the catalog.' },
       title: { es: 'Serrano Style', en: 'Serrano Style' },
       description: { es: 'Consigue un playset (4 copias) de una carta que tenga al menos 4 versiones alternativas además de la original.', en: 'Collect a playset (4 copies) of a card that has at least 4 alternative versions besides the original.' },
       type: 'unique',
-      hidden: true,
       check: (cards, inventory, inventoryMap) => {
         if (serranoTargetBases.length === 0) return { earned: false, progress: 0 };
-
         let maxProgress = 0;
         let earned = false;
-
         serranoTargetBases.forEach(base => {
           const ids = serranoCardGroups[base];
           const totalOwned = ids.reduce((sum, id) => sum + (inventoryMap?.get(id) || 0), 0);
-          
           const progress = Math.min((totalOwned / 4) * 100, 100);
           if (progress > maxProgress) maxProgress = progress;
           if (totalOwned >= 4) earned = true;
         });
-
         return { earned, progress: maxProgress };
       }
     },
@@ -4557,197 +4857,69 @@ const getAchievementsList = (cards: Card[], groups: ExpansionGroup[], gameType: 
       id: 'picolansa_campero',
       category: 'General',
       icon: '/Chilled.jpg',
+      rarity: 'gold',
+      hidden: true,
+      hint: { es: 'El clan de Chilled se atrinchera con playsets completos en BT13...', en: 'Chilled’s squad camps with full playsets inside BT13...' },
+      radarHint: { es: 'Consigue 4 copias de BT13-085, BT13-086, BT13-087 y BT13-088.', en: 'Collect 4 copies each of BT13-085, BT13-086, BT13-087, and BT13-088.' },
+      requiredCardIds: ['BT13-085', 'BT13-086', 'BT13-087', 'BT13-088'],
       title: { es: 'Picolansa el campero', en: 'Picolansa the Camper' },
       description: { es: 'Completa el playset (4 copias) de BT13-088, BT13-085, BT13-087 y BT13-086.', en: 'Complete the playset (4 copies) of BT13-088, BT13-085, BT13-087 and BT13-086.' },
       type: 'unique',
-      hidden: true,
       check: (cards, inventory, inventoryMap) => {
         const reqIds = ['BT13-088', 'BT13-085', 'BT13-087', 'BT13-086'];
         const completedCount = reqIds.filter(id => (inventoryMap?.get(id) || 0) >= 4).length;
-        const progress = (completedCount / reqIds.length) * 100;
-        return { earned: completedCount === reqIds.length, progress };
+        return { earned: completedCount === reqIds.length, progress: (completedCount / reqIds.length) * 100 };
       }
     }
   ];
 
+  // 1 clean Evolving Set Mastery medal per Masters set (preserves base ID for backward compatibility)
   const seenIds = new Set<string>(list.map(a => a.id));
-
   groups.forEach(group => {
-    // Only process these groups
     if (!['Booster Box', 'Themed Booster', 'Evolution Booster', 'Draft Box', 'Starter Deck', 'Expert Deck', 'Expansion Set', 'Coleccionismo'].includes(group.category)) return;
-
     group.items.forEach(set => {
-      // Logic to get cards for this set (including virtual sets from Coleccionismo)
-      const getSetCards = (cards: Card[], setId: string) => {
-        // We need a proper getCardTags that works with the current card
-        const cardTagsCheck = (c: Card, targetSetId: string) => {
-          const tags = getCardTags(c);
-          if (targetSetId === 'COL02') return tags.includes('giant') || (PACK_ARRAYS['COL02'] && PACK_ARRAYS['COL02'].includes(c.id));
-          if (targetSetId === 'COL08') return tags.includes('serial');
-          if (targetSetId === 'COL05') return tags.includes('event');
-          if (targetSetId === 'COL06') return tags.includes('tournament');
-          if (targetSetId === 'COL07') return tags.includes('judge');
-          if (PACK_ARRAYS[targetSetId]) return PACK_ARRAYS[targetSetId].includes(c.id);
-          if (c.expansion === targetSetId) return true;
-          if (typeof EXTRA_SET_CARDS !== 'undefined' && EXTRA_SET_CARDS[targetSetId] && EXTRA_SET_CARDS[targetSetId].includes(c.id)) return true;
-          if (targetSetId.startsWith('FB') && !['FB10', 'FB11', 'FB12'].includes(targetSetId) && PACK_ARRAYS[`FP_RELEASE_${targetSetId}`]?.includes(c.id)) return true;
-          if (targetSetId === 'SB01' && PACK_ARRAYS['RE_SB01_FOLDER']?.includes(c.id)) return true;
-          return false;
-        };
-        return cards.filter(c => cardTagsCheck(c, setId));
-      };
-
-      const setCards = getSetCards(cards, set.id);
-      if (setCards.length === 0) return;
-
-      const raritiesInSet = Array.from(new Set(setCards.map(c => c.rarity))).filter(Boolean);
-      
-      // Leaders and Rarities - Only for non-Expansion Sets and non-Coleccionismo
-      if (group.category !== 'Expansion Set' && group.category !== 'Coleccionismo') {
-        // Leaders
-        const leaders = setCards.filter(c => c.type.toLowerCase().includes('leader'));
-        if (leaders.length > 0) {
-          const achId = `${set.id.toLowerCase()}_leaders`;
-          if (!seenIds.has(achId)) {
-            const setLeaders = cards.filter(c => c.expansion === set.id && c.type.toLowerCase().includes('leader'));
-            list.push({
-              id: achId,
-              category: group.category,
-              subCategory: set.label,
-              icon: 'Trophy',
-              title: { es: `Líderes de ${set.id}`, en: `${set.id} Leaders` },
-              description: { es: `Consigue todos los líderes del set ${set.id}.`, en: `Collect all leaders from ${set.id}.` },
-              type: 'unique',
-              check: (cards, inventory, inventoryMap) => {
-                const owned = setLeaders.filter(l => (inventoryMap?.get(l.id) || 0) > 0);
-                return { earned: owned.length === setLeaders.length && setLeaders.length > 0, progress: setLeaders.length > 0 ? (owned.length / setLeaders.length) * 100 : 0 };
-              }
-            });
-            seenIds.add(achId);
-          }
-        }
-
-        // Rarities
-        raritiesInSet.forEach(r => {
-          if (['C', 'UC', 'R', 'SR'].includes(r)) return; // Skip common ones to avoid spam
-          
-          const achId = `${set.id.toLowerCase()}_${r.toLowerCase()}_collector`;
-          if (!seenIds.has(achId)) {
-            const rCards = cards.filter(c => c.expansion === set.id && c.rarity === r);
-            list.push({
-              id: achId,
-              category: group.category,
-              subCategory: set.label,
-              icon: ['SPR', 'SCR', 'GDR', 'AGDR', 'GFR', 'DR', 'DPR'].includes(r) ? 'Star' : 'Award',
-              title: { es: `${set.id}: Rareza ${r}`, en: `${set.id}: Rarity ${r}` },
-              description: { es: `Consigue todas las cartas ${r} de ${set.id}.`, en: `Collect all ${r} cards from ${set.id}.` },
-              type: 'unique',
-              check: (cards, inventory, inventoryMap) => {
-                const owned = rCards.filter(l => (inventoryMap?.get(l.id) || 0) > 0);
-                return { earned: owned.length === rCards.length && rCards.length > 0, progress: rCards.length > 0 ? (owned.length / rCards.length) * 100 : 0 };
-              }
-            });
-            seenIds.add(achId);
-          }
-        });
-      }
-
-      // Base Set Achievement (Visible)
+      if (set.locked) return;
       const baseAchId = `${set.id.toLowerCase()}_complete_base`;
-      if (!seenIds.has(baseAchId)) {
-        const cardTagsCheckBase = (c: Card, targetSetId: string) => {
-          const tags = getCardTags(c);
-          if (targetSetId === 'COL02') return tags.includes('giant') || (PACK_ARRAYS['COL02'] && PACK_ARRAYS['COL02'].includes(c.id));
-          if (targetSetId === 'COL08') return tags.includes('serial');
-          if (targetSetId === 'COL05') return tags.includes('event');
-          if (targetSetId === 'COL06') return tags.includes('tournament');
-          if (targetSetId === 'COL07') return tags.includes('judge');
-          if (PACK_ARRAYS[targetSetId]) return PACK_ARRAYS[targetSetId].includes(c.id);
-          if (c.expansion === targetSetId) return true;
-          if (typeof EXTRA_SET_CARDS !== 'undefined' && EXTRA_SET_CARDS[targetSetId] && EXTRA_SET_CARDS[targetSetId].includes(c.id)) return true;
-          if (targetSetId.startsWith('FB') && !['FB10', 'FB11', 'FB12'].includes(targetSetId) && PACK_ARRAYS[`FP_RELEASE_${targetSetId}`]?.includes(c.id)) return true;
-          if (targetSetId === 'SB01' && PACK_ARRAYS['RE_SB01_FOLDER']?.includes(c.id)) return true;
-          return false;
-        };
-        const isVirtual = isVirtualSet(set.id);
-        const sCardsBase = cards.filter(c => cardTagsCheckBase(c, set.id) && (isVirtual || !c.id.match(/_PR\d*$/) || c.rarity === 'SPR' || c.rarity === 'GDR' || c.rarity === 'AGDR'));
+      if (seenIds.has(baseAchId)) return;
 
-        list.push({
-          id: baseAchId,
-          category: group.category,
-          subCategory: set.label,
-          icon: 'Trophy',
-          title: { es: `${set.id}: Set Base 100%`, en: `${set.id} Base Set 100%` },
-          description: { es: `Completado el set base de ${set.label} (incluyendo SPR, GDR y AGDR, sin variantes promo).`, en: `Completed ${set.label} base set (including SPR, GDR, and AGDR, excluding promo variants).` },
-          type: 'unique',
-          check: (cards, inventory, inventoryMap) => {
-            const owned = sCardsBase.filter(l => (inventoryMap?.get(l.id) || 0) > 0);
-            return { earned: owned.length === sCardsBase.length && sCardsBase.length > 0, progress: sCardsBase.length > 0 ? (owned.length / sCardsBase.length) * 100 : 0 };
-          }
-        });
-        seenIds.add(baseAchId);
-      }
+      const isVirtual = isVirtualSet(set.id);
+      const sCardsBase = cards.filter(c => {
+        const tags = getCardTags(c);
+        let inSet = false;
+        if (set.id === 'COL02') inSet = tags.includes('giant') || (PACK_ARRAYS['COL02'] && PACK_ARRAYS['COL02'].includes(c.id));
+        else if (set.id === 'COL08') inSet = tags.includes('serial');
+        else if (set.id === 'COL05') inSet = tags.includes('event');
+        else if (set.id === 'COL06') inSet = tags.includes('tournament');
+        else if (set.id === 'COL07') inSet = tags.includes('judge');
+        else if (PACK_ARRAYS[set.id]) inSet = PACK_ARRAYS[set.id].includes(c.id);
+        else if (c.expansion === set.id) inSet = true;
+        else if (typeof EXTRA_SET_CARDS !== 'undefined' && EXTRA_SET_CARDS[set.id] && EXTRA_SET_CARDS[set.id].includes(c.id)) inSet = true;
+        if (!inSet) return false;
+        return isVirtual || !c.id.match(/_PR\d*$/) || c.rarity === 'SPR' || c.rarity === 'GDR' || c.rarity === 'AGDR';
+      });
 
-      // Master Set Achievement (Hidden)
-      const masterAchId = `${set.id.toLowerCase()}_complete_master`;
-      if (!seenIds.has(masterAchId)) {
-        const cardTagsCheckMaster = (c: Card, targetSetId: string) => {
-          const tags = getCardTags(c);
-          if (targetSetId === 'COL02') return tags.includes('giant') || (PACK_ARRAYS['COL02'] && PACK_ARRAYS['COL02'].includes(c.id));
-          if (targetSetId === 'COL08') return tags.includes('serial');
-          if (targetSetId === 'COL05') return tags.includes('event');
-          if (targetSetId === 'COL06') return tags.includes('tournament');
-          if (targetSetId === 'COL07') return tags.includes('judge');
-          if (PACK_ARRAYS[targetSetId]) return PACK_ARRAYS[targetSetId].includes(c.id);
-          if (c.expansion === targetSetId) return true;
-          if (typeof EXTRA_SET_CARDS !== 'undefined' && EXTRA_SET_CARDS[targetSetId] && EXTRA_SET_CARDS[targetSetId].includes(c.id)) return true;
-          if (targetSetId.startsWith('FB') && !['FB10', 'FB11', 'FB12'].includes(targetSetId) && PACK_ARRAYS[`FP_RELEASE_${targetSetId}`]?.includes(c.id)) return true;
-          if (targetSetId === 'SB01' && PACK_ARRAYS['RE_SB01_FOLDER']?.includes(c.id)) return true;
-          return false;
-        };
-        const sCardsMaster = cards.filter(c => cardTagsCheckMaster(c, set.id));
+      if (sCardsBase.length === 0) return;
+      seenIds.add(baseAchId);
 
-        list.push({
-          id: masterAchId,
-          category: group.category,
-          subCategory: set.label,
-          icon: 'Crown',
-          title: { es: `${set.id}: Maestro de Set`, en: `${set.id} Set Master` },
-          description: { es: `Completado al 100% el set ${set.label} incluyendo TODAS las variantes alternativas.`, en: `100% completed ${set.label} set including ALL alternative variants.` },
-          type: 'unique',
-          hidden: true,
-          check: (cards, inventory, inventoryMap) => {
-            const owned = sCardsMaster.filter(l => (inventoryMap?.get(l.id) || 0) > 0);
-            return { earned: owned.length === sCardsMaster.length && sCardsMaster.length > 0, progress: sCardsMaster.length > 0 ? (owned.length / sCardsMaster.length) * 100 : 0 };
-          }
-        });
-        seenIds.add(masterAchId);
-      }    });
-  });
-
-  // Promos: Special calculation for each 100 cards
-  const promoCardsCount = cards.filter(c => c.expansion === 'FP').length;
-  // Generate achievements for each 100 cards up to a reasonable limit (e.g., 1000 or total count)
-  const maxPromoGoal = Math.max(1000, Math.ceil(promoCardsCount / 100) * 100);
-  
-  for (let goal = 100; goal <= maxPromoGoal; goal += 100) {
-    list.push({
-      id: `promo_count_${goal}`,
-      category: 'Promos',
-      icon: 'Layers',
-      title: { es: `Coleccionista de Promos: ${goal}`, en: `Promo Collector: ${goal}` },
-      description: { es: `Consigue ${goal} cartas promocionales únicas.`, en: `Collect ${goal} unique promo cards.` },
-      type: 'unique',
-      check: (cards, inventory, inventoryMap) => {
-        const ownedPromosCount = globalFpCards.filter(c => (inventoryMap?.get(c.id) || 0) > 0).length;
-        const progress = Math.min((ownedPromosCount / goal) * 100, 100);
-        return { earned: ownedPromosCount >= goal, progress };
-      }
+      list.push({
+        id: baseAchId,
+        category: group.category,
+        subCategory: set.label,
+        setId: set.id,
+        icon: SET_BG[set.id] || 'Trophy',
+        rarity: 'bronze',
+        title: { es: `Maestría: ${set.id}`, en: `Mastery: ${set.id}` },
+        description: { es: `Evoluciona tu medalla de ${set.label} alcanzando 25%, 50%, 75% y 100%.`, en: `Evolve your ${set.label} medal by reaching 25%, 50%, 75%, and 100%.` },
+        type: 'tiered',
+        tiers: buildSetMasteryTiers(),
+        check: (cards, inventory, inventoryMap) => evalSetMastery(sCardsBase, inventoryMap)
+      });
     });
-  }
+  });
 
   return list;
 };
+
 
 type DashboardSetSummary = {
   id: string;
@@ -5965,349 +6137,6 @@ const AchievementUnlockPopup = ({ event, lang, onDone }: { event: QueuedAchievem
         </button>
       </div>
     </motion.div>
-  );
-};
-
-const AchievementBadge = ({ achievement, userAchievement, lang, onClick }: { 
-  achievement: AchievementDef, 
-  userAchievement?: UserAchievement, 
-  lang: 'es' | 'en',
-  onClick: () => void 
-}) => {
-  const isUnlocked = !!userAchievement;
-  const isSecret = achievement.hidden && !isUnlocked;
-  const currentTier = userAchievement?.currentTier || 0;
-  const tierInfo = achievement.tiers?.[currentTier];
-  const t = translations[lang];
-
-  const isImageIcon = !isSecret && (achievement.icon.startsWith('/') || achievement.icon.includes('.'));
-
-  return (
-    <motion.button
-      whileHover={{ scale: isSecret ? 1 : 1.05 }}
-      whileTap={{ scale: isSecret ? 1 : 0.95 }}
-      onClick={isSecret ? undefined : onClick}
-      className={`relative p-4 rounded-2xl border transition-all flex flex-col items-center gap-2 group ${
-        isUnlocked 
-          ? 'bg-orange-500/20 border-orange-500/50 shadow-[0_0_25px_rgba(249,115,22,0.2)]' 
-          : isSecret 
-            ? 'bg-black/20 border-white/5 opacity-80 cursor-default'
-            : 'bg-white/5 border-white/5 grayscale opacity-40'
-      }`}
-    >
-      <div className={`w-12 h-12 rounded-xl transition-all duration-500 flex items-center justify-center overflow-hidden ${
-        isUnlocked ? (isImageIcon ? 'bg-orange-500/50' : 'bg-orange-500') + ' text-white db-glow-orange scale-110 shadow-lg' : isSecret ? 'bg-gray-900 text-gray-700' : 'bg-gray-800 text-gray-500'
-      } ${isImageIcon ? 'p-0' : 'p-3'}`}>
-        <IconRenderer name={isSecret ? 'Search' : achievement.icon} size={24} />
-      </div>
-      <span className={`text-[10px] font-black uppercase text-center leading-tight transition-colors ${
-        isUnlocked ? 'text-white' : 'text-gray-500'
-      }`}>
-        {isSecret ? t.secretAchievement : (tierInfo ? tierInfo.title[lang] : achievement.title[lang])}
-      </span>
-      {achievement.type === 'tiered' && isUnlocked && (
-        <div className="absolute -top-1 -right-1 bg-orange-600 text-white text-[8px] font-black px-1.5 py-0.5 rounded-full border border-white/20 shadow-lg">
-          Lvl {currentTier + 1}
-        </div>
-      )}
-    </motion.button>
-  );
-};
-
-const AchievementsView = ({ 
-  cards,
-  inventory,
-  userAchievements,
-  lang, 
-  onBack,
-  groups,
-  gameType = 'masters'
-}: { 
-  cards: Card[],
-  inventory: InventoryItem[],
-  userAchievements: UserAchievement[],
-  lang: 'es' | 'en',
-  onBack: () => void,
-  groups: ExpansionGroup[],
-  gameType?: 'masters' | 'fusion'
-}) => {
-  const t = translations[lang];
-  const [selectedAchievement, setSelectedAchievement] = useState<AchievementDef | null>(null);
-  const [expandedCategories, setExpandedCategories] = useState<string[]>(['General', 'Booster Box']);
-  const [expandedSets, setExpandedSets] = useState<string[]>([]);
-
-  const exactInventoryMap = useMemo(() => {
-    const map = new Map<string, number>();
-    for (let i = 0; i < inventory.length; i++) {
-      const item = inventory[i];
-      if (item.quantity > 0) {
-        map.set(item.cardId, item.quantity);
-      }
-    }
-    return map;
-  }, [inventory]);
-
-  const achievementsList = useMemo(() => getAchievementsList(cards, groups, gameType), [cards, groups, gameType]);
-
-  const validUserAchievements = useMemo(() => {
-    const seen = new Set<string>();
-    return userAchievements.filter(ua => {
-      if (achievementsList.some(def => def.id === ua.achievementId)) {
-        if (!seen.has(ua.achievementId)) {
-          seen.add(ua.achievementId);
-          return true;
-        }
-      }
-      return false;
-    });
-  }, [userAchievements, achievementsList]);
-
-  const unlockedCount = validUserAchievements.length;
-  const totalCount = achievementsList.length;
-
-  // Group achievements by category AND subCategory
-  const groupedAchievements = useMemo(() => {
-    const categoriesOrder = ['General', 'Booster Box', 'Themed Booster', 'Evolution Booster', 'Draft Box', 'Starter Deck', 'Expert Deck', 'Expansion Set', 'Promos', 'Store Events', 'Championship', 'Coleccionismo'];
-    const results: { name: string; subs: { name?: string; achievements: AchievementDef[] }[] }[] = [];
-    
-    categoriesOrder.forEach(catName => {
-      const allInCategory = achievementsList.filter(a => 
-        a.category === catName && 
-        (!a.hidden || validUserAchievements.some(ua => ua.achievementId === a.id))
-      );
-      if (allInCategory.length > 0) {
-        const subMap = new Map<string, AchievementDef[]>();
-        const noSub: AchievementDef[] = [];
-
-        allInCategory.forEach(a => {
-          if (a.subCategory) {
-            const list = subMap.get(a.subCategory) || [];
-            list.push(a);
-            subMap.set(a.subCategory, list);
-          } else {
-            noSub.push(a);
-          }
-        });
-
-        const subs: { name?: string; achievements: AchievementDef[] }[] = [];
-        if (noSub.length > 0) subs.push({ achievements: noSub });
-        
-        Array.from(subMap.keys()).sort().forEach(subName => {
-          subs.push({ name: subName, achievements: subMap.get(subName)! });
-        });
-
-        results.push({ name: catName, subs });
-      }
-    });
-
-    return results;
-  }, [achievementsList]);
-
-  return (
-    <div className="space-y-6">
-      <div className="flex items-center gap-4">
-        <button 
-          onClick={onBack}
-          className="p-2 bg-white/5 text-gray-400 rounded-xl hover:bg-orange-500/10 hover:text-orange-500 transition-all"
-        >
-          <ChevronLeft size={20} />
-        </button>
-        <div className="flex-1">
-          <h2 className="text-xl font-black text-white uppercase italic">{t.achievements}</h2>
-          <div className="flex items-center gap-2">
-            <Trophy size={10} className="text-orange-500" />
-            <p className="text-[10px] font-bold text-gray-500 uppercase tracking-widest leading-none">
-              {unlockedCount} / {totalCount} COMPLETADOS
-            </p>
-          </div>
-        </div>
-      </div>
-
-      <div className="space-y-4">
-        {groupedAchievements.map(cat => {
-          const isCatExpanded = expandedCategories.includes(cat.name);
-          const totalInCat = cat.subs.reduce((acc, s) => acc + s.achievements.length, 0);
-          const unlockedInCat = cat.subs.reduce((acc, s) => acc + s.achievements.filter(a => userAchievements.some(ua => ua.achievementId === a.id)).length, 0);
-
-          return (
-            <div key={cat.name} className="bg-[#1E1E1E] rounded-2xl border border-white/5 overflow-hidden">
-              <button 
-                onClick={() => setExpandedCategories(prev => prev.includes(cat.name) ? prev.filter(c => c !== cat.name) : [...prev, cat.name])}
-                className="w-full p-5 flex items-center justify-between hover:bg-white/5 transition-colors"
-              >
-                <div className="flex items-center gap-3">
-                  <div className="p-2 bg-white/5 rounded-lg text-orange-500">
-                    <Layers size={18} />
-                  </div>
-                  <div>
-                    <span className="font-black text-xs text-white uppercase tracking-tight">{cat.name}</span>
-                    <p className="text-[9px] font-bold text-gray-500 uppercase">{unlockedInCat} / {totalInCat}</p>
-                  </div>
-                </div>
-                <motion.div animate={{ rotate: isCatExpanded ? 180 : 0 }}>
-                  <ChevronDown size={18} className="text-gray-600" />
-                </motion.div>
-              </button>
-
-              <AnimatePresence>
-                {isCatExpanded && (
-                  <motion.div
-                    initial={{ height: 0 }}
-                    animate={{ height: "auto" }}
-                    exit={{ height: 0 }}
-                    className="overflow-hidden border-t border-white/5"
-                  >
-                    <div className="p-4 space-y-4">
-                      {cat.subs.map((sub, idx) => {
-                        const subKey = sub.name || `no-sub-${cat.name}-${idx}`;
-                        const isSetExpanded = !sub.name || expandedSets.includes(subKey);
-                        const unlockedInSub = sub.achievements.filter(a => userAchievements.some(ua => ua.achievementId === a.id)).length;
-                        const totalInSub = sub.achievements.length;
-
-                        return (
-                          <div key={subKey} className="space-y-3">
-                            {sub.name && (
-                              <button 
-                                onClick={() => setExpandedSets(prev => prev.includes(subKey) ? prev.filter(s => s !== subKey) : [...prev, subKey])}
-                                className="w-full flex items-center justify-between group"
-                              >
-                                <div className="flex items-center gap-2 text-left">
-                                  <div className={`w-1.5 h-1.5 rounded-full transition-colors ${isSetExpanded ? 'bg-orange-500' : 'bg-gray-700'}`} />
-                                  <h4 className="text-[10px] font-black text-gray-400 uppercase tracking-widest group-hover:text-white transition-colors">{sub.name}</h4>
-                                </div>
-                                <div className="flex items-center gap-2">
-                                  <span className="text-[9px] font-black text-orange-500/60">{unlockedInSub}/{totalInSub}</span>
-                                  <motion.div animate={{ rotate: isSetExpanded ? 180 : 0 }}>
-                                    <ChevronDown size={14} className="text-gray-700" />
-                                  </motion.div>
-                                </div>
-                              </button>
-                            )}
-                            
-                            <AnimatePresence>
-                              {isSetExpanded && (
-                                <motion.div
-                                  initial={{ height: 0, opacity: 0 }}
-                                  animate={{ height: "auto", opacity: 1 }}
-                                  exit={{ height: 0, opacity: 0 }}
-                                  className="overflow-hidden"
-                                >
-                                  <div className="grid grid-cols-3 gap-3 py-2">
-                                    {sub.achievements.map(def => (
-                                      <AchievementBadge 
-                                        key={def.id} 
-                                        achievement={def} 
-                                        userAchievement={userAchievements.find(a => a.achievementId === def.id)} 
-                                        lang={lang}
-                                        onClick={() => setSelectedAchievement(def)}
-                                      />
-                                    ))}
-                                  </div>
-                                </motion.div>
-                              )}
-                            </AnimatePresence>
-                          </div>
-                        );
-                      })}
-                    </div>
-                  </motion.div>
-                )}
-              </AnimatePresence>
-            </div>
-          );
-        })}
-      </div>
-
-      <AnimatePresence>
-        {selectedAchievement && (
-          <>
-            <motion.div 
-              initial={{ opacity: 0 }}
-              animate={{ opacity: 1 }}
-              exit={{ opacity: 0 }}
-              onClick={() => setSelectedAchievement(null)}
-              className="fixed inset-0 bg-black/60 backdrop-blur-sm z-[110]"
-            />
-            <motion.div
-              initial={{ scale: 0.9, opacity: 0, y: 20 }}
-              animate={{ scale: 1, opacity: 1, y: 0 }}
-              exit={{ scale: 0.9, opacity: 0, y: 20 }}
-              className="fixed top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[85%] max-w-sm bg-[#1E1E1E] rounded-2xl p-8 z-[120] border border-white/10 shadow-2xl space-y-6 text-center"
-            >
-              {(() => {
-                const isImageIcon = selectedAchievement.icon.startsWith('/') || selectedAchievement.icon.includes('.');
-                return (
-                  <div className={`w-20 h-20 rounded-2xl flex items-center justify-center mx-auto shadow-[0_0_30px_rgba(249,115,22,0.4)] border-2 border-orange-400 db-glow-orange overflow-hidden ${isImageIcon ? 'p-0 bg-white/5' : 'p-4 bg-orange-500'}`}>
-                    <IconRenderer name={selectedAchievement.icon} size={40} className="text-white" />
-                  </div>
-                );
-              })()}
-              
-              <div className="space-y-2">
-                <h3 className="text-xl font-black text-white italic uppercase tracking-tight leading-tight">
-                  {selectedAchievement.title[lang]}
-                </h3>
-                <p className="text-gray-400 text-sm font-medium">
-                  {selectedAchievement.description[lang]}
-                </p>
-              </div>
-
-              {(() => {
-                const { earned, progress, tier } = selectedAchievement.check(cards, inventory, exactInventoryMap);
-                const userAch = userAchievements.find(a => a.achievementId === selectedAchievement.id);
-                const isMaxTier = selectedAchievement.type === 'tiered' && tier !== undefined && tier >= (selectedAchievement.tiers?.length || 1) - 1;
-                
-                return (
-                  <div className="space-y-4">
-                    {userAch && (
-                      <div className="p-4 bg-orange-500/10 rounded-2xl border border-orange-500/30 shadow-inner">
-                        <div className="flex justify-between items-center mb-1">
-                          <p className="text-[10px] font-black text-orange-500 uppercase tracking-widest">{t.unlockedAt}</p>
-                          {selectedAchievement.type === 'tiered' && (
-                            <span className="text-[10px] font-black text-white bg-orange-500 px-2 py-0.5 rounded-full">
-                              LVL {(userAch.currentTier || 0) + 1}
-                            </span>
-                          )}
-                        </div>
-                        <p className="text-xs font-bold text-white uppercase italic">
-                          {new Date(userAch.unlockedAt.toDate()).toLocaleDateString()}
-                        </p>
-                      </div>
-                    )}
-                    
-                    {(!userAch || (selectedAchievement.type === 'tiered' && !isMaxTier)) && (
-                      <div className="space-y-2 bg-white/5 p-4 rounded-2xl border border-white/5">
-                        <div className="flex justify-between items-center text-[10px] font-black uppercase tracking-widest text-gray-400">
-                          <span>{selectedAchievement.type === 'tiered' ? 'Progreso hacia siguiente nivel' : 'Progreso'}</span>
-                          <span className="text-orange-500">{Math.round(progress)}%</span>
-                        </div>
-                        <div className="h-2.5 bg-black/40 rounded-full overflow-hidden p-0.5 border border-white/5">
-                          <motion.div 
-                            initial={{ width: 0 }}
-                            animate={{ width: `${progress}%` }}
-                            className="h-full bg-gradient-to-r from-orange-600 to-orange-400 rounded-full shadow-[0_0_10px_rgba(249,115,22,0.5)]"
-                          />
-                        </div>
-                        {!earned && (
-                          <p className="text-[10px] text-gray-500 uppercase font-bold tracking-tight">Sigue coleccionando para desbloquear</p>
-                        )}
-                      </div>
-                    )}
-                  </div>
-                );
-              })()}
-
-              <button 
-                onClick={() => setSelectedAchievement(null)}
-                className="w-full py-4 bg-white/5 text-white font-black rounded-2xl hover:bg-white/10 transition-colors uppercase text-xs tracking-widest"
-              >
-                {lang === 'es' ? 'CERRAR' : 'CLOSE'}
-              </button>
-            </motion.div>
-          </>
-        )}
-      </AnimatePresence>
-    </div>
   );
 };
 
@@ -9221,7 +9050,62 @@ export default function TrackerApp() {
     return () => observer.disconnect();
   }, [activeTab, filters.expansion]);
 
+  const [returnOrigin, setReturnOrigin] = useState<'stats' | 'achievements' | null>(null);
+  const [statsViewState, setStatsViewState] = useState<{ subTab: 'overview' | 'sets' | 'ranks'; scopeId: string }>({
+    subTab: 'overview',
+    scopeId: 'all',
+  });
+
+  const [dragonPrefs, setDragonPrefs] = useState<DragonPrefs>(() => {
+    try {
+      const raw = safeStorage.getItem(`dragonPrefs_${gameType}`);
+      return raw ? { ...DEFAULT_DRAGON_PREFS, ...JSON.parse(raw) } : DEFAULT_DRAGON_PREFS;
+    } catch {
+      return DEFAULT_DRAGON_PREFS;
+    }
+  });
+
+  useEffect(() => {
+    try {
+      const remote = profile?.dragonPrefs?.[gameType];
+      if (remote) {
+        const merged = { ...DEFAULT_DRAGON_PREFS, ...remote };
+        setDragonPrefs(merged);
+        safeStorage.setItem(`dragonPrefs_${gameType}`, JSON.stringify(merged));
+        return;
+      }
+      const raw = safeStorage.getItem(`dragonPrefs_${gameType}`);
+      setDragonPrefs(raw ? { ...DEFAULT_DRAGON_PREFS, ...JSON.parse(raw) } : DEFAULT_DRAGON_PREFS);
+    } catch {
+      setDragonPrefs(DEFAULT_DRAGON_PREFS);
+    }
+  }, [gameType, profile?.dragonPrefs]);
+
+  const handleUpdateDragonPrefs = useCallback((next: DragonPrefs) => {
+    setDragonPrefs(next);
+    safeStorage.setItem(`dragonPrefs_${gameType}`, JSON.stringify(next));
+    if (user) {
+      updateProfileFields({ [`dragonPrefs.${gameType}`]: next });
+    }
+  }, [gameType, user]);
+
+  const handleReturnToOrigin = useCallback(() => {
+    const origin = returnOrigin;
+    setReturnOrigin(null);
+    startTransition(() => {
+      if (origin === 'stats') {
+        setActiveTab('stats');
+        setProfileView('main');
+      } else if (origin === 'achievements') {
+        setActiveTab('profile');
+        setProfileView('achievements');
+      }
+    });
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  }, [returnOrigin]);
+
   const handleTabChange = (tabId: string) => {
+    setReturnOrigin(null);
     startTransition(() => {
       setActiveTab(tabId);
       setSearchQuery('');
@@ -9757,6 +9641,7 @@ export default function TrackerApp() {
     era?: string;
     onlyMissing?: boolean;
   }) => {
+    setReturnOrigin('stats');
     startTransition(() => {
       setActiveTab('search');
       setSearchQuery('');
@@ -12198,6 +12083,10 @@ export default function TrackerApp() {
             {activeTab === 'collection' && (currentCollectionCategory !== null || filters.expansion !== 'Todos') && (
               <button 
                 onClick={() => {
+                  if (returnOrigin && filters.expansion !== 'Todos') {
+                    handleReturnToOrigin();
+                    return;
+                  }
                   if (filters.expansion !== 'Todos') {
                     setFilters({...filters, expansion: 'Todos'});
                   } else if (currentCollectionSubCategory !== null) {
@@ -12433,7 +12322,29 @@ export default function TrackerApp() {
         )}
       </AnimatePresence>
 
-      <main className={`pt-20 px-3.5 sm:px-6 lg:px-8 mx-auto ${(activeTab === 'collection' || activeTab === 'search') ? 'max-w-7xl' : 'max-w-5xl'}`}>
+      <main className={`pt-20 px-3.5 sm:px-6 lg:px-8 mx-auto ${(activeTab === 'collection' || activeTab === 'search' || activeTab === 'stats' || (activeTab === 'profile' && profileView === 'achievements')) ? 'max-w-7xl' : 'max-w-5xl'}`}>
+        {returnOrigin && activeTab !== 'stats' && !(activeTab === 'profile' && profileView === 'achievements') && (
+          <div className="mb-3 flex items-center justify-between gap-2">
+            <button
+              onClick={handleReturnToOrigin}
+              className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-orange-500/15 hover:bg-orange-500/25 border border-orange-500/35 text-xs font-black text-orange-300 hover:text-white transition-all cursor-pointer shadow-sm"
+            >
+              <ChevronLeft size={15} />
+              <span>
+                {returnOrigin === 'stats'
+                  ? (lang === 'es' ? 'Volver a Estadísticas' : 'Back to Stats')
+                  : (lang === 'es' ? 'Volver a Logros' : 'Back to Achievements')}
+              </span>
+            </button>
+            <button
+              onClick={() => setReturnOrigin(null)}
+              className="p-1.5 rounded-lg text-gray-500 hover:text-gray-300 hover:bg-white/5 transition-colors cursor-pointer"
+              title={lang === 'es' ? 'Ocultar' : 'Dismiss'}
+            >
+              <X size={14} />
+            </button>
+          </div>
+        )}
         {activeTab === 'home' && (
           <div className="space-y-4">
             <Dashboard 
@@ -13890,7 +13801,7 @@ export default function TrackerApp() {
                                     alt={card.name}
                                     loading="lazy"
                                     referrerPolicy="no-referrer"
-                                    onError={(e) => handleCardImageError(e, card.imageUrl)}
+                                    onError={(e) => handleCardImageError(e, card)}
                                     className="w-full h-full object-cover transition-transform duration-300 group-hover:scale-105"
                                   />
                                   <div className="absolute top-1.5 right-1.5 bg-emerald-500 text-white text-[10px] font-black px-2 py-0.5 rounded-lg shadow-lg border border-emerald-300/40 font-mono">
@@ -14485,19 +14396,31 @@ export default function TrackerApp() {
                 setBgMap={SET_BG}
                 colorNames={(t as any).colorNames}
                 typeNames={(t as any).typeNames}
-                onOpenSet={openSetDirectly}
+                onOpenSet={(setId, onlyMissing) => {
+                  setReturnOrigin('stats');
+                  openSetDirectly(setId, onlyMissing);
+                }}
                 onExploreFilter={exploreStatsFilter}
                 onSelectCard={(card) => setSelectedCard(card as Card)}
                 onOpenHaves={() => {
+                  setReturnOrigin('stats');
                   setWantsSubTab('haves');
-                  handleTabChange('wants');
+                  setActiveTab('wants');
+                  window.scrollTo({ top: 0, behavior: 'smooth' });
                 }}
                 onOpenAchievements={() => {
+                  setReturnOrigin('stats');
                   setActiveTab('profile');
                   setProfileView('achievements');
+                  window.scrollTo({ top: 0, behavior: 'smooth' });
                 }}
                 userDisplayName={profile?.displayName || user?.displayName || user?.email?.split('@')[0]}
                 userPhotoUrl={profile?.photoURL || user?.photoURL || null}
+                initialSubTab={statsViewState.subTab}
+                initialScopeId={statsViewState.scopeId}
+                onViewStateChange={(subTab, scopeId) => setStatsViewState({ subTab, scopeId })}
+                activeDragonAura={dragonPrefs.activeDragonAura}
+                equippedTitle={dragonPrefs.equippedTitle}
               />
             </Suspense>
           </motion.div>
@@ -14508,8 +14431,8 @@ export default function TrackerApp() {
           <div className={profileView === 'main' ? "max-w-md mx-auto space-y-8" : "w-full max-w-7xl mx-auto"}>
             {profileView === 'main' ? (
               <>
-                <div className="flex flex-col items-center py-8">
-                  <div className="w-24 h-24 rounded-full overflow-hidden border-4 border-orange-500 db-glow-orange mb-4 bg-white/5 flex items-center justify-center">
+                <div className="flex flex-col items-center py-6">
+                  <div className={`w-24 h-24 rounded-full overflow-hidden border-4 mb-3 bg-white/5 flex items-center justify-center transition-all ${DRAGON_AURA_STYLES[dragonPrefs.activeDragonAura || 'none'].ringClass}`}>
                     <img 
                       src={profile?.photoURL || user?.photoURL || `https://api.dicebear.com/7.x/avataaars/svg?seed=${user?.uid || 'default'}`} 
                       alt="Avatar" 
@@ -14523,7 +14446,46 @@ export default function TrackerApp() {
                     />
                   </div>
                   <h2 className="text-2xl font-black text-white">{profile?.displayName}</h2>
-                  <p className="text-gray-500 text-sm mb-8">{profile?.email}</p>
+                  {dragonPrefs.equippedTitle && (
+                    <span className="mt-1 px-3 py-0.5 rounded-full text-[10px] font-black uppercase tracking-wider bg-amber-500/15 text-amber-300 border border-amber-400/30">
+                      {dragonPrefs.equippedTitle}
+                    </span>
+                  )}
+                  {dragonPrefs.activeDragonAura !== 'none' && (
+                    <span className={`mt-1.5 px-2.5 py-0.5 rounded-full text-[9px] font-black uppercase border ${DRAGON_AURA_STYLES[dragonPrefs.activeDragonAura].badgeClass}`}>
+                      🐉 {lang === 'es' ? DRAGON_AURA_STYLES[dragonPrefs.activeDragonAura].labelES : DRAGON_AURA_STYLES[dragonPrefs.activeDragonAura].labelEN}
+                    </span>
+                  )}
+                  <p className="text-gray-500 text-sm mt-1 mb-4">{profile?.email}</p>
+
+                  {/* Pinned Medals Showcase */}
+                  {dragonPrefs.pinnedAchievements.length > 0 && (() => {
+                    const pinnedDefs = dragonPrefs.pinnedAchievements
+                      .map(id => achievementsList.find(a => a.id === id))
+                      .filter(Boolean) as AchievementDef[];
+                    if (pinnedDefs.length === 0) return null;
+                    return (
+                      <button
+                        onClick={() => setProfileView('achievements')}
+                        className="w-full mt-2 p-3 rounded-2xl bg-[#1E1E1E]/80 border border-white/10 hover:border-orange-500/30 transition-all cursor-pointer"
+                      >
+                        <p className="text-[9px] font-black uppercase tracking-widest text-gray-500 mb-2">
+                          {lang === 'es' ? 'Vitrina de Medallas' : 'Medal Showcase'}
+                        </p>
+                        <div className="flex items-center justify-center flex-wrap gap-2">
+                          {pinnedDefs.map(def => (
+                            <span
+                              key={def.id}
+                              className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-xl bg-orange-500/10 border border-orange-500/25 text-[10px] font-black text-orange-200"
+                            >
+                              <Trophy size={11} className="text-amber-400 shrink-0" />
+                              <span className="truncate max-w-[130px]">{def.title[lang]}</span>
+                            </span>
+                          ))}
+                        </div>
+                      </button>
+                    );
+                  })()}
                 </div>
 
                 <div className="space-y-3">
@@ -14807,15 +14769,57 @@ export default function TrackerApp() {
                 </div>
               </>
             ) : profileView === 'achievements' ? (
-              <AchievementsView 
-                cards={cards}
-                inventory={inventory}
-                userAchievements={userAchievements}
-                lang={lang}
-                groups={currentGroups}
-                gameType={gameType}
-                onBack={() => setProfileView('main')}
-              />
+              <Suspense
+                fallback={
+                  <div className="bg-[#1E1E1E]/80 rounded-3xl p-16 shadow-xl flex flex-col items-center justify-center border border-white/5">
+                    <div className="w-10 h-10 border-2 border-orange-500 border-t-transparent rounded-full animate-spin mb-3" />
+                    <p className="text-[11px] font-black uppercase tracking-widest text-gray-500">
+                      {lang === 'es' ? 'Cargando medallas...' : 'Loading medals...'}
+                    </p>
+                  </div>
+                }
+              >
+                <AchievementsHub
+                  cards={cards}
+                  inventory={inventory}
+                  achievementsList={achievementsList}
+                  userAchievements={userAchievements}
+                  lang={lang}
+                  gameType={gameType}
+                  collectionGoal={collectionGoal}
+                  groups={currentGroups}
+                  cachedCategoryCards={cachedCategoryCards}
+                  setBgMap={SET_BG}
+                  dragonPrefs={dragonPrefs}
+                  onUpdateDragonPrefs={handleUpdateDragonPrefs}
+                  backLabel={returnOrigin === 'stats' ? (lang === 'es' ? 'Estadísticas' : 'Stats') : (lang === 'es' ? 'Perfil' : 'Profile')}
+                  onBack={() => {
+                    if (returnOrigin === 'stats') {
+                      handleReturnToOrigin();
+                    } else {
+                      setProfileView('main');
+                    }
+                  }}
+                  onOpenSet={(setId, onlyMissing) => {
+                    setReturnOrigin('achievements');
+                    openSetDirectly(setId, onlyMissing);
+                  }}
+                  onSelectCard={(card) => setSelectedCard(card as Card)}
+                  onSendCardsToWants={async (cardIds, suggestedName) => {
+                    const name = `${lang === 'es' ? 'Logro:' : 'Medal:'} ${suggestedName}`.slice(0, 75);
+                    const res = await handleCreateWantsListWithCards(name, cardIds);
+                    if (res) {
+                      const msg = lang === 'es'
+                        ? `Lista "${name}" creada con ${res.added} cartas`
+                        : `List "${name}" created with ${res.added} cards`;
+                      setSendToWantsFeedback(msg);
+                      window.setTimeout(() => {
+                        setSendToWantsFeedback(prev => (prev === msg ? null : prev));
+                      }, 3500);
+                    }
+                  }}
+                />
+              </Suspense>
             ) : profileView === 'turtle' ? (
               <Suspense fallback={<div className="flex justify-center py-20"><div className="w-8 h-8 border-2 border-orange-500 border-t-transparent rounded-full animate-spin" /></div>}>
                 <TurtleHub 
