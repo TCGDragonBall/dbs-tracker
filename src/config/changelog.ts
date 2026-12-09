@@ -6,6 +6,28 @@ export interface ChangelogEntry {
 
 export const CHANGELOG: ChangelogEntry[] = [
   {
+    version: '6.0.0',
+    date: '9 de diciembre de 2026',
+    changes: [
+      {
+        es: '¡Integración oficial con precios diarios de Cardmarket (EUR)! Ahora puedes consultar directamente en la ficha de cada carta (Masters y Fusion World) su precio Tendencia (Trend), precio mínimo (Low), medias de 7 y 30 días, variación mensual (30d), el valor total de tus copias repetidas y un botón directo «Ver en Cardmarket ↗».',
+        en: 'Official daily Cardmarket (EUR) price integration! View Trend price, Lowest (Low), 7-day & 30-day averages, 30-day trend delta, total value for multiple copies, and a direct "View on Cardmarket ↗" link right inside every card’s detail view (Masters & Fusion World).'
+      },
+      {
+        es: 'Valor Estimado de Colección y Gráfico de Rendimiento en Portada y Estadísticas: descubre cuánto vale tu colección en € (Trend y Mínimo) y sigue su evolución por días, semanas y meses (7D · 30D · 3M · 1A) con gráficas interactivas e historial diario automático guardado en tu perfil.',
+        en: 'Estimated Collection Value & Performance Charts on Home and Statistics: track your collection’s estimated EUR value (Trend & Low) and follow its performance across days, weeks, and months (7D · 30D · 3M · 1Y) with interactive charts and automatic daily snapshots saved to your profile.'
+      },
+      {
+        es: 'Top 5 Cartas Más Valiosas en Estadísticas: visualiza al instante las joyas de mayor valor de tu colección (respetando el filtro de ámbito activo) y ábrelas con un toque para consultar su cotización en Cardmarket.',
+        en: 'Top 5 Most Valuable Cards in Statistics: instantly spot the highest-value gems you own (respecting the active scope filter) and tap any of them to inspect their Cardmarket pricing.'
+      },
+      {
+        es: 'Nuevo diseño «Split Studio» para el Detalle de Carta en pantallas grandes: ahora en escritorio ves a la vez la carta en grande con controles de colección a la izquierda y toda la ficha legible a la derecha (atributos, habilidad, Cardmarket EUR, estado legal y tus listas de Wants en 2 columnas) sin tener que alternar vistas, manteniendo una experiencia limpia y ágil en móvil.',
+        en: 'New "Split Studio" Card Detail design on wide screens: on desktop you now see the full-size card and collection controls on the left alongside all readable details on the right (stats, skill text, Cardmarket EUR pricing, legal status, and 2-column Wants lists) without toggling views, while keeping a clean, fast layout on mobile.'
+      }
+    ]
+  },
+  {
     version: '5.9.0',
     date: '9 de diciembre de 2026',
     changes: [
