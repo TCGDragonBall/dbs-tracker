@@ -15,6 +15,9 @@ import {
   Cell,
   PieChart,
   Pie,
+  AreaChart,
+  Area,
+  CartesianGrid,
 } from 'recharts';
 import {
   BarChart3,
@@ -38,10 +41,21 @@ import {
   Filter,
   ArrowUpRight,
   Gem,
+  TrendingUp,
+  TrendingDown,
+  ExternalLink,
 } from 'lucide-react';
 import { DonutChart } from './DonutChart';
 import { getOptimizedCardImageUrl, handleCardImageError } from '../utils/imageOptimizer';
 import { DRAGON_AURA_STYLES, type DragonAuraId } from '../config/dragonPrefs';
+import {
+  evaluatePortfolioValue,
+  buildPerformanceSeries,
+  formatEur,
+  type CardmarketPriceIndex,
+  type PortfolioSnapshot,
+  type PerformanceRange,
+} from '../utils/cardmarketPrices';
 
 export interface StatsCardItem {
   id: string;
@@ -113,6 +127,8 @@ export interface StatsDashboardProps {
   onViewStateChange?: (subTab: 'overview' | 'sets' | 'ranks', scopeId: string) => void;
   activeDragonAura?: DragonAuraId;
   equippedTitle?: string;
+  priceIndex?: CardmarketPriceIndex | null;
+  portfolioHistory?: PortfolioSnapshot[];
 }
 
 interface TierDef {
@@ -394,9 +410,12 @@ export const StatsDashboard: React.FC<StatsDashboardProps> = ({
   onViewStateChange,
   activeDragonAura = 'none',
   equippedTitle = '',
+  priceIndex = null,
+  portfolioHistory = [],
 }) => {
   const [subTab, setSubTabState] = useState<'overview' | 'sets' | 'ranks'>(initialSubTab);
   const [scopeId, setScopeIdState] = useState<string>(initialScopeId);
+  const [perfRange, setPerfRange] = useState<PerformanceRange>('30D');
   const setSubTab = (next: 'overview' | 'sets' | 'ranks') => {
     setSubTabState(next);
     onViewStateChange?.(next, scopeId);
@@ -453,6 +472,18 @@ export const StatsDashboard: React.FC<StatsDashboardProps> = ({
     if (scopeId === 'all') return cards;
     return cachedCategoryCards.catMap.get(scopeId) || cards;
   }, [scopeId, cards, cachedCategoryCards.catMap]);
+
+  // Cardmarket EUR Valuation & multi-range performance series
+  const scopedValuation = useMemo(
+    () => evaluatePortfolioValue(scopedCards, exactInventoryMap, priceIndex),
+    [scopedCards, exactInventoryMap, priceIndex]
+  );
+
+  const performanceData = useMemo(() => {
+    // Use saved snapshots only for global scope ('all'); for category sub-scopes use Cardmarket market benchmarks
+    const snaps = scopeId === 'all' ? portfolioHistory : [];
+    return buildPerformanceSeries(perfRange, scopedValuation, snaps, lang);
+  }, [perfRange, scopedValuation, portfolioHistory, scopeId, lang]);
 
   const scopedCardIdSet = useMemo(() => {
     const s = new Set<string>();
@@ -1501,6 +1532,197 @@ export const StatsDashboard: React.FC<StatsDashboardProps> = ({
       {/* ================= SUB-VIEW 1: OVERVIEW ================= */}
       {subTab === 'overview' && (
         <div className="space-y-5">
+          {/* Cardmarket EUR Portfolio Valuation & Performance Chart */}
+          {priceIndex && scopedValuation.totalOwnedUnique > 0 && (
+            <div className="bg-gradient-to-br from-[#161c19] via-[#1a1a1f] to-[#141418] border border-emerald-500/25 rounded-3xl p-5 sm:p-6 shadow-xl relative overflow-hidden">
+              <div className="absolute -top-24 -right-24 w-64 h-64 bg-emerald-500/10 rounded-full blur-3xl pointer-events-none" />
+
+              {/* Header + Range Selector */}
+              <div className="relative z-10 flex flex-col sm:flex-row sm:items-start justify-between gap-4 mb-5">
+                <div>
+                  <div className="flex items-center gap-2 flex-wrap">
+                    <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-emerald-500/15 border border-emerald-400/35 text-[9px] font-black uppercase tracking-[0.2em] text-emerald-300">
+                      <TrendingUp size={11} />
+                      CARDMARKET · EUR
+                    </span>
+                    <span className="text-[10px] font-bold text-gray-500">
+                      {lang === 'es' ? 'Guía de precios diaria' : 'Daily price guide'}
+                    </span>
+                  </div>
+                  <div className="flex items-baseline gap-3 mt-2 flex-wrap">
+                    <p className="text-3xl sm:text-4xl font-black text-white italic tracking-tight leading-none">
+                      {formatEur(scopedValuation.totalTrend, lang)}
+                    </p>
+                    {performanceData.deltaPct !== null && (
+                      <span
+                        className={`inline-flex items-center gap-1 px-2.5 py-1 rounded-xl text-xs font-black border ${
+                          performanceData.deltaEur >= 0
+                            ? 'bg-emerald-500/15 text-emerald-300 border-emerald-500/30'
+                            : 'bg-rose-500/15 text-rose-300 border-rose-500/30'
+                        }`}
+                      >
+                        {performanceData.deltaEur >= 0 ? <TrendingUp size={13} /> : <TrendingDown size={13} />}
+                        <span>
+                          {performanceData.deltaEur >= 0 ? '+' : ''}
+                          {formatEur(performanceData.deltaEur, lang)} ({performanceData.deltaPct >= 0 ? '+' : ''}
+                          {performanceData.deltaPct}%)
+                        </span>
+                      </span>
+                    )}
+                  </div>
+                  <p className="text-[11px] text-gray-400 mt-1.5">
+                    {lang === 'es' ? 'Valor mínimo (Low):' : 'Low value:'}{' '}
+                    <strong className="text-gray-200">{formatEur(scopedValuation.totalLow, lang)}</strong>
+                    <span className="mx-2 text-white/20">•</span>
+                    {scopedValuation.pricedOwnedUnique}/{scopedValuation.totalOwnedUnique}{' '}
+                    {lang === 'es' ? 'cartas con precio' : 'priced cards'}
+                  </p>
+                </div>
+
+                {/* Range Tabs: 7D / 30D / 3M / 1A */}
+                <div className="flex bg-black/50 p-1 rounded-xl border border-white/10 self-start shrink-0">
+                  {(
+                    [
+                      { id: '7D', es: '7D', en: '7D' },
+                      { id: '30D', es: '30D', en: '30D' },
+                      { id: '3M', es: '3M', en: '3M' },
+                      { id: '1A', es: '1A', en: '1Y' },
+                    ] as const
+                  ).map((r) => (
+                    <button
+                      key={r.id}
+                      onClick={() => setPerfRange(r.id)}
+                      className={`px-3 py-1.5 rounded-lg text-[11px] font-black uppercase tracking-wider transition-all cursor-pointer ${
+                        perfRange === r.id
+                          ? 'bg-emerald-500 text-black shadow-md'
+                          : 'text-gray-400 hover:text-white'
+                      }`}
+                    >
+                      {r[lang]}
+                    </button>
+                  ))}
+                </div>
+              </div>
+
+              {/* AreaChart Performance Graph */}
+              <div className="relative z-10 h-56 sm:h-64 w-full">
+                <ResponsiveContainer width="100%" height="100%">
+                  <AreaChart data={performanceData.points} margin={{ top: 8, right: 12, left: -12, bottom: 0 }}>
+                    <defs>
+                      <linearGradient id="cmPerfGrad" x1="0" y1="0" x2="0" y2="1">
+                        <stop
+                          offset="5%"
+                          stopColor={performanceData.deltaEur >= 0 ? '#10B981' : '#F43F5E'}
+                          stopOpacity={0.38}
+                        />
+                        <stop
+                          offset="95%"
+                          stopColor={performanceData.deltaEur >= 0 ? '#10B981' : '#F43F5E'}
+                          stopOpacity={0.02}
+                        />
+                      </linearGradient>
+                    </defs>
+                    <CartesianGrid strokeDasharray="3 3" stroke="rgba(255,255,255,0.06)" vertical={false} />
+                    <XAxis
+                      dataKey="label"
+                      stroke="#71717A"
+                      fontSize={10}
+                      tickLine={false}
+                      axisLine={false}
+                    />
+                    <YAxis
+                      stroke="#71717A"
+                      fontSize={10}
+                      tickLine={false}
+                      axisLine={false}
+                      domain={['auto', 'auto']}
+                      tickFormatter={(v) => `${Math.round(Number(v))}€`}
+                    />
+                    <Tooltip
+                      contentStyle={{
+                        backgroundColor: '#141418',
+                        borderColor: 'rgba(255,255,255,0.12)',
+                        borderRadius: '14px',
+                        fontSize: '12px',
+                      }}
+                      formatter={(val: any) => [formatEur(Number(val), lang), lang === 'es' ? 'Valor Trend' : 'Trend Value']}
+                      labelStyle={{ color: '#A1A1AA', fontWeight: 700, marginBottom: '4px' }}
+                    />
+                    <Area
+                      type="monotone"
+                      dataKey="value"
+                      stroke={performanceData.deltaEur >= 0 ? '#34D399' : '#FB7185'}
+                      strokeWidth={2.5}
+                      fillOpacity={1}
+                      fill="url(#cmPerfGrad)"
+                      activeDot={{ r: 5, fill: '#fff', stroke: performanceData.deltaEur >= 0 ? '#10B981' : '#F43F5E', strokeWidth: 2 }}
+                    />
+                  </AreaChart>
+                </ResponsiveContainer>
+              </div>
+
+              {/* Top 5 Most Valuable Cards */}
+              {scopedValuation.topValuableCards.length > 0 && (
+                <div className="relative z-10 mt-5 pt-4 border-t border-white/10 space-y-3">
+                  <div className="flex items-center justify-between">
+                    <h4 className="text-[11px] font-black uppercase tracking-wider text-emerald-300 flex items-center gap-1.5">
+                      <Crown size={13} />
+                      {lang === 'es' ? 'Tus 5 cartas más valiosas (Cardmarket)' : 'Your Top 5 Most Valuable Cards (Cardmarket)'}
+                    </h4>
+                    <span className="text-[10px] text-gray-500 font-mono">
+                      {priceIndex.updatedAt ? priceIndex.updatedAt.slice(0, 10) : ''}
+                    </span>
+                  </div>
+
+                  <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-2.5">
+                    {scopedValuation.topValuableCards.slice(0, 5).map((item) => (
+                      <button
+                        key={item.card.id}
+                        onClick={() => onSelectCard(item.card)}
+                        className="flex sm:flex-col items-center gap-3 sm:gap-2 p-2.5 rounded-2xl bg-black/45 hover:bg-emerald-500/10 border border-white/5 hover:border-emerald-400/35 transition-all text-left sm:text-center group cursor-pointer"
+                      >
+                        <img
+                          src={getOptimizedCardImageUrl(item.card.imageUrl, 180)}
+                          onError={(e) => handleCardImageError(e, item.card)}
+                          alt={item.card.name}
+                          className="w-11 h-16 sm:w-16 sm:h-24 rounded-lg object-cover border border-white/10 group-hover:scale-105 transition-transform shrink-0"
+                        />
+                        <div className="min-w-0 flex-1 sm:w-full">
+                          <p className="text-[11px] font-bold text-white truncate">{item.card.name}</p>
+                          <p className="text-[9px] font-mono text-gray-500">
+                            {item.card.cardNumber}
+                            {item.qty > 1 ? ` · ×${item.qty}` : ''}
+                          </p>
+                          <div className="flex items-center sm:justify-center gap-1.5 mt-1">
+                            <span className="text-xs font-black text-emerald-300">
+                              {formatEur(item.unitTrend, lang)}
+                            </span>
+                            {item.delta30Pct !== null && item.delta30Pct !== 0 && (
+                              <span
+                                className={`text-[9px] font-black ${
+                                  item.delta30Pct > 0 ? 'text-emerald-400' : 'text-rose-400'
+                                }`}
+                              >
+                                {item.delta30Pct > 0 ? '+' : ''}
+                                {item.delta30Pct}%
+                              </span>
+                            )}
+                          </div>
+                        </div>
+                      </button>
+                    ))}
+                  </div>
+                </div>
+              )}
+
+              <p className="relative z-10 text-[10px] text-gray-500 mt-4 leading-relaxed">
+                {lang === 'es'
+                  ? 'Precios orientativos de la guía diaria oficial de Cardmarket (EUR). El historial personal se guarda automáticamente cada día para enriquecer las vistas de 3M y 1A.'
+                  : 'Reference prices from Cardmarket’s official daily Price Guide (EUR). Daily snapshots are saved automatically to enrich 3M and 1Y views over time.'}
+              </p>
+            </div>
+          )}
+
           {/* Crown Jewels Showcase (Hall of Fame) */}
           {crownJewels.length > 0 && (
             <div className="bg-[#1E1E1E]/90 border border-white/5 rounded-3xl p-5 shadow-xl relative overflow-hidden">

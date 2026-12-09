@@ -72,7 +72,8 @@ import {
   Heart,
   CheckSquare,
   Square,
-  Edit2
+  Edit2,
+  TrendingDown
 } from 'lucide-react';
 import { collection, query, onSnapshot, where, getDocs, addDoc, updateDoc, deleteDoc, doc, serverTimestamp, getDocFromServer, writeBatch, getCountFromServer, getDoc } from 'firebase/firestore';
 import { MultiSelect } from './components/MultiSelect';
@@ -84,6 +85,20 @@ const StatsDashboard = lazy(() => import('./components/StatsDashboard').then(m =
 const AchievementsHub = lazy(() => import('./components/AchievementsHub').then(m => ({ default: m.AchievementsHub })));
 const EpicPullCelebration = lazy(() => import('./components/EpicPullCelebration').then(m => ({ default: m.EpicPullCelebration })));
 import { getEpicPullTier, type CelebrationPayload } from './utils/celebrationHelpers';
+import {
+  loadCardmarketPrices,
+  lookupCardmarketPrice,
+  getCardmarketSearchUrl,
+  evaluatePortfolioValue,
+  buildPerformanceSeries,
+  loadLocalPortfolioHistory,
+  mergeAndSavePortfolioSnapshot,
+  formatEur,
+  type CardmarketPriceIndex,
+  type PortfolioSnapshot,
+  type PortfolioValuation,
+  type PerformanceRange,
+} from './utils/cardmarketPrices';
 import { DEFAULT_DRAGON_PREFS, DRAGON_AURA_STYLES, type DragonPrefs, type MedalRarity } from './config/dragonPrefs';
 import { db, auth, googleProvider, handleFirestoreError, OperationType, isQuotaError } from './firebase';
 import { signInWithPopup, signOut, signInWithEmailAndPassword, createUserWithEmailAndPassword } from 'firebase/auth';
@@ -4950,6 +4965,9 @@ const Dashboard = ({
   onOpenSet,
   onOpenStats,
   onOpenAchievements,
+  portfolioValuation,
+  portfolioHistory = [],
+  priceUpdatedAt,
 }: { 
   cards: Card[], 
   inventory: InventoryItem[], 
@@ -4968,8 +4986,12 @@ const Dashboard = ({
   onOpenSet?: (setId: string, onlyMissing?: boolean) => void,
   onOpenStats?: () => void,
   onOpenAchievements?: () => void,
+  portfolioValuation?: PortfolioValuation | null,
+  portfolioHistory?: PortfolioSnapshot[],
+  priceUpdatedAt?: string | null,
 }) => {
   const t = translations[lang];
+  const [homePerfRange, setHomePerfRange] = useState<PerformanceRange>('30D');
   
   const exactInventoryMap = useMemo(() => {
     const map = new Map<string, number>();
@@ -5229,6 +5251,144 @@ const Dashboard = ({
           </div>
         </div>
       )}
+
+      {/* Cardmarket Estimated Collection Value & Performance Widget */}
+      {!isInventoryLoading && inventory.length > 0 && portfolioValuation && portfolioValuation.totalTrend > 0 && (() => {
+        const perf = buildPerformanceSeries(homePerfRange, portfolioValuation, portfolioHistory, lang);
+        const pts = perf.points;
+        const vals = pts.map(p => p.value);
+        const minV = Math.min(...vals);
+        const maxV = Math.max(...vals);
+        const span = maxV - minV || Math.max(1, maxV * 0.05);
+        const W = 320;
+        const H = 82;
+        const padX = 6;
+        const padY = 10;
+        const coords = pts.map((p, idx) => {
+          const x = pts.length <= 1 ? W / 2 : padX + (idx / (pts.length - 1)) * (W - padX * 2);
+          const y = H - padY - ((p.value - minV) / span) * (H - padY * 2);
+          return { x, y, ...p };
+        });
+        const lineD = coords.map((c, idx) => `${idx === 0 ? 'M' : 'L'} ${c.x.toFixed(1)} ${c.y.toFixed(1)}`).join(' ');
+        const areaD = coords.length > 0
+          ? `${lineD} L ${coords[coords.length - 1].x.toFixed(1)} ${H} L ${coords[0].x.toFixed(1)} ${H} Z`
+          : '';
+        const isUp = perf.deltaEur >= 0;
+        const strokeHex = isUp ? '#34D399' : '#FB7185';
+        const gradId = `homeCmGrad_${gameType}`;
+
+        return (
+          <div className="bg-gradient-to-br from-[#161c19] via-[#1b1b20] to-[#161619] rounded-2xl p-5 border border-emerald-500/20 shadow-xl relative overflow-hidden">
+            <div className="absolute -top-16 -right-16 w-44 h-44 bg-emerald-500/10 rounded-full blur-3xl pointer-events-none" />
+
+            <div className="relative z-10 flex flex-col sm:flex-row sm:items-start justify-between gap-3">
+              <div>
+                <div className="flex items-center gap-2 flex-wrap">
+                  <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-emerald-500/15 border border-emerald-400/30 text-[9px] font-black uppercase tracking-[0.18em] text-emerald-300">
+                    <TrendingUp size={10} />
+                    CARDMARKET · EUR
+                  </span>
+                  {priceUpdatedAt && (
+                    <span className="text-[9px] font-mono text-gray-500">
+                      {priceUpdatedAt.slice(0, 10)}
+                    </span>
+                  )}
+                </div>
+                <div className="flex items-baseline gap-2.5 mt-2 flex-wrap">
+                  <span className="text-2xl sm:text-3xl font-black text-white italic tracking-tight leading-none">
+                    {formatEur(portfolioValuation.totalTrend, lang)}
+                  </span>
+                  {perf.deltaPct !== null && (
+                    <span
+                      className={`inline-flex items-center gap-1 px-2 py-0.5 rounded-lg text-[10px] font-black border ${
+                        isUp
+                          ? 'bg-emerald-500/15 text-emerald-300 border-emerald-500/30'
+                          : 'bg-rose-500/15 text-rose-300 border-rose-500/30'
+                      }`}
+                    >
+                      {isUp ? <TrendingUp size={11} /> : <TrendingDown size={11} />}
+                      {isUp ? '+' : ''}{formatEur(perf.deltaEur, lang)} ({perf.deltaPct >= 0 ? '+' : ''}{perf.deltaPct}%)
+                    </span>
+                  )}
+                </div>
+                <p className="text-[10px] text-gray-400 mt-1">
+                  {lang === 'es' ? 'Valor estimado (Trend)' : 'Estimated value (Trend)'}
+                  <span className="mx-1.5 text-white/20">•</span>
+                  {lang === 'es' ? 'Mín:' : 'Low:'} <strong className="text-gray-200">{formatEur(portfolioValuation.totalLow, lang)}</strong>
+                </p>
+              </div>
+
+              {/* 7D / 30D / 3M / 1A selector */}
+              <div className="flex bg-black/50 p-1 rounded-xl border border-white/10 self-start shrink-0">
+                {(
+                  [
+                    { id: '7D', es: '7D', en: '7D' },
+                    { id: '30D', es: '30D', en: '30D' },
+                    { id: '3M', es: '3M', en: '3M' },
+                    { id: '1A', es: '1A', en: '1Y' },
+                  ] as const
+                ).map(r => (
+                  <button
+                    key={r.id}
+                    onClick={() => setHomePerfRange(r.id)}
+                    className={`px-2.5 py-1 rounded-lg text-[10px] font-black uppercase transition-all cursor-pointer ${
+                      homePerfRange === r.id
+                        ? 'bg-emerald-500 text-black shadow'
+                        : 'text-gray-400 hover:text-white'
+                    }`}
+                  >
+                    {r[lang]}
+                  </button>
+                ))}
+              </div>
+            </div>
+
+            {/* Clean lightweight SVG Sparkline Performance Chart */}
+            {coords.length >= 2 && (
+              <div className="relative z-10 mt-3">
+                <svg viewBox={`0 0 ${W} ${H}`} className="w-full h-20 overflow-visible" preserveAspectRatio="none">
+                  <defs>
+                    <linearGradient id={gradId} x1="0" y1="0" x2="0" y2="1">
+                      <stop offset="0%" stopColor={strokeHex} stopOpacity="0.32" />
+                      <stop offset="100%" stopColor={strokeHex} stopOpacity="0.01" />
+                    </linearGradient>
+                  </defs>
+                  <path d={areaD} fill={`url(#${gradId})`} />
+                  <path d={lineD} fill="none" stroke={strokeHex} strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" />
+                  <circle
+                    cx={coords[coords.length - 1].x}
+                    cy={coords[coords.length - 1].y}
+                    r="3.8"
+                    fill="#ffffff"
+                    stroke={strokeHex}
+                    strokeWidth="2"
+                  />
+                </svg>
+                <div className="flex items-center justify-between text-[9px] font-mono text-gray-500 mt-1">
+                  <span>{pts[0].label} · {formatEur(pts[0].value, lang)}</span>
+                  <span>{pts[pts.length - 1].label} · {formatEur(pts[pts.length - 1].value, lang)}</span>
+                </div>
+              </div>
+            )}
+
+            <div className="relative z-10 mt-3 pt-3 border-t border-white/5 flex items-center justify-between gap-2">
+              <span className="text-[10px] text-gray-500">
+                {portfolioValuation.pricedOwnedUnique}/{portfolioValuation.totalOwnedUnique}{' '}
+                {lang === 'es' ? 'cartas valoradas' : 'priced cards'}
+              </span>
+              {onOpenStats && (
+                <button
+                  onClick={onOpenStats}
+                  className="inline-flex items-center gap-1 text-[10px] font-black uppercase tracking-wider text-emerald-400 hover:text-emerald-300 transition-colors cursor-pointer"
+                >
+                  <span>{lang === 'es' ? 'Rendimiento y Top Valiosas' : 'Performance & Top Value'}</span>
+                  <ChevronRight size={13} />
+                </button>
+              )}
+            </div>
+          </div>
+        );
+      })()}
 
       {/* Continue Collection (last visited sets) */}
       {recentSets.length > 0 && onOpenSet && (
@@ -8489,6 +8649,57 @@ export default function TrackerApp() {
       updateProfileFields({ [`dragonPrefs.${gameType}`]: next });
     }
   }, [gameType, user]);
+
+  // Cardmarket daily EUR prices (lazy background fetch from static CDN) & portfolio history
+  const [priceIndex, setPriceIndex] = useState<CardmarketPriceIndex | null>(null);
+  const [portfolioHistory, setPortfolioHistory] = useState<PortfolioSnapshot[]>(() =>
+    loadLocalPortfolioHistory(gameType)
+  );
+  const lastSavedSnapKeyRef = useRef<string>('');
+
+  useEffect(() => {
+    let alive = true;
+    loadCardmarketPrices().then((idx) => {
+      if (alive && idx) setPriceIndex(idx);
+    });
+    return () => {
+      alive = false;
+    };
+  }, []);
+
+  useEffect(() => {
+    const local = loadLocalPortfolioHistory(gameType);
+    const remote: PortfolioSnapshot[] = Array.isArray(profile?.portfolioHistory?.[gameType])
+      ? profile.portfolioHistory[gameType]
+      : [];
+    const mergedMap = new Map<string, PortfolioSnapshot>();
+    for (const s of local) if (s?.date) mergedMap.set(s.date, s);
+    for (const s of remote) if (s?.date) mergedMap.set(s.date, s);
+    const merged = Array.from(mergedMap.values())
+      .sort((a, b) => a.date.localeCompare(b.date))
+      .slice(-365);
+    setPortfolioHistory(merged);
+  }, [gameType, profile?.portfolioHistory]);
+
+  const portfolioValuation = useMemo(
+    () => evaluatePortfolioValue(cards, exactInventoryMap, priceIndex),
+    [cards, exactInventoryMap, priceIndex]
+  );
+
+  useEffect(() => {
+    if (isInventoryLoading || !priceIndex || portfolioValuation.totalTrend <= 0) return;
+    const snapKey = `${gameType}:${portfolioValuation.totalTrend}:${portfolioValuation.totalOwnedUnique}`;
+    if (lastSavedSnapKeyRef.current === snapKey) return;
+
+    const { next, changed } = mergeAndSavePortfolioSnapshot(gameType, portfolioHistory, portfolioValuation);
+    lastSavedSnapKeyRef.current = snapKey;
+    if (changed) {
+      setPortfolioHistory(next);
+      if (user) {
+        updateProfileFields({ [`portfolioHistory.${gameType}`]: next });
+      }
+    }
+  }, [gameType, isInventoryLoading, priceIndex, portfolioValuation, portfolioHistory, user]);
 
   const [activeCelebration, setActiveCelebration] = useState<CelebrationPayload | null>(null);
   const [celebrationsEnabled, setCelebrationsEnabled] = useState<boolean>(() => {
@@ -11924,6 +12135,9 @@ export default function TrackerApp() {
               onOpenSet={openSetDirectly}
               onOpenStats={() => handleTabChange('stats')}
               onOpenAchievements={() => handleTabChange('achievements_shortcut')}
+              portfolioValuation={portfolioValuation}
+              portfolioHistory={portfolioHistory}
+              priceUpdatedAt={priceIndex?.updatedAt}
             />
           </div>
         )}
@@ -13969,6 +14183,8 @@ export default function TrackerApp() {
                 onViewStateChange={(subTab, scopeId) => setStatsViewState({ subTab, scopeId })}
                 activeDragonAura={dragonPrefs.activeDragonAura}
                 equippedTitle={dragonPrefs.equippedTitle}
+                priceIndex={priceIndex}
+                portfolioHistory={portfolioHistory}
               />
             </Suspense>
           </motion.div>
@@ -15025,6 +15241,101 @@ export default function TrackerApp() {
                       <Plus size={20} />
                     </button>
                   </div>
+
+                  {/* Cardmarket EUR Price & Direct Link Card */}
+                  {(() => {
+                    const targetCard = cardToRender || selectedCard;
+                    const cmPrice = lookupCardmarketPrice(targetCard, priceIndex);
+                    const cmUrl = getCardmarketSearchUrl(targetCard);
+                    const ownedQty = exactInventoryMap.get(selectedVariationId || selectedCard.id) || 0;
+
+                    return (
+                      <div className="bg-gradient-to-br from-[#131d19]/95 to-[#16161a]/95 backdrop-blur-xl rounded-2xl p-3.5 border border-emerald-500/25 w-full relative z-10 text-left space-y-2.5 shadow-xl">
+                        <div className="flex items-center justify-between gap-2">
+                          <span className="text-[9px] font-black text-emerald-300 uppercase tracking-[0.18em] flex items-center gap-1.5">
+                            <TrendingUp size={11} />
+                            <span>CARDMARKET · EUR</span>
+                          </span>
+                          {cmPrice && cmPrice.delta30Pct !== null && cmPrice.delta30Pct !== 0 && (
+                            <span
+                              className={`text-[9px] font-black px-2 py-0.5 rounded-full border ${
+                                cmPrice.delta30Pct > 0
+                                  ? 'bg-emerald-500/15 text-emerald-300 border-emerald-500/30'
+                                  : 'bg-rose-500/15 text-rose-300 border-rose-500/30'
+                              }`}
+                            >
+                              30d: {cmPrice.delta30Pct > 0 ? '+' : ''}{cmPrice.delta30Pct}%
+                            </span>
+                          )}
+                        </div>
+
+                        {cmPrice ? (
+                          <>
+                            <div className="flex items-baseline justify-between gap-2">
+                              <div>
+                                <p className="text-[9px] font-bold text-gray-400 uppercase">
+                                  {lang === 'es' ? 'Tendencia' : 'Trend'}
+                                </p>
+                                <p className="text-xl font-black text-white italic leading-tight">
+                                  {formatEur(cmPrice.trend, lang)}
+                                </p>
+                              </div>
+                              {ownedQty > 1 && (
+                                <div className="text-right">
+                                  <p className="text-[9px] font-bold text-gray-400 uppercase">
+                                    {lang === 'es' ? `Tus ${ownedQty} copias` : `Your ${ownedQty} copies`}
+                                  </p>
+                                  <p className="text-sm font-black text-emerald-300 leading-tight">
+                                    {formatEur(cmPrice.trend * ownedQty, lang)}
+                                  </p>
+                                </div>
+                              )}
+                            </div>
+
+                            <div className="grid grid-cols-3 gap-1.5 bg-black/40 rounded-xl p-2 border border-white/5 text-center">
+                              <div>
+                                <span className="block text-[8px] font-bold text-gray-500 uppercase">
+                                  {lang === 'es' ? 'Mínimo' : 'Low'}
+                                </span>
+                                <span className="text-[11px] font-black text-gray-200">
+                                  {formatEur(cmPrice.low, lang)}
+                                </span>
+                              </div>
+                              <div className="border-x border-white/5">
+                                <span className="block text-[8px] font-bold text-gray-500 uppercase">7d</span>
+                                <span className="text-[11px] font-black text-gray-200">
+                                  {formatEur(cmPrice.avg7, lang)}
+                                </span>
+                              </div>
+                              <div>
+                                <span className="block text-[8px] font-bold text-gray-500 uppercase">30d</span>
+                                <span className="text-[11px] font-black text-gray-200">
+                                  {formatEur(cmPrice.avg30, lang)}
+                                </span>
+                              </div>
+                            </div>
+                          </>
+                        ) : (
+                          <p className="text-[11px] text-gray-400">
+                            {lang === 'es'
+                              ? 'Sin precio de referencia en la guía diaria para esta versión.'
+                              : 'No daily guide price listed for this print yet.'}
+                          </p>
+                        )}
+
+                        <a
+                          href={cmUrl}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          onClick={(e) => e.stopPropagation()}
+                          className="w-full py-2 px-3 rounded-xl bg-emerald-500/15 hover:bg-emerald-500/25 border border-emerald-400/30 text-emerald-200 font-black text-[10px] uppercase tracking-wider flex items-center justify-center gap-1.5 transition-all"
+                        >
+                          <span>{lang === 'es' ? 'Ver en Cardmarket' : 'View on Cardmarket'}</span>
+                          <ExternalLink size={12} />
+                        </a>
+                      </div>
+                    );
+                  })()}
 
                   {(() => {
                     const currentWantsLists = wantsLists.filter(l => l.gameType === gameType || (!l.gameType && gameType === 'masters'));

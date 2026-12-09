@@ -1,0 +1,37 @@
+name: Sync Cardmarket Daily Prices
+
+on:
+  schedule:
+    # Runs daily at 04:30 UTC (after Cardmarket's nightly Price Guide snapshot)
+    - cron: '30 4 * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  sync-prices:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js 22
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+
+      - name: Fetch Cardmarket public Dragon Ball Super price guide
+        run: node scripts/sync-cardmarket-prices.mjs
+
+      - name: Commit and push updated prices if changed
+        run: |
+          if git diff --quiet public/prices/cm-prices.json; then
+            echo "No price changes detected."
+            exit 0
+          fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add public/prices/cm-prices.json
+          git commit -m "chore(prices): daily Cardmarket EUR price guide sync"
+          git push
