@@ -204,18 +204,18 @@ export const QuickFilterBar: React.FC<QuickFilterBarProps> = ({
   }
 
   return (
-    <div className="space-y-2 w-full max-w-full">
-      {/* Responsive container: 2 clean wrapped rows on mobile so NOTHING overflows, 1 fluid row on wide screens */}
-      <div className="flex flex-col gap-2 lg:flex-row lg:items-center lg:flex-wrap">
-        {/* Ownership segmented control: full-width 4 equal columns on mobile */}
-        <div className="grid grid-cols-4 sm:inline-flex items-center bg-[#1E1E1E] border border-white/5 rounded-xl p-1 w-full sm:w-auto">
+    <div className={activeChips.length > 0 ? 'space-y-2 w-full max-w-full' : 'hidden md:block w-full max-w-full'}>
+      {/* Full quick-filter toolbar: visible on tablet/desktop (md+), hidden on mobile to prioritize cards */}
+      <div className="hidden md:flex md:items-center md:flex-wrap gap-2">
+        {/* Ownership segmented control */}
+        <div className="inline-flex items-center bg-[#1E1E1E] border border-white/5 rounded-xl p-1">
           {ownedOptions.map((opt) => {
             const active = filters.owned === opt.id;
             return (
               <button
                 key={opt.id}
                 onClick={() => setFilters((prev) => ({ ...prev, owned: opt.id }))}
-                className={`px-1.5 sm:px-2.5 py-1.5 rounded-lg text-[10px] font-black uppercase tracking-tight sm:tracking-wider transition-all text-center truncate ${
+                className={`px-2.5 py-1.5 rounded-lg text-[10px] font-black uppercase tracking-wider transition-all text-center whitespace-nowrap ${
                   active
                     ? 'bg-orange-500 text-white shadow-sm'
                     : 'text-gray-400 hover:text-white'
@@ -227,99 +227,96 @@ export const QuickFilterBar: React.FC<QuickFilterBarProps> = ({
           })}
         </div>
 
-        {/* Secondary controls: wrap cleanly inside the container on every viewport width */}
-        <div className="flex flex-wrap items-center gap-2 w-full lg:w-auto lg:flex-1">
-          {/* Variants / Alt-Art segmented control */}
-          {showAltControls && (
-            <div className="inline-flex items-center bg-[#1E1E1E] border border-white/5 rounded-xl p-1">
-              {altOptions.map((opt) => {
-                const active = altMode === opt.id;
-                return (
-                  <button
-                    key={opt.id}
-                    onClick={() => setAltMode(opt.id)}
-                    className={`px-2 py-1.5 rounded-lg text-[10px] font-black uppercase tracking-tight sm:tracking-wider transition-all whitespace-nowrap flex items-center gap-1 ${
-                      active
-                        ? opt.id === 'only-alts'
-                          ? 'bg-amber-500/20 text-amber-400 border border-amber-500/30'
-                          : 'bg-white/15 text-white'
-                        : 'text-gray-400 hover:text-white'
-                    }`}
-                  >
-                    {opt.id === 'only-alts' && <Sparkles size={10} />}
-                    {opt.label}
-                  </button>
-                );
-              })}
-            </div>
-          )}
-
-          {/* Quick Color dots */}
-          {availableColors.length > 0 && (
-            <div className="inline-flex items-center flex-wrap gap-1 bg-[#1E1E1E] border border-white/5 rounded-xl px-2 py-1">
-              {availableColors.map((color) => {
-                const selected = filters.colors.includes(color);
-                const style = COLOR_DOT_STYLES[color] || { dot: 'bg-gray-500', ring: 'border-white/40 bg-white/10 text-white' };
-                const label = colorNames?.[color] || color;
-                return (
-                  <button
-                    key={color}
-                    onClick={() => toggleColor(color)}
-                    title={label}
-                    aria-label={label}
-                    className={`w-6 h-6 rounded-lg flex items-center justify-center border transition-all active:scale-90 ${
-                      selected
-                        ? `${style.ring} scale-105 shadow-sm`
-                        : 'border-transparent hover:bg-white/5 opacity-75 hover:opacity-100'
-                    }`}
-                  >
-                    <span className={`w-3 h-3 rounded-full ${style.dot} ${selected ? 'ring-2 ring-white/80' : ''}`} />
-                  </button>
-                );
-              })}
-            </div>
-          )}
-
-          {/* Quick Sort selector */}
-          <div className="inline-flex items-center gap-1 bg-[#1E1E1E] border border-white/5 rounded-xl px-2.5 py-1.5 ml-auto">
-            <ArrowUpDown size={12} className="text-gray-500 shrink-0" />
-            <select
-              value={sortBy}
-              onChange={(e) => setSortBy(e.target.value as SortByMode)}
-              aria-label={lang === 'es' ? 'Ordenar por' : 'Sort by'}
-              className="bg-transparent text-[10px] font-black uppercase tracking-wider text-gray-300 outline-none cursor-pointer pr-0.5"
-            >
-              {sortOptions.map((opt) => (
-                <option key={opt.id} value={opt.id} className="bg-[#1E1E1E] text-white">
+        {/* Variants / Alt-Art segmented control */}
+        {showAltControls && (
+          <div className="inline-flex items-center bg-[#1E1E1E] border border-white/5 rounded-xl p-1">
+            {altOptions.map((opt) => {
+              const active = altMode === opt.id;
+              return (
+                <button
+                  key={opt.id}
+                  onClick={() => setAltMode(opt.id)}
+                  className={`px-2 py-1.5 rounded-lg text-[10px] font-black uppercase tracking-wider transition-all whitespace-nowrap flex items-center gap-1 ${
+                    active
+                      ? opt.id === 'only-alts'
+                        ? 'bg-amber-500/20 text-amber-400 border border-amber-500/30'
+                        : 'bg-white/15 text-white'
+                      : 'text-gray-400 hover:text-white'
+                  }`}
+                >
+                  {opt.id === 'only-alts' && <Sparkles size={10} />}
                   {opt.label}
-                </option>
-              ))}
-            </select>
+                </button>
+              );
+            })}
           </div>
+        )}
+
+        {/* Quick Color dots */}
+        {availableColors.length > 0 && (
+          <div className="inline-flex items-center flex-wrap gap-1 bg-[#1E1E1E] border border-white/5 rounded-xl px-2 py-1">
+            {availableColors.map((color) => {
+              const selected = filters.colors.includes(color);
+              const style = COLOR_DOT_STYLES[color] || { dot: 'bg-gray-500', ring: 'border-white/40 bg-white/10 text-white' };
+              const label = colorNames?.[color] || color;
+              return (
+                <button
+                  key={color}
+                  onClick={() => toggleColor(color)}
+                  title={label}
+                  aria-label={label}
+                  className={`w-6 h-6 rounded-lg flex items-center justify-center border transition-all active:scale-90 ${
+                    selected
+                      ? `${style.ring} scale-105 shadow-sm`
+                      : 'border-transparent hover:bg-white/5 opacity-75 hover:opacity-100'
+                  }`}
+                >
+                  <span className={`w-3 h-3 rounded-full ${style.dot} ${selected ? 'ring-2 ring-white/80' : ''}`} />
+                </button>
+              );
+            })}
+          </div>
+        )}
+
+        {/* Quick Sort selector */}
+        <div className="inline-flex items-center gap-1 bg-[#1E1E1E] border border-white/5 rounded-xl px-2.5 py-1.5 ml-auto">
+          <ArrowUpDown size={12} className="text-gray-500 shrink-0" />
+          <select
+            value={sortBy}
+            onChange={(e) => setSortBy(e.target.value as SortByMode)}
+            aria-label={lang === 'es' ? 'Ordenar por' : 'Sort by'}
+            className="bg-transparent text-[10px] font-black uppercase tracking-wider text-gray-300 outline-none cursor-pointer pr-0.5"
+          >
+            {sortOptions.map((opt) => (
+              <option key={opt.id} value={opt.id} className="bg-[#1E1E1E] text-white">
+                {opt.label}
+              </option>
+            ))}
+          </select>
         </div>
       </div>
 
-      {/* Active filter chips + live counter (only rendered when filters are active, wraps cleanly inside container) */}
+      {/* Active filter chips + live counter (visible on ALL viewports ONLY when filters are active) */}
       {activeChips.length > 0 && (
         <div className="flex flex-wrap items-center gap-1.5 px-0.5">
-          <span className="text-[10px] font-black uppercase tracking-wider text-gray-500 mr-1">
+          <span className="text-[10px] font-black uppercase tracking-wider text-gray-500 mr-0.5">
             {totalInScope !== undefined
-              ? (lang === 'es' ? `${visibleCount} de ${totalInScope}` : `${visibleCount} of ${totalInScope}`)
-              : (lang === 'es' ? `${visibleCount} resultados` : `${visibleCount} results`)}
+              ? (lang === 'es' ? `${visibleCount}/${totalInScope}` : `${visibleCount}/${totalInScope}`)
+              : (lang === 'es' ? `${visibleCount} res.` : `${visibleCount} res.`)}
           </span>
           {activeChips.map((chip) => (
             <button
               key={chip.key}
               onClick={chip.onRemove}
-              className="inline-flex items-center gap-1 max-w-full px-2.5 py-1 rounded-full bg-orange-500/10 border border-orange-500/25 text-orange-400 hover:bg-orange-500/20 text-[10px] font-black uppercase tracking-wider transition-colors"
+              className="inline-flex items-center gap-1 max-w-full px-2 py-0.5 rounded-full bg-orange-500/10 border border-orange-500/25 text-orange-400 hover:bg-orange-500/20 text-[10px] font-black uppercase tracking-wider transition-colors"
             >
-              <span className="truncate max-w-[160px]">{chip.label}</span>
-              <X size={11} className="shrink-0" />
+              <span className="truncate max-w-[140px]">{chip.label}</span>
+              <X size={10} className="shrink-0" />
             </button>
           ))}
           <button
             onClick={onClearAll}
-            className="text-[10px] font-black uppercase tracking-wider text-gray-400 hover:text-white px-2 py-1 rounded-full hover:bg-white/5 transition-colors ml-auto"
+            className="text-[10px] font-black uppercase tracking-wider text-gray-400 hover:text-white px-2 py-0.5 rounded-full hover:bg-white/5 transition-colors ml-auto"
           >
             {lang === 'es' ? 'Limpiar' : 'Clear'}
           </button>

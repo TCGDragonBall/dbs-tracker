@@ -12701,7 +12701,7 @@ export default function TrackerApp() {
               const hasSetCrumb = filters.expansion !== 'Todos';
 
               return (
-                <nav aria-label="Breadcrumb" className="flex flex-wrap items-center gap-x-1.5 gap-y-1 text-[10px] font-black uppercase tracking-wider px-1 pt-1">
+                <nav aria-label="Breadcrumb" className={`${hasSetCrumb ? 'hidden md:flex' : 'flex'} flex-wrap items-center gap-x-1.5 gap-y-1 text-[10px] font-black uppercase tracking-wider px-1 pt-1`}>
                   <button
                     onClick={() => {
                       setFilters(prev => ({ ...prev, expansion: 'Todos' }));
@@ -13179,79 +13179,93 @@ export default function TrackerApp() {
                         })())}
                       </div>
             ) : (
-              <div className="space-y-4">
-                <div className="bg-[#1E1E1E] p-3.5 sm:p-4 rounded-2xl border border-white/5 shadow-xl space-y-3">
-                  <div className="flex flex-col sm:flex-row sm:justify-between sm:items-center gap-3">
-                    <div className="text-left min-w-0 flex-1">
-                      <div className="flex items-center justify-between sm:justify-start gap-2 mb-1">
-                        <p className="text-[10px] font-black text-gray-500 uppercase tracking-widest leading-none">{t.currentSet}</p>
+              <div className="space-y-3">
+                <div className="bg-[#1E1E1E] rounded-2xl border border-white/5 shadow-xl overflow-hidden">
+                  <div className="px-3.5 pt-3 pb-2.5 space-y-2">
+                    <div className="flex items-center justify-between gap-2">
+                      <button
+                        onClick={() => setIsExpansionSheetOpen(true)}
+                        className="text-left min-w-0 flex-1 group flex items-center gap-1.5"
+                        title={t.changeCollection}
+                      >
+                        <h3 className="font-black text-sm text-white group-hover:text-orange-400 transition-colors leading-tight uppercase italic truncate">
+                          {getExpansionName(filters.expansion)}
+                        </h3>
+                        <ChevronDown size={15} className="text-gray-500 group-hover:text-orange-400 shrink-0 transition-colors" />
+                      </button>
+
+                      <div className="flex items-center gap-1.5 shrink-0">
+                        <button
+                          onClick={() => setViewMode(prev => prev === 'grid' ? 'list' : 'grid')}
+                          className="p-2 bg-white/5 text-gray-400 rounded-xl border border-white/5 hover:bg-orange-500/10 hover:text-orange-500 transition-all"
+                          title={viewMode === 'grid' ? (lang === 'es' ? 'Vista lista' : 'List view') : (lang === 'es' ? 'Vista cuadrícula' : 'Grid view')}
+                        >
+                          {viewMode === 'grid' ? <List size={16} /> : <LayoutGrid size={16} />}
+                        </button>
+                        <button
+                          onClick={() => {
+                            if (isMultiSelectMode) {
+                              setIsMultiSelectMode(false);
+                              setSelectedCardIds(new Set());
+                            } else {
+                              setIsMultiSelectMode(true);
+                            }
+                          }}
+                          className={`p-2 rounded-xl border transition-all ${
+                            isMultiSelectMode
+                              ? 'bg-orange-500 text-white border-orange-400 shadow-lg shadow-orange-500/20'
+                              : 'bg-white/5 text-gray-400 border-white/5 hover:bg-orange-500/10 hover:text-orange-500'
+                          }`}
+                          title={lang === 'es' ? 'Selección múltiple' : 'Multi-select'}
+                        >
+                          <CheckSquare size={16} />
+                        </button>
+                        <button 
+                          onClick={() => setIsFilterSheetOpen(true)}
+                          className={`relative p-2 rounded-xl border transition-all ${
+                            activeFilterBadgeCount > 0
+                              ? 'bg-orange-500/15 text-orange-400 border-orange-500/40'
+                              : 'bg-white/5 text-gray-400 border-white/5 hover:bg-orange-500/10 hover:text-orange-500'
+                          }`}
+                          title={t.filters}
+                        >
+                          <Filter size={16} />
+                          {activeFilterBadgeCount > 0 && (
+                            <span className="absolute -top-1.5 -right-1 min-w-[16px] h-[16px] px-1 rounded-full bg-orange-500 text-white text-[9px] font-black flex items-center justify-center shadow-md border border-[#1E1E1E]">
+                              {activeFilterBadgeCount}
+                            </span>
+                          )}
+                        </button>
+                      </div>
+                    </div>
+
+                    <div className="flex items-center justify-between gap-2">
+                      <div className="flex items-center gap-1.5 min-w-0">
                         {currentSetHeaderStats && (
-                          <span className="text-[10px] font-black text-orange-400 bg-orange-500/10 border border-orange-500/20 px-1.5 py-0.5 rounded-md leading-none shrink-0">
+                          <span className="text-[10px] font-black text-orange-400 bg-orange-500/10 border border-orange-500/20 px-2 py-0.5 rounded-md leading-none shrink-0">
                             {currentSetHeaderStats.owned}/{currentSetHeaderStats.total} · {currentSetHeaderStats.pct}%
                           </span>
                         )}
+                        <span className="text-[10px] font-bold text-gray-500 uppercase tracking-wider truncate">
+                          {filteredCards.length} {lang === 'es' ? (filteredCards.length === 1 ? 'carta' : 'cartas') : (filteredCards.length === 1 ? 'card' : 'cards')}
+                        </span>
                       </div>
-                      <h3 className="font-black text-sm text-white leading-tight uppercase italic truncate">{getExpansionName(filters.expansion)}</h3>
-                    </div>
-                    
-                    <div className="grid grid-cols-4 sm:flex items-center gap-1.5 w-full sm:w-auto shrink-0">
+
                       <button
-                        onClick={() => setViewMode(prev => prev === 'grid' ? 'list' : 'grid')}
-                        className="py-2 sm:p-2.5 bg-white/5 text-gray-400 rounded-xl sm:rounded-full border border-white/5 hover:bg-orange-500/10 hover:text-orange-500 transition-all flex items-center justify-center gap-1.5"
-                        title={viewMode === 'grid' ? (lang === 'es' ? 'Vista lista' : 'List view') : (lang === 'es' ? 'Vista cuadrícula' : 'Grid view')}
-                      >
-                        {viewMode === 'grid' ? <List size={16} /> : <LayoutGrid size={16} />}
-                        <span className="sm:hidden text-[9px] font-black uppercase tracking-tight">{viewMode === 'grid' ? (lang === 'es' ? 'Lista' : 'List') : 'Grid'}</span>
-                      </button>
-                      <button
-                        onClick={() => {
-                          if (isMultiSelectMode) {
-                            setIsMultiSelectMode(false);
-                            setSelectedCardIds(new Set());
-                          } else {
-                            setIsMultiSelectMode(true);
-                          }
-                        }}
-                        className={`py-2 sm:p-2.5 rounded-xl sm:rounded-full border transition-all flex items-center justify-center gap-1.5 ${
-                          isMultiSelectMode
-                            ? 'bg-orange-500 text-white border-orange-400 shadow-lg shadow-orange-500/20'
-                            : 'bg-white/5 text-gray-400 border-white/5 hover:bg-orange-500/10 hover:text-orange-500'
+                        onClick={() => setFilters(prev => ({ ...prev, owned: prev.owned === 'not-owned' ? 'all' : 'not-owned' }))}
+                        className={`px-2.5 py-1 rounded-lg text-[10px] font-black uppercase tracking-wider border transition-all shrink-0 ${
+                          filters.owned === 'not-owned'
+                            ? 'bg-orange-500 text-white border-orange-400 shadow-sm shadow-orange-500/20'
+                            : 'bg-white/5 text-gray-400 border-white/10 hover:text-white hover:bg-white/10'
                         }`}
-                        title={lang === 'es' ? 'Selección múltiple' : 'Multi-select'}
                       >
-                        <CheckSquare size={16} />
-                        <span className="sm:hidden text-[9px] font-black uppercase tracking-tight">{lang === 'es' ? 'Selec.' : 'Select'}</span>
-                      </button>
-                      <button 
-                        onClick={() => setIsExpansionSheetOpen(true)}
-                        className="py-2 sm:p-2.5 bg-white/5 text-gray-400 rounded-xl sm:rounded-full border border-white/5 hover:bg-orange-500/10 hover:text-orange-500 transition-all flex items-center justify-center gap-1.5"
-                        title={t.changeCollection}
-                      >
-                        <Layers size={16} />
-                        <span className="sm:hidden text-[9px] font-black uppercase tracking-tight">Set</span>
-                      </button>
-                      <button 
-                        onClick={() => setIsFilterSheetOpen(true)}
-                        className={`relative py-2 sm:p-2.5 rounded-xl sm:rounded-full border transition-all flex items-center justify-center gap-1.5 ${
-                          activeFilterBadgeCount > 0
-                            ? 'bg-orange-500/15 text-orange-400 border-orange-500/40'
-                            : 'bg-white/5 text-gray-400 border-white/5 hover:bg-orange-500/10 hover:text-orange-500'
-                        }`}
-                        title={t.filters}
-                      >
-                        <Filter size={16} />
-                        <span className="sm:hidden text-[9px] font-black uppercase tracking-tight">{lang === 'es' ? 'Filtros' : 'Filters'}</span>
-                        {activeFilterBadgeCount > 0 && (
-                          <span className="absolute -top-1.5 -right-1 min-w-[17px] h-[17px] px-1 rounded-full bg-orange-500 text-white text-[9px] font-black flex items-center justify-center shadow-md border border-[#1E1E1E]">
-                            {activeFilterBadgeCount}
-                          </span>
-                        )}
+                        {lang === 'es' ? 'Solo faltan' : 'Missing only'}
                       </button>
                     </div>
                   </div>
 
                   {currentSetHeaderStats && (
-                    <div className="w-full h-1.5 bg-black/40 rounded-full overflow-hidden border border-white/5">
+                    <div className="w-full h-1 bg-black/40 overflow-hidden">
                       <div
                         className="h-full bg-gradient-to-r from-orange-500 to-amber-400 transition-all duration-500"
                         style={{ width: `${currentSetHeaderStats.pct}%` }}
@@ -14148,35 +14162,35 @@ export default function TrackerApp() {
         </AnimatePresence>
 
         {activeTab === 'search' && (
-          <div className="space-y-3.5">
-            <div className="flex flex-col sm:flex-row sm:items-center gap-2 pt-2">
-              <div className="relative flex-1 min-w-0 w-full">
-                <input 
-                  type="text"
-                  placeholder={t.searchPlaceholder}
-                  value={searchQuery}
-                  onChange={(e) => setSearchQuery(e.target.value)}
-                  autoFocus
-                  className="w-full bg-[#1E1E1E] border border-white/10 rounded-2xl pl-11 pr-10 py-3.5 text-sm sm:text-base text-white focus:ring-2 focus:ring-orange-500 outline-none transition-all placeholder:text-gray-500"
-                />
-                <Search size={19} className="absolute left-3.5 top-1/2 -translate-y-1/2 text-gray-500" />
-                {searchQuery && (
-                  <button 
-                    onClick={() => setSearchQuery('')}
-                    className="absolute right-3.5 top-1/2 -translate-y-1/2 text-gray-500 hover:text-white transition-colors"
-                  >
-                    <X size={18} />
-                  </button>
-                )}
-              </div>
-              <div className="grid grid-cols-4 sm:flex items-center gap-1.5 sm:gap-2 w-full sm:w-auto shrink-0">
+          <div className="space-y-3">
+            <div className="space-y-2 pt-1">
+              <div className="flex items-center gap-1.5 sm:gap-2">
+                <div className="relative flex-1 min-w-0">
+                  <input 
+                    type="text"
+                    placeholder={t.searchPlaceholder}
+                    value={searchQuery}
+                    onChange={(e) => setSearchQuery(e.target.value)}
+                    autoFocus
+                    className="w-full bg-[#1E1E1E] border border-white/10 rounded-2xl pl-10 pr-9 py-3 text-sm sm:text-base text-white focus:ring-2 focus:ring-orange-500 outline-none transition-all placeholder:text-gray-500"
+                  />
+                  <Search size={18} className="absolute left-3.5 top-1/2 -translate-y-1/2 text-gray-500" />
+                  {searchQuery && (
+                    <button 
+                      onClick={() => setSearchQuery('')}
+                      className="absolute right-3 top-1/2 -translate-y-1/2 text-gray-500 hover:text-white transition-colors"
+                    >
+                      <X size={16} />
+                    </button>
+                  )}
+                </div>
+
                 <button
                   onClick={() => setViewMode(prev => prev === 'grid' ? 'list' : 'grid')}
-                  className="py-2.5 sm:p-3.5 bg-[#1E1E1E] text-gray-400 rounded-xl sm:rounded-2xl border border-white/10 hover:bg-orange-500/10 hover:text-orange-500 transition-all flex items-center justify-center gap-1.5"
+                  className="p-3 bg-[#1E1E1E] text-gray-400 rounded-2xl border border-white/10 hover:bg-orange-500/10 hover:text-orange-500 transition-all shrink-0"
                   title={viewMode === 'grid' ? (lang === 'es' ? 'Vista lista' : 'List view') : (lang === 'es' ? 'Vista cuadrícula' : 'Grid view')}
                 >
-                  {viewMode === 'grid' ? <List size={17} /> : <LayoutGrid size={17} />}
-                  <span className="sm:hidden text-[9px] font-black uppercase tracking-tight">{viewMode === 'grid' ? (lang === 'es' ? 'Lista' : 'List') : 'Grid'}</span>
+                  {viewMode === 'grid' ? <List size={18} /> : <LayoutGrid size={18} />}
                 </button>
                 <button
                   onClick={() => {
@@ -14187,44 +14201,72 @@ export default function TrackerApp() {
                       setIsMultiSelectMode(true);
                     }
                   }}
-                  className={`py-2.5 sm:p-3.5 rounded-xl sm:rounded-2xl border transition-all flex items-center justify-center gap-1.5 ${
+                  className={`p-3 rounded-2xl border transition-all shrink-0 ${
                     isMultiSelectMode
                       ? 'bg-orange-500 text-white border-orange-400 shadow-lg shadow-orange-500/20'
                       : 'bg-[#1E1E1E] text-gray-400 border-white/10 hover:bg-orange-500/10 hover:text-orange-500'
                   }`}
                   title={lang === 'es' ? 'Selección múltiple' : 'Multi-select'}
                 >
-                  <CheckSquare size={17} />
-                  <span className="sm:hidden text-[9px] font-black uppercase tracking-tight">{lang === 'es' ? 'Selec.' : 'Select'}</span>
+                  <CheckSquare size={18} />
                 </button>
                 <button 
                   onClick={() => setIsExpansionSheetOpen(true)}
-                  className={`py-2.5 sm:p-3.5 rounded-xl sm:rounded-2xl border transition-all flex items-center justify-center gap-1.5 ${
+                  className={`hidden md:flex p-3 rounded-2xl border transition-all shrink-0 ${
                     searchFilters.expansion !== 'Todos'
                       ? 'bg-orange-500/15 text-orange-400 border-orange-500/40'
                       : 'bg-[#1E1E1E] text-gray-400 border-white/10 hover:bg-orange-500/10 hover:text-orange-500'
                   }`}
                   title={t.changeCollection}
                 >
-                  <Layers size={17} />
-                  <span className="sm:hidden text-[9px] font-black uppercase tracking-tight">Set</span>
+                  <Layers size={18} />
                 </button>
                 <button 
                   onClick={() => setIsFilterSheetOpen(true)}
-                  className={`relative py-2.5 sm:p-3.5 rounded-xl sm:rounded-2xl border transition-all flex items-center justify-center gap-1.5 ${
+                  className={`relative p-3 rounded-2xl border transition-all shrink-0 ${
                     activeFilterBadgeCount > 0
                       ? 'bg-orange-500/15 text-orange-400 border-orange-500/40'
                       : 'bg-[#1E1E1E] text-gray-400 border-white/10 hover:bg-orange-500/10 hover:text-orange-500'
                   }`}
                   title={t.filters}
                 >
-                  <Filter size={17} />
-                  <span className="sm:hidden text-[9px] font-black uppercase tracking-tight">{lang === 'es' ? 'Filtros' : 'Filters'}</span>
+                  <Filter size={18} />
                   {activeFilterBadgeCount > 0 && (
-                    <span className="absolute -top-1.5 -right-1 min-w-[17px] h-[17px] px-1 rounded-full bg-orange-500 text-white text-[9px] font-black flex items-center justify-center shadow-md border border-[#121212]">
+                    <span className="absolute -top-1 -right-1 min-w-[17px] h-[17px] px-1 rounded-full bg-orange-500 text-white text-[9px] font-black flex items-center justify-center shadow-md border border-[#121212]">
                       {activeFilterBadgeCount}
                     </span>
                   )}
+                </button>
+              </div>
+
+              {/* Compact mobile-only helper row: Set selector + 1-tap Solo faltan */}
+              <div className="flex md:hidden items-center justify-between gap-2">
+                <button
+                  onClick={() => setIsExpansionSheetOpen(true)}
+                  className={`flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl border text-[10px] font-black uppercase tracking-wider min-w-0 max-w-[62%] transition-all ${
+                    searchFilters.expansion !== 'Todos'
+                      ? 'bg-orange-500/15 text-orange-400 border-orange-500/35'
+                      : 'bg-[#1E1E1E] text-gray-400 border-white/10 hover:text-white'
+                  }`}
+                >
+                  <Layers size={12} className="shrink-0" />
+                  <span className="truncate">
+                    {searchFilters.expansion === 'Todos'
+                      ? (lang === 'es' ? 'Todos los sets' : 'All sets')
+                      : getExpansionName(searchFilters.expansion)}
+                  </span>
+                  <ChevronDown size={12} className="shrink-0 opacity-70" />
+                </button>
+
+                <button
+                  onClick={() => setSearchFilters(prev => ({ ...prev, owned: prev.owned === 'not-owned' ? 'all' : 'not-owned' }))}
+                  className={`px-2.5 py-1.5 rounded-xl text-[10px] font-black uppercase tracking-wider border transition-all shrink-0 ${
+                    searchFilters.owned === 'not-owned'
+                      ? 'bg-orange-500 text-white border-orange-400 shadow-sm shadow-orange-500/20'
+                      : 'bg-[#1E1E1E] text-gray-400 border-white/10 hover:text-white'
+                  }`}
+                >
+                  {lang === 'es' ? 'Solo faltan' : 'Missing only'}
                 </button>
               </div>
             </div>
