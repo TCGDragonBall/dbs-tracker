@@ -14710,845 +14710,1011 @@ export default function TrackerApp() {
         )}
       </AnimatePresence>
 
-      {/* Card Detail Modal */}
+      {/* Card Detail Modal — Wide Split Studio on Desktop, Clean Focused View on Mobile */}
       <AnimatePresence mode="wait">
-        {selectedCard && (
-          <motion.div
-            initial={{ opacity: 0 }}
-            animate={{ opacity: 1 }}
-            exit={{ opacity: 0 }}
-            className="fixed inset-0 bg-black/90 backdrop-blur-xl z-[60] overflow-y-auto"
-          >
-            <div className="min-h-screen flex items-center justify-center p-3 sm:p-6 pb-24 relative">
-              {/* Stop propagation on backdrop click to allow closing when clicking outer areas if needed */}
-              
-              {/* Top Controls - Fixed to Viewport */}
-              <div className="fixed top-3 left-3 right-3 sm:top-5 sm:left-5 sm:right-5 flex items-center justify-between z-[120] pointer-events-none">
-                {/* Top Left: Details */}
-                <button 
-                  onClick={(e) => {
-                    e.stopPropagation();
-                    setShowDetails(!showDetails);
-                  }}
-                  className={`pointer-events-auto w-9 h-9 sm:w-10 sm:h-10 flex items-center justify-center rounded-xl backdrop-blur-xl transition-all border border-white/10 ${showDetails ? 'bg-white/20 text-white' : 'bg-white/10 hover:bg-white/20 text-gray-300 hover:text-white'}`}
-                >
-                  <Info size={18} />
-                </button>
+        {selectedCard && (() => {
+          const targetCard = cardToRender || selectedCard;
+          const isHoriz = isHorizontalFormat(selectedCard);
+          const cmPrice = lookupCardmarketPrice(targetCard, priceIndex);
+          const cmUrl = getCardmarketSearchUrl(targetCard);
+          const ownedQty = exactInventoryMap.get(selectedVariationId || selectedCard.id) || 0;
+          const currentWantsLists = wantsLists.filter(
+            (l) => l.gameType === gameType || (!l.gameType && gameType === 'masters')
+          );
 
-                {/* Center: Legal Status Badge */}
-                {!showDetails && selectedCard.legalStatus && (
-                  <div 
-                    className={`pointer-events-auto px-3 py-1.5 rounded-xl font-black text-[9px] uppercase tracking-[0.2em] backdrop-blur-xl border border-white/20 shadow-2xl flex items-center gap-1.5 ${
-                      selectedCard.legalStatus === 'Banned' ? 'bg-red-500/80 text-white' :
-                      selectedCard.legalStatus === 'Banned (BO1)' ? 'bg-orange-600/80 text-white' :
-                      selectedCard.legalStatus === 'Limited' ? 'bg-blue-500/80 text-white' :
-                      'bg-yellow-400/90 text-black'
-                    }`}
-                  >
-                    <Shield size={12} className={selectedCard.legalStatus === 'Errata' ? 'text-black' : 'text-white'} />
-                    <span>
-                      {selectedCard.legalStatus === 'Banned' ? t.banned : 
-                       selectedCard.legalStatus === 'Banned (BO1)' ? t.bannedBO1 :
-                       selectedCard.legalStatus === 'Limited' ? (gameType === 'fusion' ? (lang === 'es' ? 'Restringida' : 'Restricted') : t.limited) : t.errata}
+          const expansionLabel = (() => {
+            const expId = selectedCard.expansion;
+            for (const g of currentGroups) {
+              for (const i of g.items) {
+                if (i.id === expId)
+                  return typeof i.label === 'string'
+                    ? i.label
+                    : (i.label as any)[lang] || (i.label as any).en || i.label;
+                if (i.subItems) {
+                  const s = i.subItems.find((sub) => sub.id === expId);
+                  if (s)
+                    return typeof s.label === 'string'
+                      ? s.label
+                      : (s.label as any)[lang] || (s.label as any).en || s.label;
+                }
+              }
+            }
+            return expId;
+          })();
+
+          const activePower = isFlipped && selectedCard.backPower ? selectedCard.backPower : selectedCard.power;
+          const activeCharacter = isFlipped && selectedCard.backCharacter ? selectedCard.backCharacter : selectedCard.character;
+          const activeTrait = isFlipped && selectedCard.backSpecialTrait ? selectedCard.backSpecialTrait : selectedCard.specialTrait;
+          const activeEra = isFlipped && selectedCard.backEra ? selectedCard.backEra : selectedCard.era;
+          const activeSkill = isFlipped && selectedCard.backSkill ? selectedCard.backSkill : selectedCard.skill;
+
+          const closeModal = () => {
+            setSelectedCard(null);
+            setShowDetails(false);
+            setIsFlipped(false);
+          };
+
+          const handleOpenSealedSet = (e: React.MouseEvent) => {
+            e.stopPropagation();
+            setSelectedCard(null);
+
+            let targetCat = 'coleccionismo';
+            let targetSub = 'Tournament Packs';
+            let targetExpansion = 'MASTERS_TP01';
+
+            if (selectedCard.id === 'SEALED_TP01') targetExpansion = 'MASTERS_TP01';
+            else if (selectedCard.id === 'SEALED_TP02') targetExpansion = 'MASTERS_TP02';
+            else if (selectedCard.id === 'SEALED_TP03') targetExpansion = 'MASTERS_TP03';
+            else if (selectedCard.id === 'SEALED_TP04') targetExpansion = 'MASTERS_TP04';
+            else if (selectedCard.id === 'SEALED_TP05_2018' || selectedCard.id === 'SEALED_TP05_2019') targetExpansion = 'MASTERS_TP05';
+            else if (selectedCard.id === 'SEALED_TP06') targetExpansion = 'MASTERS_TP06';
+            else if (selectedCard.id === 'SEALED_TP07') targetExpansion = 'MASTERS_TP07';
+            else if (selectedCard.id === 'SEALED_TP08') targetExpansion = 'MASTERS_TP08';
+            else if (selectedCard.id === 'SEALED_TP09') targetExpansion = 'MASTERS_TP09';
+            else if (selectedCard.id === 'SEALED_EX_TP') targetExpansion = 'MASTERS_EX_TP';
+            else if (selectedCard.id === 'SEALED_EVENT_PACK_01') { targetExpansion = 'EP01'; targetSub = 'Eventos especiales'; }
+            else if (selectedCard.id === 'SEALED_EVENT_PACK_02') targetExpansion = 'EP02';
+            else if (selectedCard.id === 'SEALED_EVENT_PACK_03') targetExpansion = 'EP03';
+            else if (selectedCard.id === 'SEALED_EVENT_PACK_04') { targetExpansion = 'EP04'; targetSub = 'Eventos especiales'; }
+            else if (selectedCard.id === 'SEALED_EVENT_PACK_05') { targetExpansion = 'EP05'; targetSub = 'Eventos especiales'; }
+            else if (selectedCard.id === 'SEALED_CHAMPIONSHIP_2018') targetExpansion = 'MASTERS_CHAMPIONSHIP_2018';
+            else if (selectedCard.id === 'SEALED_CHAMPIONSHIP_2019') { targetExpansion = 'MASTERS_CHAMPIONSHIP_2019'; targetSub = 'Championship Packs'; }
+            else if (selectedCard.id === 'SEALED_CHAMPIONSHIP_2020_V1') { targetExpansion = 'MASTERS_CHAMPIONSHIP_2020_V1'; targetSub = 'Championship Packs'; }
+            else if (selectedCard.id === 'SEALED_CHAMPIONSHIP_2020_V2') { targetExpansion = 'MASTERS_CHAMPIONSHIP_2020_V2'; targetSub = 'Championship Packs'; }
+            else if (selectedCard.id === 'SEALED_EVENT_PACK_06') { targetExpansion = 'EP06'; targetSub = 'Eventos especiales'; }
+            else if (selectedCard.id === 'SEALED_EVENT_PACK_07') { targetExpansion = 'EP07'; targetSub = 'Eventos especiales'; }
+            else if (selectedCard.id === 'SEALED_TP_UW1') targetExpansion = 'MASTERS_TP_UW1';
+            else if (selectedCard.id === 'SEALED_TP_UW2') targetExpansion = 'MASTERS_TP_UW2';
+            else if (selectedCard.id === 'SEALED_TP_UW3') targetExpansion = 'MASTERS_TP_UW3';
+            else if (selectedCard.id === 'SEALED_TP_UW4') targetExpansion = 'MASTERS_TP_UW4';
+            else if (selectedCard.id === 'SEALED_TP_UW5') targetExpansion = 'MASTERS_TP_UW5';
+            else if (selectedCard.id === 'SEALED_TP_UW6') targetExpansion = 'MASTERS_TP_UW6';
+            else if (selectedCard.id === 'SEALED_TP_UW7') targetExpansion = 'MASTERS_TP_UW7';
+            else if (selectedCard.id === 'SEALED_TP_UW8') targetExpansion = 'MASTERS_TP_UW8';
+            else if (selectedCard.id === 'SEALED_ZENKAI_START_PACK') targetExpansion = 'MASTERS_ZENKAI_START_PACK';
+            else if (selectedCard.id === 'SEALED_ZENKAI_TP_V1') targetExpansion = 'MASTERS_ZENKAI_TP_V1';
+            else if (selectedCard.id === 'SEALED_ZENKAI_SERIES_PACK_V1') targetExpansion = 'MASTERS_ZENKAI_SERIES_PACK_V1';
+            else if (selectedCard.id.startsWith('SEALED_EVENT_PACK_')) {
+              targetExpansion = 'EP' + selectedCard.id.replace('SEALED_EVENT_PACK_', '');
+              targetSub = 'Eventos especiales';
+            } else if (selectedCard.id.startsWith('SEALED_CHAMPIONSHIP_')) {
+              targetExpansion = selectedCard.id.replace('SEALED_', 'MASTERS_');
+              targetSub = 'Championship Packs';
+            } else if (selectedCard.id.startsWith('SEALED_')) {
+              targetExpansion = selectedCard.id.replace('SEALED_', 'MASTERS_');
+              targetSub = 'Tournament Packs';
+            }
+
+            setCurrentCollectionCategory(targetCat);
+            setCurrentCollectionSubCategory(targetSub);
+            setFilters((prev) => ({ ...prev, expansion: targetExpansion }));
+          };
+
+          const displaySourceProduct = CARD_METADATA[selectedCard.id]?.sourceProduct || selectedCard.sourceProduct;
+          const targetSourceSetId = (() => {
+            if (!displaySourceProduct) return null;
+            const lowerSource = displaySourceProduct.toLowerCase();
+            const setEntry = Object.entries(SET_METADATA).find(
+              ([, meta]) => meta.sourceProduct.toLowerCase() === lowerSource
+            );
+            if (setEntry) {
+              const baseId = setEntry[0];
+              for (const group of currentGroups) {
+                for (const item of group.items) {
+                  if (item.id === `${baseId}_FOLDER` || item.id === baseId) {
+                    if (item.subItems) {
+                      let expectedMatch = null;
+                      if (selectedCard.id.includes('_W') || selectedCard.id.includes('_WINNER')) {
+                        expectedMatch = item.subItems.find((s) => s.label.toLowerCase().includes('winner'));
+                      } else if (selectedCard.id.includes('_A') || selectedCard.id.includes('_ALT')) {
+                        expectedMatch = item.subItems.find((s) => s.label.toLowerCase().includes('alt'));
+                      }
+                      if (!expectedMatch) {
+                        expectedMatch = item.subItems.find((s) => s.label.toLowerCase().includes('normal'));
+                      }
+                      if (expectedMatch) return expectedMatch.id;
+                    }
+                    return item.id;
+                  }
+                  if (item.subItems) {
+                    const directMatch = item.subItems.find((s) => s.id === baseId || s.id === `${baseId}_FOLDER`);
+                    if (directMatch) return directMatch.id;
+                  }
+                }
+              }
+              return baseId;
+            }
+            for (const group of currentGroups) {
+              for (const item of group.items) {
+                let labelMatch = false;
+                if (typeof item.label === 'string') {
+                  labelMatch = item.label.toLowerCase() === lowerSource || item.label.toLowerCase().includes(lowerSource);
+                } else {
+                  labelMatch = Object.values(item.label).some(
+                    (l) => (l as string).toLowerCase() === lowerSource || (l as string).toLowerCase().includes(lowerSource)
+                  );
+                }
+                if (labelMatch) {
+                  if (item.locked) return null;
+                  if (item.subItems) {
+                    const isWinner = selectedCard.id.includes('_W') || selectedCard.id.includes('_WINNER');
+                    const isAlt = selectedCard.id.includes('_A') || selectedCard.id.includes('_ALT');
+                    const sub = item.subItems.find((s) => {
+                      if (isWinner) return s.label.toLowerCase().includes('winner');
+                      if (isAlt) return s.label.toLowerCase().includes('alt');
+                      return s.label.toLowerCase().includes('normal');
+                    });
+                    if (sub) return sub.id;
+                  }
+                  return item.id;
+                }
+              }
+            }
+            return null;
+          })();
+          const isSpecialSource =
+            getCardTags(selectedCard).some((tag) =>
+              ['winner', 'tournament', 'anniversary', 'playmat', 'championship', 'sleeve', 'ultimate-battle'].includes(tag)
+            ) ||
+            selectedCard.id.includes('_PR') ||
+            selectedCard.id.includes('_RE_');
+
+          const handleOpenSourceProduct = () => {
+            if (!targetSourceSetId || !displaySourceProduct) return;
+            let parentCategoryId = '';
+            let parentLabel = '';
+            for (const group of currentGroups) {
+              for (const item of group.items) {
+                if (item.id === targetSourceSetId) {
+                  parentCategoryId = group.category;
+                  parentLabel = item.label;
+                  break;
+                } else if (item.subItems?.find((sub) => sub.id === targetSourceSetId)) {
+                  parentCategoryId = group.category;
+                  parentLabel = item.label;
+                  break;
+                }
+              }
+              if (parentCategoryId) break;
+            }
+            const targetCategory = (gameType === 'fusion' ? FUSION_CATEGORIES : MAIN_CATEGORIES).find((c) =>
+              c.categories.includes(parentCategoryId)
+            );
+            if (targetCategory) {
+              setActiveTab('collection');
+              setCurrentCollectionCategory(targetCategory.id);
+              setCurrentCollectionSubCategory(parentLabel);
+              if (['Coleccionismo', 'Store Events', 'Championship'].includes(parentCategoryId) && targetSourceSetId.includes('_FOLDER')) {
+                setTimeout(() => setFilters({ ...filters, expansion: 'Todos' }), 50);
+              } else {
+                setTimeout(() => setFilters({ ...filters, expansion: targetSourceSetId }), 50);
+              }
+              setSearchQuery('');
+              setSelectedCard(null);
+              window.scrollTo(0, 0);
+            } else {
+              setSearchQuery(displaySourceProduct);
+              handleTabChange('search');
+              setSelectedCard(null);
+              window.scrollTo(0, 0);
+            }
+          };
+
+          const cardmarketSection = (
+            <div className="bg-gradient-to-br from-[#131e1a]/95 via-[#16181c]/95 to-[#141418]/95 rounded-2xl p-4 border border-emerald-500/25 w-full text-left shadow-xl">
+              <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                <div className="space-y-1">
+                  <div className="flex items-center gap-2 flex-wrap">
+                    <span className="text-[10px] font-black text-emerald-300 uppercase tracking-[0.18em] flex items-center gap-1.5">
+                      <TrendingUp size={12} />
+                      <span>CARDMARKET · EUR</span>
+                    </span>
+                    {cmPrice && cmPrice.delta30Pct !== null && cmPrice.delta30Pct !== 0 && (
+                      <span
+                        className={`text-[10px] font-black px-2 py-0.5 rounded-full border ${
+                          cmPrice.delta30Pct > 0
+                            ? 'bg-emerald-500/15 text-emerald-300 border-emerald-500/30'
+                            : 'bg-rose-500/15 text-rose-300 border-rose-500/30'
+                        }`}
+                      >
+                        30d: {cmPrice.delta30Pct > 0 ? '+' : ''}{cmPrice.delta30Pct}%
+                      </span>
+                    )}
+                  </div>
+
+                  {cmPrice ? (
+                    <div className="flex items-baseline gap-4 flex-wrap">
+                      <div>
+                        <span className="text-[10px] font-bold text-gray-400 uppercase mr-1.5">
+                          {lang === 'es' ? 'Tendencia' : 'Trend'}
+                        </span>
+                        <span className="text-2xl font-black text-white italic leading-none">
+                          {formatEur(cmPrice.trend, lang)}
+                        </span>
+                      </div>
+                      {ownedQty > 1 && (
+                        <div className="text-xs font-bold text-emerald-300 bg-emerald-500/10 border border-emerald-500/25 px-2.5 py-0.5 rounded-lg">
+                          ×{ownedQty}: <span className="font-black">{formatEur(cmPrice.trend * ownedQty, lang)}</span>
+                        </div>
+                      )}
+                    </div>
+                  ) : (
+                    <p className="text-xs text-gray-400 pt-0.5">
+                      {lang === 'es'
+                        ? 'Sin precio de referencia en la guía diaria para esta versión.'
+                        : 'No daily guide price listed for this print yet.'}
+                    </p>
+                  )}
+                </div>
+
+                <a
+                  href={cmUrl}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  onClick={(e) => e.stopPropagation()}
+                  className="py-2.5 px-4 rounded-xl bg-emerald-500/15 hover:bg-emerald-500/25 border border-emerald-400/35 text-emerald-200 font-black text-[11px] uppercase tracking-wider flex items-center justify-center gap-1.5 transition-all shrink-0"
+                >
+                  <span>{lang === 'es' ? 'Ver en Cardmarket' : 'View on Cardmarket'}</span>
+                  <ExternalLink size={13} />
+                </a>
+              </div>
+
+              {cmPrice && (
+                <div className="grid grid-cols-3 gap-2 bg-black/40 rounded-xl p-2.5 border border-white/5 text-center mt-3">
+                  <div>
+                    <span className="block text-[9px] font-bold text-gray-500 uppercase">
+                      {lang === 'es' ? 'Mínimo (Low)' : 'Lowest'}
+                    </span>
+                    <span className="text-xs sm:text-sm font-black text-gray-100">
+                      {formatEur(cmPrice.low, lang)}
                     </span>
                   </div>
-                )}
+                  <div className="border-x border-white/10">
+                    <span className="block text-[9px] font-bold text-gray-500 uppercase">
+                      {lang === 'es' ? 'Media 7d' : '7d Avg'}
+                    </span>
+                    <span className="text-xs sm:text-sm font-black text-gray-100">
+                      {formatEur(cmPrice.avg7, lang)}
+                    </span>
+                  </div>
+                  <div>
+                    <span className="block text-[9px] font-bold text-gray-500 uppercase">
+                      {lang === 'es' ? 'Media 30d' : '30d Avg'}
+                    </span>
+                    <span className="text-xs sm:text-sm font-black text-gray-100">
+                      {formatEur(cmPrice.avg30, lang)}
+                    </span>
+                  </div>
+                </div>
+              )}
+            </div>
+          );
 
-                {/* Top Right: Flip & Close */}
-                <div className="flex gap-2 pointer-events-auto">
+          const detailsContent = (
+            <div className="space-y-4 text-left w-full">
+              {/* Card Title & Core Metadata Badges */}
+              <div className="space-y-2.5">
+                <div className="flex items-start justify-between gap-3">
+                  <h2 className="text-xl sm:text-2xl lg:text-3xl font-black tracking-tight text-white leading-tight">
+                    {selectedCard.name}
+                  </h2>
                   {selectedCard.type === 'Leader' && (
-                    <button 
+                    <button
                       onClick={(e) => {
                         e.stopPropagation();
                         setIsFlipped(!isFlipped);
                       }}
-                      className="w-9 h-9 sm:w-10 sm:h-10 flex items-center justify-center bg-white/10 hover:bg-orange-500/40 text-white rounded-xl backdrop-blur-xl transition-all border border-white/10"
+                      className="hidden lg:inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-orange-500/15 hover:bg-orange-500/25 border border-orange-500/30 text-orange-300 text-[11px] font-black uppercase shrink-0 transition-all cursor-pointer"
                     >
-                      <RefreshCw size={18} className={isFlipped ? 'rotate-180 transition-transform duration-500' : 'transition-transform duration-500'} />
+                      <RefreshCw size={13} className={isFlipped ? 'rotate-180 transition-transform duration-500' : 'transition-transform duration-500'} />
+                      <span>{isFlipped ? (lang === 'es' ? 'Cara Frontal' : 'Front Side') : (lang === 'es' ? 'Voltear Líder' : 'Flip Leader')}</span>
                     </button>
                   )}
-                  <button 
-                    onClick={() => {
-                      setSelectedCard(null);
-                      setShowDetails(false);
-                      setIsFlipped(false);
-                    }}
-                    className="w-9 h-9 sm:w-10 sm:h-10 flex items-center justify-center bg-white/10 hover:bg-red-500/40 text-white rounded-xl backdrop-blur-xl transition-all border border-white/10"
-                  >
-                    <X size={18} />
-                  </button>
+                </div>
+
+                <div className="flex flex-wrap items-center gap-2">
+                  <span className="px-2.5 py-1 rounded-lg bg-white/10 border border-white/15 text-xs font-black text-white font-mono">
+                    {selectedCard.cardNumber}
+                  </span>
+                  <span className="px-2.5 py-1 rounded-lg bg-orange-500/20 border border-orange-500/35 text-xs font-black text-orange-300 uppercase">
+                    {(targetCard.rarity || '').replace(/\*/g, '★')}
+                  </span>
+                  <span className="px-2.5 py-1 rounded-lg bg-cyan-500/15 border border-cyan-500/30 text-xs font-bold text-cyan-300">
+                    {expansionLabel}
+                  </span>
+                  <span className="px-2.5 py-1 rounded-lg bg-white/5 border border-white/10 text-xs font-bold text-gray-200">
+                    {(t as any).colorNames?.[selectedCard.color] || selectedCard.color}
+                  </span>
+                  <span className="px-2.5 py-1 rounded-lg bg-white/5 border border-white/10 text-xs font-bold text-gray-200">
+                    {(t as any).typeNames?.[selectedCard.id.includes('_SLR') ? 'Leader Rare' : selectedCard.type] ||
+                      (selectedCard.id.includes('_SLR') ? 'Leader Rare' : selectedCard.type)}
+                  </span>
                 </div>
               </div>
 
-              {/* Legal Status Badge */}{/* Navigation Arrows - Positioned relative to the scroll container or screen */}
-              <div className="flex fixed inset-x-0 top-1/2 -translate-y-1/2 px-2 sm:px-12 justify-between pointer-events-none z-[110]">
-                <button 
-                  onClick={(e) => {
-                    e.stopPropagation();
-                    handlePrevCard();
-                  }}
-                  className="p-3 sm:p-4 bg-white/10 rounded-full hover:bg-orange-500 hover:text-white transition-all text-gray-400 pointer-events-auto shadow-2xl backdrop-blur-md border border-white/5"
-                >
-                  <ChevronLeft className="w-5 h-5 sm:w-6 sm:h-6" />
-                </button>
-                <button 
-                  onClick={(e) => {
-                    e.stopPropagation();
-                    handleNextCard();
-                  }}
-                  className="p-3 sm:p-4 bg-white/10 rounded-full hover:bg-orange-500 hover:text-white transition-all text-gray-400 pointer-events-auto shadow-2xl backdrop-blur-md border border-white/5"
-                >
-                  <ChevronRight className="w-5 h-5 sm:w-6 sm:h-6" />
-                </button>
-              </div>
+              {/* Cardmarket EUR Section (always visible in right panel on desktop) */}
+              <div className="hidden lg:block">{cardmarketSection}</div>
 
-              <div className="w-full max-w-2xl px-2 sm:px-4 mx-auto relative pt-12 sm:pt-16 pb-12">
-                <motion.div 
-                  key={selectedCard.id}
-                  initial={{ opacity: 0 }}
-                  animate={{ opacity: 1 }}
-                  exit={{ opacity: 0 }}
-                  drag="x"
-                  dragConstraints={{ left: 0, right: 0 }}
-                  dragElastic={0.2}
-                  onDragEnd={(e, { offset, velocity }) => {
-                    const swipe = offset.x;
-                    const vel = velocity.x;
-                    if (swipe < -100 || vel < -500) {
-                      handleNextCard();
-                    } else if (swipe > 100 || vel > 500) {
-                      handlePrevCard();
-                    }
-                  }}
-                  className="flex flex-col items-center gap-3 sm:gap-5 cursor-grab active:cursor-grabbing w-full"
-                >
-                  <div className="bg-black/80 px-4 py-1.5 rounded-full border border-white/20 backdrop-blur-md shadow-2xl flex items-center justify-center -mb-2">
-                    <span className="text-sm font-black tracking-widest text-white/90 uppercase">
-                      {selectedCard.cardNumber} <span className="text-orange-500 mx-2">•</span> {((cardToRender || selectedCard).rarity || "").replace(/\*/g, '★')}
-                    </span>
+              {/* Combat & Energy Stats */}
+              {(activePower || selectedCard.energy || selectedCard.comboEnergy || selectedCard.comboPower) && (
+                <div className="grid grid-cols-2 sm:grid-cols-4 gap-2.5 bg-white/[0.04] p-3.5 rounded-2xl border border-white/10">
+                  {activePower && (
+                    <div>
+                      <p className="text-[10px] text-gray-400 uppercase font-black tracking-wider mb-0.5">Power</p>
+                      <p className="font-black text-white text-sm">{activePower}</p>
+                    </div>
+                  )}
+                  {selectedCard.energy && (
+                    <div>
+                      <p className="text-[10px] text-gray-400 uppercase font-black tracking-wider mb-0.5">Energy</p>
+                      {renderEnergyCost(selectedCard.energy)}
+                    </div>
+                  )}
+                  {selectedCard.comboEnergy && (
+                    <div>
+                      <p className="text-[10px] text-gray-400 uppercase font-black tracking-wider mb-0.5">C. Energy</p>
+                      <p className="font-black text-white text-sm">{selectedCard.comboEnergy}</p>
+                    </div>
+                  )}
+                  {selectedCard.comboPower && (
+                    <div>
+                      <p className="text-[10px] text-gray-400 uppercase font-black tracking-wider mb-0.5">C. Power</p>
+                      <p className="font-black text-white text-sm">{selectedCard.comboPower}</p>
+                    </div>
+                  )}
+                </div>
+              )}
+
+              {/* Character / Trait / Era */}
+              {(activeCharacter || activeTrait || activeEra) && (
+                <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 bg-white/[0.03] p-3.5 rounded-2xl border border-white/10">
+                  {activeCharacter && (
+                    <div>
+                      <p className="text-[10px] text-gray-400 uppercase font-black tracking-wider mb-0.5">Character</p>
+                      <p className="font-bold text-white text-xs sm:text-sm break-words">{activeCharacter}</p>
+                    </div>
+                  )}
+                  {activeTrait && (
+                    <div>
+                      <p className="text-[10px] text-gray-400 uppercase font-black tracking-wider mb-0.5">Trait</p>
+                      <p className="font-bold text-white text-xs sm:text-sm break-words">{activeTrait}</p>
+                    </div>
+                  )}
+                  {activeEra && (
+                    <div>
+                      <p className="text-[10px] text-gray-400 uppercase font-black tracking-wider mb-0.5">Era</p>
+                      <p className="font-bold text-white text-xs sm:text-sm break-words">{activeEra}</p>
+                    </div>
+                  )}
+                </div>
+              )}
+
+              {/* Skill Text */}
+              {activeSkill && (
+                <div className="p-4 sm:p-5 bg-white/[0.04] rounded-2xl border border-white/10">
+                  <p className="text-[10px] text-orange-400 uppercase font-black tracking-widest mb-2 leading-none">
+                    Skill
+                  </p>
+                  <div className="text-xs sm:text-[13px] text-gray-200 font-medium leading-relaxed space-y-2.5">
+                    {activeSkill.split('|').map((line, i) => (
+                      <p key={i} className="flex flex-wrap items-center gap-y-1">
+                        {renderSkillText(line.trim())}
+                      </p>
+                    ))}
                   </div>
+                </div>
+              )}
 
-                <AnimatePresence mode="wait">
-                  {!showDetails ? (
-                    <motion.div 
-                      key="full-card"
-                      initial={{ opacity: 0 }}
-                      animate={{ opacity: 1 }}
-                      exit={{ opacity: 0 }}
-                      transition={{ duration: 0.15 }}
-                      className={`w-full ${isHorizontalFormat(selectedCard) ? 'max-w-[460px] md:max-w-[600px] mt-6 sm:mt-10' : 'max-w-[260px] md:max-w-[325px]'} mx-auto`}
-                    >
-                      <ModalCard selectedCard={cardToRender || selectedCard} isFlipped={isFlipped} setIsFlipped={setIsFlipped} />
-                      {selectedCard.type === 'Sealed' && (
-                        <button
-                          onClick={(e) => {
-                            e.stopPropagation();
-                            setSelectedCard(null);
-                            
-                            // Map sealed card to its category/set
-                            let targetCat = 'coleccionismo';
-                            let targetSub = 'Tournament Packs';
-                            let targetExpansion = 'MASTERS_TP01';
-                            
-                            if (selectedCard.id === 'SEALED_TP01') {
-                              targetExpansion = 'MASTERS_TP01';
-                            } else if (selectedCard.id === 'SEALED_TP02') {
-                              targetExpansion = 'MASTERS_TP02';
-                            } else if (selectedCard.id === 'SEALED_TP03') {
-                              targetExpansion = 'MASTERS_TP03';
-                            } else if (selectedCard.id === 'SEALED_TP04') {
-                              targetExpansion = 'MASTERS_TP04';
-                            } else if (selectedCard.id === 'SEALED_TP05_2018' || selectedCard.id === 'SEALED_TP05_2019') {
-                              targetExpansion = 'MASTERS_TP05';
-                            } else if (selectedCard.id === 'SEALED_TP06') {
-                              targetExpansion = 'MASTERS_TP06';
-                            } else if (selectedCard.id === 'SEALED_TP07') {
-                              targetExpansion = 'MASTERS_TP07'; 
-                            } else if (selectedCard.id === 'SEALED_TP08') {
-                              targetExpansion = 'MASTERS_TP08'; 
-                            } else if (selectedCard.id === 'SEALED_TP09') {
-                              targetExpansion = 'MASTERS_TP09'; 
-                            } else if (selectedCard.id === 'SEALED_EX_TP') {
-                              targetExpansion = 'MASTERS_EX_TP';
-                            } else if (selectedCard.id === 'SEALED_EVENT_PACK_01') {
-                              targetExpansion = 'EP01';
-                              targetSub = 'Eventos especiales';
-                            } else if (selectedCard.id === 'SEALED_EVENT_PACK_02') {
-                              targetExpansion = 'EP02'; 
-                            } else if (selectedCard.id === 'SEALED_EVENT_PACK_03') {
-                              targetExpansion = 'EP03';
-                            } else if (selectedCard.id === 'SEALED_EVENT_PACK_04') {
-                              targetExpansion = 'EP04';
-                              targetSub = 'Eventos especiales';
-                            } else if (selectedCard.id === 'SEALED_EVENT_PACK_05') {
-                              targetExpansion = 'EP05';
-                              targetSub = 'Eventos especiales';
-                            } else if (selectedCard.id === 'SEALED_CHAMPIONSHIP_2018') {
-                              targetExpansion = 'MASTERS_CHAMPIONSHIP_2018'; 
-                            } else if (selectedCard.id === 'SEALED_CHAMPIONSHIP_2019') {
-                              targetExpansion = 'MASTERS_CHAMPIONSHIP_2019';
-                              targetSub = 'Championship Packs';
-                            } else if (selectedCard.id === 'SEALED_CHAMPIONSHIP_2020_V1') {
-                              targetExpansion = 'MASTERS_CHAMPIONSHIP_2020_V1';
-                              targetSub = 'Championship Packs';
-                            } else if (selectedCard.id === 'SEALED_CHAMPIONSHIP_2020_V2') {
-                              targetExpansion = 'MASTERS_CHAMPIONSHIP_2020_V2';
-                              targetSub = 'Championship Packs';
-                            } else if (selectedCard.id === 'SEALED_EVENT_PACK_06') {
-                              targetExpansion = 'EP06';
-                              targetSub = 'Eventos especiales';
-                            } else if (selectedCard.id === 'SEALED_EVENT_PACK_07') {
-                              targetExpansion = 'EP07';
-                              targetSub = 'Eventos especiales';
-                            } else if (selectedCard.id === 'SEALED_TP_UW1') {
-                              targetExpansion = 'MASTERS_TP_UW1';
-                              targetSub = 'Tournament Packs';
-                            } else if (selectedCard.id === 'SEALED_TP_UW2') {
-                              targetExpansion = 'MASTERS_TP_UW2';
-                              targetSub = 'Tournament Packs';
-                            } else if (selectedCard.id === 'SEALED_TP_UW3') {
-                              targetExpansion = 'MASTERS_TP_UW3';
-                              targetSub = 'Tournament Packs';
-                            } else if (selectedCard.id === 'SEALED_TP_UW4') {
-                              targetExpansion = 'MASTERS_TP_UW4';
-                              targetSub = 'Tournament Packs';
-                            } else if (selectedCard.id === 'SEALED_TP_UW5') {
-                              targetExpansion = 'MASTERS_TP_UW5';
-                              targetSub = 'Tournament Packs';
-                            } else if (selectedCard.id === 'SEALED_TP_UW6') {
-                              targetExpansion = 'MASTERS_TP_UW6';
-                              targetSub = 'Tournament Packs';
-                            } else if (selectedCard.id === 'SEALED_TP_UW7') {
-                              targetExpansion = 'MASTERS_TP_UW7';
-                              targetSub = 'Tournament Packs';
-                            } else if (selectedCard.id === 'SEALED_TP_UW8') {
-                              targetExpansion = 'MASTERS_TP_UW8';
-                              targetSub = 'Tournament Packs';
-                            } else if (selectedCard.id === 'SEALED_ZENKAI_START_PACK') {
-                              targetExpansion = 'MASTERS_ZENKAI_START_PACK';
-                              targetSub = 'Tournament Packs';
-                            } else if (selectedCard.id === 'SEALED_ZENKAI_TP_V1') {
-                              targetExpansion = 'MASTERS_ZENKAI_TP_V1';
-                              targetSub = 'Tournament Packs';
-                            } else if (selectedCard.id === 'SEALED_ZENKAI_SERIES_PACK_V1') {
-                              targetExpansion = 'MASTERS_ZENKAI_SERIES_PACK_V1';
-                              targetSub = 'Tournament Packs';
-                            } else if (selectedCard.id.startsWith('SEALED_EVENT_PACK_')) {
-                              const numStr = selectedCard.id.replace('SEALED_EVENT_PACK_', '');
-                              targetExpansion = 'EP' + numStr;
-                              targetSub = 'Eventos especiales';
-                            } else if (selectedCard.id.startsWith('SEALED_CHAMPIONSHIP_')) {
-                              targetExpansion = selectedCard.id.replace('SEALED_', 'MASTERS_');
-                              targetSub = 'Championship Packs';
-                            } else if (selectedCard.id.startsWith('SEALED_')) {
-                              targetExpansion = selectedCard.id.replace('SEALED_', 'MASTERS_');
-                              targetSub = 'Tournament Packs';
-                            }
-                            
-                            setCurrentCollectionCategory(targetCat);
-                            setCurrentCollectionSubCategory(targetSub);
-                            setFilters(prev => ({ ...prev, expansion: targetExpansion }));
-                          }}
-                          className="mt-6 mx-auto w-full max-w-[260px] flex items-center justify-center gap-2 bg-gradient-to-r from-orange-500 to-orange-600 font-black text-white px-4 py-3 rounded-2xl shadow-xl hover:scale-105 transition-transform active:scale-95 text-xs uppercase tracking-widest border border-white/20"
+              {/* Description */}
+              {selectedCard.description && (
+                <div className="p-4 bg-white/[0.04] rounded-2xl border border-white/10">
+                  <p className="text-[10px] text-gray-400 uppercase font-black tracking-widest mb-1.5 leading-none">
+                    {lang === 'es' ? 'Descripción' : 'Description'}
+                  </p>
+                  <p className="text-xs sm:text-sm text-gray-300 font-medium leading-relaxed italic">
+                    "{selectedCard.description}"
+                  </p>
+                </div>
+              )}
+
+              {/* Special Deluxe Pack 2024 Shortcut */}
+              {['P-593_PR', 'P-597_PR'].includes(selectedCard.id) && (
+                <button
+                  onClick={() => {
+                    setSearchQuery('Deluxe Pack 2024 Vol.1');
+                    setActiveTab('search');
+                    setSelectedCard(null);
+                    setShowDetails(false);
+                    setFilters({
+                      rarities: [],
+                      colors: [],
+                      expansion: 'Todos',
+                      types: [],
+                      legalStatus: [],
+                      alternatives: DEFAULT_ALTERNATIVES,
+                      traits: [],
+                      characters: [],
+                      eras: [],
+                      owned: 'all',
+                    });
+                    window.scrollTo(0, 0);
+                  }}
+                  className="w-full p-3.5 bg-orange-500/10 hover:bg-orange-500/20 border border-orange-500/30 rounded-2xl transition-all flex items-center justify-between group/deluxe shadow-lg cursor-pointer"
+                >
+                  <div className="text-left">
+                    <p className="text-[9px] text-gray-400 uppercase font-black tracking-widest mb-1">Deluxe Pack 2024 Vol.1</p>
+                    <p className="font-black text-xs text-orange-400 uppercase italic">
+                      {lang === 'es' ? 'Ver pack completo' : 'View full pack'}
+                    </p>
+                  </div>
+                  <div className="p-2 rounded-xl bg-orange-500/10 text-orange-500 group-hover/deluxe:bg-orange-500/20 transition-all">
+                    <Package size={18} />
+                  </div>
+                </button>
+              )}
+
+              {/* Legal Status & Official Errata / Banlist Links */}
+              {selectedCard.legalStatus && (
+                <div
+                  className={`p-4 rounded-2xl border ${
+                    selectedCard.legalStatus === 'Banned'
+                      ? 'bg-red-500/10 border-red-500/25'
+                      : selectedCard.legalStatus === 'Banned (BO1)'
+                      ? 'bg-orange-500/10 border-orange-500/25'
+                      : selectedCard.legalStatus === 'Limited'
+                      ? 'bg-blue-500/10 border-blue-500/25'
+                      : 'bg-yellow-400/10 border-yellow-400/25'
+                  }`}
+                >
+                  <div className="flex items-center justify-between gap-3 flex-wrap">
+                    <div>
+                      <div className="flex items-center gap-1.5 mb-1">
+                        <Shield
+                          size={13}
+                          className={
+                            selectedCard.legalStatus === 'Banned'
+                              ? 'text-red-500'
+                              : selectedCard.legalStatus === 'Banned (BO1)'
+                              ? 'text-orange-500'
+                              : selectedCard.legalStatus === 'Limited'
+                              ? 'text-blue-500'
+                              : 'text-yellow-400'
+                          }
+                        />
+                        <p className="text-[10px] text-gray-400 uppercase font-black tracking-widest leading-none">
+                          {t.legalStatusLabel}
+                        </p>
+                      </div>
+                      <p
+                        className={`font-black text-sm ${
+                          selectedCard.legalStatus === 'Banned'
+                            ? 'text-red-400'
+                            : selectedCard.legalStatus === 'Banned (BO1)'
+                            ? 'text-orange-400'
+                            : selectedCard.legalStatus === 'Limited'
+                            ? 'text-blue-400'
+                            : 'text-yellow-300'
+                        }`}
+                      >
+                        {selectedCard.legalStatus === 'Banned'
+                          ? t.banned
+                          : selectedCard.legalStatus === 'Banned (BO1)'
+                          ? t.bannedBO1
+                          : selectedCard.legalStatus === 'Limited'
+                          ? gameType === 'fusion'
+                            ? lang === 'es'
+                              ? 'Restringida'
+                              : 'Restricted'
+                            : t.limited
+                          : t.errata}
+                        {selectedCard.legalDate && (
+                          <span className="ml-1.5 text-gray-400 font-bold text-xs">({selectedCard.legalDate})</span>
+                        )}
+                      </p>
+                    </div>
+
+                    {selectedCard.legalStatus === 'Errata' ? (
+                      <a
+                        href="https://www.dbs-cardgame.com/asia/rule/errata-cards.php"
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="inline-flex items-center gap-1.5 px-3 py-2 bg-yellow-400/20 hover:bg-yellow-400/30 border border-yellow-400/30 rounded-xl text-[10px] font-black text-yellow-400 uppercase"
+                      >
+                        <span>{t.viewOfficialErrata}</span>
+                        <ExternalLink size={13} />
+                      </a>
+                    ) : (
+                      (selectedCard.legalStatus === 'Banned' ||
+                        selectedCard.legalStatus === 'Limited' ||
+                        selectedCard.legalStatus === 'Banned (BO1)') && (
+                        <a
+                          href="https://www.dbs-cardgame.com/europe-en/rule/banned-limited-cards.php"
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          className={`inline-flex items-center gap-1.5 px-3 py-2 border rounded-xl text-[10px] font-black uppercase ${
+                            selectedCard.legalStatus === 'Banned'
+                              ? 'bg-red-500/20 border-red-500/30 text-red-400 hover:bg-red-500/30'
+                              : selectedCard.legalStatus === 'Banned (BO1)'
+                              ? 'bg-orange-500/20 border-orange-500/30 text-orange-400 hover:bg-orange-500/30'
+                              : 'bg-blue-500/20 border-blue-500/30 text-blue-400 hover:bg-blue-500/30'
+                          }`}
                         >
-                          <Library size={16} />
-                          {lang === 'es' ? 'Ver Cartas del Set' : 'View Cards from Set'}
-                        </button>
-                      )}
-                    </motion.div>
-                  ) : (
-                    <motion.div 
-                      key="details-card"
-                      initial={{ opacity: 0 }}
-                      animate={{ opacity: 1 }}
-                      exit={{ opacity: 0 }}
-                      transition={{ duration: 0.15 }}
-                      className={`w-full ${isHorizontalFormat(selectedCard) ? 'max-w-xl' : 'max-w-full sm:max-w-[420px]'} mx-auto`}
-                    >
-                      <div className="bg-black/50 p-3 sm:p-5 rounded-3xl border border-white/10 backdrop-blur-2xl shadow-2xl flex flex-col gap-5 text-left w-full">
-                        <div className={`flex gap-3 sm:gap-4 ${isHorizontalFormat(selectedCard) ? 'flex-col items-center' : ''}`}>
-                          <div className={`${isHorizontalFormat(selectedCard) ? 'w-full max-w-[600px]' : 'w-[88px] sm:w-24 shrink-0'} shadow-xl rounded-xl`} >
-                            <ModalCard selectedCard={cardToRender || selectedCard} isFlipped={isFlipped} setIsFlipped={setIsFlipped} />
-                          </div>
-                          <div className="flex-1 min-w-0 pt-1">
-                            <h2 className="text-base font-black tracking-tight text-white leading-tight mb-1">{selectedCard.name}</h2>
-                            <p className="text-[11px] text-cyan-400 font-bold mb-3">
-                              {selectedCard.cardNumber} • {((cardToRender || selectedCard).rarity || "").replace(/\*/g, '★')} • {(() => {
-                                const expId = selectedCard.expansion;
-                                for (const g of currentGroups) {
-                                  for (const i of g.items) {
-                                    if (i.id === expId) return typeof i.label === 'string' ? i.label : (i.label as any)[lang] || (i.label as any).en || i.label;
-                                    if (i.subItems) {
-                                      const s = i.subItems.find(sub => sub.id === expId);
-                                      if (s) return typeof s.label === 'string' ? s.label : (s.label as any)[lang] || (s.label as any).en || s.label;
-                                    }
-                                  }
-                                }
-                                return expId;
-                              })()}
-                            </p>
-                            
-                            <div className="grid grid-cols-2 gap-3 mb-3">
-                              <div>
-                                <p className="text-[9px] text-gray-400 uppercase font-black tracking-wider mb-0.5">{t.color}</p>
-                                <p className="font-bold text-white text-xs">
-                                  {(t as any).colorNames?.[selectedCard.color] || selectedCard.color}
-                                </p>
-                              </div>
-                              <div>
-                                <p className="text-[9px] text-gray-400 uppercase font-black tracking-wider mb-0.5">{t.type}</p>
-                                <p className="font-bold text-white text-xs">
-                                  {(t as any).typeNames?.[selectedCard.id.includes('_SLR') ? 'Leader Rare' : selectedCard.type] || (selectedCard.id.includes('_SLR') ? 'Leader Rare' : selectedCard.type)}
-                                </p>
-                              </div>
-                            </div>
-                            
-                            {( (isFlipped && selectedCard.backPower ? selectedCard.backPower : selectedCard.power) || selectedCard.energy || selectedCard.comboEnergy || selectedCard.comboPower) && (
-                              <div className="grid grid-cols-2 md:grid-cols-4 gap-2 mb-3 bg-white/5 p-2 rounded-xl">
-                                {(isFlipped && selectedCard.backPower ? selectedCard.backPower : selectedCard.power) && (
-                                  <div>
-                                    <p className="text-[8px] text-gray-400 uppercase font-black tracking-wider mb-0.5">Power</p>
-                                    <p className="font-bold text-white text-[10px]">{(isFlipped && selectedCard.backPower ? selectedCard.backPower : selectedCard.power)}</p>
-                                  </div>
-                                )}
-                                {selectedCard.energy && (
-                                  <div>
-                                    <p className="text-[8px] text-gray-400 uppercase font-black tracking-wider mb-0.5">Energy</p>
-                                    {renderEnergyCost(selectedCard.energy)}
-                                  </div>
-                                )}
-                                {selectedCard.comboEnergy && (
-                                  <div>
-                                    <p className="text-[8px] text-gray-400 uppercase font-black tracking-wider mb-0.5">C.Energy</p>
-                                    <p className="font-bold text-white text-[10px]">{selectedCard.comboEnergy}</p>
-                                  </div>
-                                )}
-                                {selectedCard.comboPower && (
-                                  <div>
-                                    <p className="text-[8px] text-gray-400 uppercase font-black tracking-wider mb-0.5">C.Power</p>
-                                    <p className="font-bold text-white text-[10px]">{selectedCard.comboPower}</p>
-                                  </div>
-                                )}
-                              </div>
-                            )}
+                          <span>{t.viewOfficialBannedList}</span>
+                          <ExternalLink size={13} />
+                        </a>
+                      )
+                    )}
+                  </div>
+                </div>
+              )}
 
-                            {( (isFlipped && selectedCard.backCharacter ? selectedCard.backCharacter : selectedCard.character) || (isFlipped && selectedCard.backSpecialTrait ? selectedCard.backSpecialTrait : selectedCard.specialTrait) || (isFlipped && selectedCard.backEra ? selectedCard.backEra : selectedCard.era) ) && (
-                              <div className="flex flex-col gap-y-2 mb-3 border-t border-white/10 pt-3">
-                                {(isFlipped && selectedCard.backCharacter ? selectedCard.backCharacter : selectedCard.character) && (
-                                  <div className="w-full">
-                                    <p className="text-[8px] text-gray-400 uppercase font-black tracking-wider mb-0.5">Character</p>
-                                    <p className="font-bold text-white text-[10px] whitespace-normal break-words">{(isFlipped && selectedCard.backCharacter ? selectedCard.backCharacter : selectedCard.character)}</p>
-                                  </div>
-                                )}
-                                {(isFlipped && selectedCard.backSpecialTrait ? selectedCard.backSpecialTrait : selectedCard.specialTrait) && (
-                                  <div className="w-full">
-                                    <p className="text-[8px] text-gray-400 uppercase font-black tracking-wider mb-0.5">Trait</p>
-                                    <p className="font-bold text-white text-[10px] whitespace-normal break-words">{(isFlipped && selectedCard.backSpecialTrait ? selectedCard.backSpecialTrait : selectedCard.specialTrait)}</p>
-                                  </div>
-                                )}
-                                {(isFlipped && selectedCard.backEra ? selectedCard.backEra : selectedCard.era) && (
-                                  <div className="w-full">
-                                    <p className="text-[8px] text-gray-400 uppercase font-black tracking-wider mb-0.5">Era</p>
-                                    <p className="font-bold text-white text-[10px] whitespace-normal break-words">{(isFlipped && selectedCard.backEra ? selectedCard.backEra : selectedCard.era)}</p>
-                                  </div>
-                                )}
+              {/* Wants Lists (shown inside right panel on desktop; mobile displays it right below Cardmarket) */}
+              {currentWantsLists.length > 0 && (
+                <div className="hidden lg:block bg-white/[0.04] rounded-2xl p-4 border border-white/10 w-full text-left space-y-2.5">
+                  <span className="text-[10px] font-black text-gray-400 uppercase tracking-widest flex items-center gap-1.5">
+                    <ListTodo size={13} className="text-orange-500" />
+                    <span>{lang === 'es' ? 'MIS LISTAS DE WANTS' : 'MY WANTS LISTS'}</span>
+                  </span>
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 max-h-40 overflow-y-auto custom-scrollbar">
+                    {currentWantsLists.map((list) => {
+                      const hasCard = list.cardIds.includes(selectedCard.id);
+                      const wantedQty = getCardWantedQty(list, selectedCard.id);
+                      return (
+                        <div
+                          key={list.id}
+                          className={`w-full p-2.5 rounded-xl text-xs flex items-center justify-between gap-2 transition-all border ${
+                            hasCard
+                              ? 'bg-orange-500/10 border-orange-500/25 text-orange-300 font-bold'
+                              : 'bg-black/30 border-white/5 hover:border-white/15 text-gray-300'
+                          }`}
+                        >
+                          <button
+                            onClick={() => handleToggleCardInWantsList(list.id, selectedCard.id)}
+                            className="truncate text-left flex-1 hover:text-white transition-all font-bold cursor-pointer"
+                          >
+                            {list.name}
+                          </button>
+                          <div className="flex items-center gap-1.5 shrink-0 font-black">
+                            {hasCard && (
+                              <div className="flex items-center gap-1.5 px-2 py-0.5 rounded-lg bg-black/50 border border-white/10">
+                                <button
+                                  onClick={(e) => {
+                                    e.stopPropagation();
+                                    handleUpdateCardWantedQty(list.id, selectedCard.id, wantedQty - 1);
+                                  }}
+                                  className="text-gray-400 hover:text-white px-0.5 text-[10px] cursor-pointer"
+                                >
+                                  -
+                                </button>
+                                <span className="text-white text-[10px] min-w-[10px] text-center">{wantedQty}</span>
+                                <button
+                                  onClick={(e) => {
+                                    e.stopPropagation();
+                                    handleUpdateCardWantedQty(list.id, selectedCard.id, wantedQty + 1);
+                                  }}
+                                  className="text-gray-400 hover:text-white px-0.5 text-[10px] cursor-pointer"
+                                >
+                                  +
+                                </button>
                               </div>
                             )}
+                            <button
+                              onClick={() => handleToggleCardInWantsList(list.id, selectedCard.id)}
+                              className="text-[9px] font-black tracking-wider uppercase cursor-pointer"
+                            >
+                              {hasCard ? '✓' : lang === 'es' ? '+ AÑADIR' : '+ ADD'}
+                            </button>
                           </div>
                         </div>
+                      );
+                    })}
+                  </div>
+                </div>
+              )}
+            </div>
+          );
 
-                        {(isFlipped && selectedCard.backSkill ? selectedCard.backSkill : selectedCard.skill) && (
-                          <div className="p-4 bg-white/5 rounded-2xl border border-white/10 mt-1">
-                            <p className="text-[9px] text-gray-400 uppercase font-black tracking-widest mb-1.5 leading-none">Skill</p>
-                            <div className="text-[11px] text-gray-300 font-medium leading-relaxed space-y-2">
-                              {(isFlipped && selectedCard.backSkill ? selectedCard.backSkill : selectedCard.skill)!.split('|').map((line, i) => (
-                                <p key={i} className="flex flex-wrap items-center gap-y-1">
-                                  {renderSkillText(line.trim())}
-                                </p>
-                              ))}
-                            </div>
-                          </div>
-                        )}
+          return (
+            <motion.div
+              initial={{ opacity: 0 }}
+              animate={{ opacity: 1 }}
+              exit={{ opacity: 0 }}
+              onClick={closeModal}
+              className="fixed inset-0 bg-black/90 backdrop-blur-xl z-[60] overflow-y-auto"
+            >
+              <div className="min-h-screen flex items-center justify-center p-3 sm:p-6 lg:px-20 pb-24 lg:pb-10 relative">
+                {/* Top Controls - Fixed to Viewport */}
+                <div className="fixed top-3 left-3 right-3 sm:top-5 sm:left-5 sm:right-5 flex items-center justify-between z-[120] pointer-events-none">
+                  {/* Top Left: Mobile Info/Card Toggle (hidden on desktop where split layout shows both!) */}
+                  <button
+                    onClick={(e) => {
+                      e.stopPropagation();
+                      setShowDetails(!showDetails);
+                    }}
+                    className={`lg:hidden pointer-events-auto h-9 sm:h-10 px-3 flex items-center justify-center gap-1.5 rounded-xl backdrop-blur-xl transition-all border text-xs font-black uppercase ${
+                      showDetails
+                        ? 'bg-orange-500 text-white border-orange-400 shadow-lg'
+                        : 'bg-white/10 hover:bg-white/20 text-gray-200 border-white/15'
+                    }`}
+                  >
+                    <Info size={16} />
+                    <span>{showDetails ? (lang === 'es' ? 'Ver Carta' : 'Card') : 'Info'}</span>
+                  </button>
 
-                        {selectedCard.description && (
-                          <div className="p-4 bg-white/5 rounded-2xl border border-white/10">
-                            <p className="text-[9px] text-gray-400 uppercase font-black tracking-widest mb-1.5 leading-none">Descripción</p>
-                            <p className="text-[11px] text-gray-300 font-medium leading-relaxed italic">
-                              "{selectedCard.description}"
-                            </p>
-                          </div>
-                        )}
+                  {/* Spacer on desktop */}
+                  <div className="hidden lg:block" />
 
-                        {['P-593_PR', 'P-597_PR'].includes(selectedCard.id) && (
+                  {/* Center: Legal Status Badge (mobile full-card view) */}
+                  {!showDetails && selectedCard.legalStatus && (
+                    <div
+                      className={`lg:hidden pointer-events-auto px-3 py-1.5 rounded-xl font-black text-[9px] uppercase tracking-[0.2em] backdrop-blur-xl border border-white/20 shadow-2xl flex items-center gap-1.5 ${
+                        selectedCard.legalStatus === 'Banned'
+                          ? 'bg-red-500/80 text-white'
+                          : selectedCard.legalStatus === 'Banned (BO1)'
+                          ? 'bg-orange-600/80 text-white'
+                          : selectedCard.legalStatus === 'Limited'
+                          ? 'bg-blue-500/80 text-white'
+                          : 'bg-yellow-400/90 text-black'
+                      }`}
+                    >
+                      <Shield size={12} className={selectedCard.legalStatus === 'Errata' ? 'text-black' : 'text-white'} />
+                      <span>
+                        {selectedCard.legalStatus === 'Banned'
+                          ? t.banned
+                          : selectedCard.legalStatus === 'Banned (BO1)'
+                          ? t.bannedBO1
+                          : selectedCard.legalStatus === 'Limited'
+                          ? gameType === 'fusion'
+                            ? lang === 'es'
+                              ? 'Restringida'
+                              : 'Restricted'
+                            : t.limited
+                          : t.errata}
+                      </span>
+                    </div>
+                  )}
+
+                  {/* Top Right: Flip (mobile) & Close */}
+                  <div className="flex gap-2 pointer-events-auto">
+                    {selectedCard.type === 'Leader' && (
+                      <button
+                        onClick={(e) => {
+                          e.stopPropagation();
+                          setIsFlipped(!isFlipped);
+                        }}
+                        className="lg:hidden w-9 h-9 sm:w-10 sm:h-10 flex items-center justify-center bg-white/10 hover:bg-orange-500/40 text-white rounded-xl backdrop-blur-xl transition-all border border-white/10"
+                      >
+                        <RefreshCw
+                          size={18}
+                          className={
+                            isFlipped
+                              ? 'rotate-180 transition-transform duration-500'
+                              : 'transition-transform duration-500'
+                          }
+                        />
+                      </button>
+                    )}
+                    <button
+                      onClick={(e) => {
+                        e.stopPropagation();
+                        closeModal();
+                      }}
+                      className="w-9 h-9 sm:w-10 sm:h-10 flex items-center justify-center bg-white/10 hover:bg-red-500/40 text-white rounded-xl backdrop-blur-xl transition-all border border-white/15 cursor-pointer"
+                    >
+                      <X size={18} />
+                    </button>
+                  </div>
+                </div>
+
+                {/* Prev / Next Navigation Arrows — clean outer margins */}
+                <div className="flex fixed inset-x-0 top-1/2 -translate-y-1/2 px-2 sm:px-4 lg:px-5 justify-between pointer-events-none z-[110]">
+                  <button
+                    onClick={(e) => {
+                      e.stopPropagation();
+                      handlePrevCard();
+                    }}
+                    className="p-2.5 sm:p-3.5 bg-white/10 rounded-full hover:bg-orange-500 hover:text-white transition-all text-gray-300 pointer-events-auto shadow-2xl backdrop-blur-md border border-white/10 cursor-pointer"
+                  >
+                    <ChevronLeft className="w-5 h-5 sm:w-6 sm:h-6" />
+                  </button>
+                  <button
+                    onClick={(e) => {
+                      e.stopPropagation();
+                      handleNextCard();
+                    }}
+                    className="p-2.5 sm:p-3.5 bg-white/10 rounded-full hover:bg-orange-500 hover:text-white transition-all text-gray-300 pointer-events-auto shadow-2xl backdrop-blur-md border border-white/10 cursor-pointer"
+                  >
+                    <ChevronRight className="w-5 h-5 sm:w-6 sm:h-6" />
+                  </button>
+                </div>
+
+                {/* Main Responsive Modal Container */}
+                <div
+                  onClick={(e) => e.stopPropagation()}
+                  className="w-full max-w-2xl lg:max-w-6xl mx-auto relative pt-12 sm:pt-14 lg:pt-8"
+                >
+                  <motion.div
+                    key={selectedCard.id}
+                    initial={{ opacity: 0, y: 10 }}
+                    animate={{ opacity: 1, y: 0 }}
+                    exit={{ opacity: 0 }}
+                    drag={isDesktop ? false : 'x'}
+                    dragConstraints={{ left: 0, right: 0 }}
+                    dragElastic={0.2}
+                    onDragEnd={(_, { offset, velocity }) => {
+                      if (isDesktop) return;
+                      if (offset.x < -100 || velocity.x < -500) handleNextCard();
+                      else if (offset.x > 100 || velocity.x > 500) handlePrevCard();
+                    }}
+                    className="w-full lg:bg-[#121216]/90 lg:border lg:border-white/10 lg:rounded-3xl lg:p-7 xl:p-8 lg:shadow-[0_25px_80px_rgba(0,0,0,0.75)] lg:backdrop-blur-2xl"
+                  >
+                    {/* 2-Column Split on Desktop (lg:), Single Focused Column on Mobile */}
+                    <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 lg:gap-8 items-start">
+                      {/* LEFT COLUMN: Large Card Artwork + Quantity + Variations + Set Origin */}
+                      <div
+                        className={`lg:col-span-5 flex flex-col items-center gap-4 lg:sticky lg:top-6 ${
+                          showDetails ? 'hidden lg:flex' : 'flex'
+                        }`}
+                      >
+                        {/* Mobile compact pill */}
+                        <div className="lg:hidden bg-black/80 px-4 py-1.5 rounded-full border border-white/20 backdrop-blur-md shadow-xl">
+                          <span className="text-xs sm:text-sm font-black tracking-widest text-white/90 uppercase">
+                            {selectedCard.cardNumber} <span className="text-orange-500 mx-1.5">•</span>{' '}
+                            {(targetCard.rarity || '').replace(/\*/g, '★')}
+                          </span>
+                        </div>
+
+                        {/* Large Card Showcase */}
+                        <div
+                          className={`w-full mx-auto ${
+                            isHoriz
+                              ? 'max-w-[460px] lg:max-w-full'
+                              : 'max-w-[265px] sm:max-w-[310px] lg:max-w-[350px]'
+                          }`}
+                        >
+                          <ModalCard
+                            selectedCard={targetCard}
+                            isFlipped={isFlipped}
+                            setIsFlipped={setIsFlipped}
+                          />
+                        </div>
+
+                        {selectedCard.type === 'Sealed' && (
                           <button
-                            onClick={() => {
-                              setSearchQuery('Deluxe Pack 2024 Vol.1');
-                              setActiveTab('search');
-                              setSelectedCard(null);
-                              setShowDetails(false);
-                              setFilters({
-                                rarities: [],
-                                colors: [],
-                                expansion: 'Todos',
-                                types: [],
-                                legalStatus: [],
-                                alternatives: DEFAULT_ALTERNATIVES,
-                                traits: [],
-                                characters: [],
-                                eras: [],
-                                owned: 'all'
-                              });
-                              window.scrollTo(0, 0);
-                            }}
-                            className="w-full p-3.5 bg-orange-500/10 hover:bg-orange-500/20 border border-orange-500/30 rounded-2xl transition-all flex items-center justify-between group/deluxe shadow-lg"
+                            onClick={handleOpenSealedSet}
+                            className="w-full max-w-[320px] flex items-center justify-center gap-2 bg-gradient-to-r from-orange-500 to-orange-600 font-black text-white px-4 py-3 rounded-2xl shadow-xl hover:scale-[1.02] transition-transform text-xs uppercase tracking-widest border border-white/20 cursor-pointer"
                           >
-                            <div className="text-left">
-                              <p className="text-[9px] text-gray-400 uppercase font-black tracking-widest mb-1">Deluxe Pack 2024 Vol.1</p>
-                              <p className="font-black text-xs text-orange-500 uppercase italic">Ver pack completo</p>
-                            </div>
-                            <div className="p-2 rounded-xl bg-orange-500/10 text-orange-500 group-hover/deluxe:bg-orange-500/20 group-hover/deluxe:scale-110 transition-all">
-                              <Package size={18} />
-                            </div>
+                            <Library size={16} />
+                            {lang === 'es' ? 'Ver Cartas del Set' : 'View Cards from Set'}
                           </button>
                         )}
 
-                        {selectedCard.legalStatus && (
-                          <div className={`p-3.5 rounded-2xl border ${
-                            selectedCard.legalStatus === 'Banned' ? 'bg-red-500/10 border-red-500/20' :
-                            selectedCard.legalStatus === 'Banned (BO1)' ? 'bg-orange-500/10 border-orange-500/20' :
-                            selectedCard.legalStatus === 'Limited' ? 'bg-blue-500/10 border-blue-500/20' :
-                            'bg-yellow-400/10 border-yellow-400/20'
-                          }`}>
-                            <div className="flex items-center gap-1.5 mb-1">
-                              <Shield size={12} className={
-                                selectedCard.legalStatus === 'Banned' ? 'text-red-500' :
-                                selectedCard.legalStatus === 'Banned (BO1)' ? 'text-orange-500' :
-                                selectedCard.legalStatus === 'Limited' ? 'text-blue-500' :
-                                'text-yellow-400'
-                              } />
-                              <p className="text-[9px] text-gray-400 uppercase font-black tracking-widest leading-none">{t.legalStatusLabel}</p>
-                            </div>
-                            <p className={`font-black text-xs ${
-                              selectedCard.legalStatus === 'Banned' ? 'text-red-500' :
-                              selectedCard.legalStatus === 'Banned (BO1)' ? 'text-orange-500' :
-                              selectedCard.legalStatus === 'Limited' ? 'text-blue-500' :
-                              'text-yellow-400'
-                            }`}>
-                              {selectedCard.legalStatus === 'Banned' ? t.banned : 
-                               selectedCard.legalStatus === 'Banned (BO1)' ? t.bannedBO1 :
-                               selectedCard.legalStatus === 'Limited' ? (gameType === 'fusion' ? (lang === 'es' ? 'Restringida' : 'Restricted') : t.limited) : t.errata}
-                              {selectedCard.legalDate && (
-                                <span className="ml-1.5 text-gray-400 font-bold normal-case">
-                                  ({selectedCard.legalDate})
-                                </span>
-                              )}
-                            </p>
-                            
-                            {/* Errata Links inside details view */}
-                            {selectedCard.legalStatus === 'Errata' ? (
-                              <a 
-                                href="https://www.dbs-cardgame.com/asia/rule/errata-cards.php" 
-                                target="_blank" 
-                                rel="noopener noreferrer"
-                                className="mt-3 flex items-center justify-between w-full p-2.5 bg-yellow-400/20 hover:bg-yellow-400/30 border border-yellow-400/30 rounded-xl transition-all group"
-                              >
-                                <span className="text-[10px] font-black text-yellow-500 uppercase tracking-tight">{t.viewOfficialErrata}</span>
-                                <ExternalLink size={14} className="text-yellow-500 group-hover:translate-x-0.5 group-hover:-translate-y-0.5 transition-transform" />
-                              </a>
-                            ) : (selectedCard.legalStatus === 'Banned' || selectedCard.legalStatus === 'Limited' || selectedCard.legalStatus === 'Banned (BO1)') && (
-                              <a 
-                                href="https://www.dbs-cardgame.com/europe-en/rule/banned-limited-cards.php" 
-                                target="_blank" 
-                                rel="noopener noreferrer"
-                                className={`mt-3 flex items-center justify-between w-full p-2.5 border rounded-xl transition-all group ${
-                                  selectedCard.legalStatus === 'Banned' ? 'bg-red-500/20 border-red-500/30 hover:bg-red-500/30' :
-                                  selectedCard.legalStatus === 'Banned (BO1)' ? 'bg-orange-500/20 border-orange-500/30 hover:bg-orange-500/30' :
-                                  'bg-blue-500/20 border-blue-500/30 hover:bg-blue-500/30'
-                                }`}
-                              >
-                                <span className={`text-[10px] font-black uppercase tracking-tight ${
-                                  selectedCard.legalStatus === 'Banned' ? 'text-red-500' :
-                                  selectedCard.legalStatus === 'Banned (BO1)' ? 'text-orange-500' :
-                                  'text-blue-500'
-                                }`}>{t.viewOfficialBannedList}</span>
-                                <ExternalLink size={14} className={`group-hover:translate-x-0.5 group-hover:-translate-y-0.5 transition-transform ${
-                                  selectedCard.legalStatus === 'Banned' ? 'text-red-500' :
-                                  selectedCard.legalStatus === 'Banned (BO1)' ? 'text-orange-500' :
-                                  'text-blue-500'
-                                }`} />
-                              </a>
-                            )}
-                          </div>
-                        )}
-                      </div>
-                    </motion.div>
-                  )}
-                </AnimatePresence>
-
-                {/* Always visible quantity controls */}
-                <div className="flex flex-col gap-4 w-full max-w-[280px] mx-auto">
-                  {CARD_VARIATIONS[selectedCard.id] && (
-                    <div className="flex flex-col gap-1.5 w-full relative z-10">
-                      <span className="text-[9px] font-black text-gray-500 uppercase tracking-widest text-center">
-                        {lang === 'es' ? 'VERSIÓN EN COLECCIÓN' : 'VERSION IN COLLECTION'}
-                      </span>
-                      <div className={`grid bg-white/5 p-1 rounded-2xl border border-white/10 shadow-inner ${
-                        CARD_VARIATIONS[selectedCard.id].length === 2 ? 'grid-cols-2' :
-                        CARD_VARIATIONS[selectedCard.id].length === 3 ? 'grid-cols-3' :
-                        'grid-cols-2 gap-1'
-                      }`}>
-                        {CARD_VARIATIONS[selectedCard.id].map((v) => {
-                          const isActive = selectedVariationId === v.id;
-                          const vQty = exactInventoryMap.get(v.id) || 0;
-                          return (
-                            <button
-                              key={v.id}
-                              onClick={() => setSelectedVariationId(v.id)}
-                              className={`py-2 px-3 rounded-xl font-bold text-xs transition-all uppercase tracking-tight flex flex-col items-center justify-center gap-0.5 relative overflow-hidden ${
-                                isActive
-                                  ? 'bg-orange-500 text-white shadow-lg shadow-orange-500/20 font-black'
-                                  : 'text-gray-400 hover:text-white hover:bg-white/5'
-                              }`}
-                            >
-                              <span>{v.label[lang] || v.label.en}</span>
-                              <span className={`text-[9px] ${isActive ? 'text-white/80' : 'text-gray-500 font-medium'}`}>
-                                ({vQty})
+                        {/* Collection Controls (Variations + Quantity + Source) */}
+                        <div className="flex flex-col gap-3 w-full max-w-[320px] lg:max-w-[350px] mx-auto">
+                          {CARD_VARIATIONS[selectedCard.id] && (
+                            <div className="flex flex-col gap-1.5 w-full">
+                              <span className="text-[9px] font-black text-gray-500 uppercase tracking-widest text-center">
+                                {lang === 'es' ? 'VERSIÓN EN COLECCIÓN' : 'VERSION IN COLLECTION'}
                               </span>
-                            </button>
-                          );
-                        })}
-                      </div>
-                    </div>
-                  )}
-
-                  <div className="bg-white/5 backdrop-blur-xl shrink-0 rounded-full flex items-center justify-between p-1.5 border border-white/10 w-full shadow-2xl relative z-10">
-                    <button 
-                      onClick={() => handleUpdateQuantity(selectedVariationId || selectedCard.id, -1)}
-                      className="w-12 h-12 flex items-center justify-center text-white/60 hover:text-white hover:bg-white/10 active:scale-95 rounded-full transition-all"
-                    >
-                      <Minus size={20} />
-                    </button>
-                    <div className="flex items-center gap-3">
-                      <span className="text-[10px] font-black text-gray-500 uppercase tracking-widest">{t.quantity}</span>
-                      <span className="text-2xl font-black text-white tabular-nums">
-                        {exactInventoryMap.get(selectedVariationId || selectedCard.id) || 0}
-                      </span>
-                    </div>
-                    <button 
-                      onClick={() => handleUpdateQuantity(selectedVariationId || selectedCard.id, 1)}
-                      className="w-12 h-12 flex items-center justify-center text-white/60 hover:text-white hover:bg-white/10 active:scale-95 rounded-full transition-all"
-                    >
-                      <Plus size={20} />
-                    </button>
-                  </div>
-
-                  {/* Cardmarket EUR Price & Direct Link Card */}
-                  {(() => {
-                    const targetCard = cardToRender || selectedCard;
-                    const cmPrice = lookupCardmarketPrice(targetCard, priceIndex);
-                    const cmUrl = getCardmarketSearchUrl(targetCard);
-                    const ownedQty = exactInventoryMap.get(selectedVariationId || selectedCard.id) || 0;
-
-                    return (
-                      <div className="bg-gradient-to-br from-[#131d19]/95 to-[#16161a]/95 backdrop-blur-xl rounded-2xl p-3.5 border border-emerald-500/25 w-full relative z-10 text-left space-y-2.5 shadow-xl">
-                        <div className="flex items-center justify-between gap-2">
-                          <span className="text-[9px] font-black text-emerald-300 uppercase tracking-[0.18em] flex items-center gap-1.5">
-                            <TrendingUp size={11} />
-                            <span>CARDMARKET · EUR</span>
-                          </span>
-                          {cmPrice && cmPrice.delta30Pct !== null && cmPrice.delta30Pct !== 0 && (
-                            <span
-                              className={`text-[9px] font-black px-2 py-0.5 rounded-full border ${
-                                cmPrice.delta30Pct > 0
-                                  ? 'bg-emerald-500/15 text-emerald-300 border-emerald-500/30'
-                                  : 'bg-rose-500/15 text-rose-300 border-rose-500/30'
-                              }`}
-                            >
-                              30d: {cmPrice.delta30Pct > 0 ? '+' : ''}{cmPrice.delta30Pct}%
-                            </span>
-                          )}
-                        </div>
-
-                        {cmPrice ? (
-                          <>
-                            <div className="flex items-baseline justify-between gap-2">
-                              <div>
-                                <p className="text-[9px] font-bold text-gray-400 uppercase">
-                                  {lang === 'es' ? 'Tendencia' : 'Trend'}
-                                </p>
-                                <p className="text-xl font-black text-white italic leading-tight">
-                                  {formatEur(cmPrice.trend, lang)}
-                                </p>
-                              </div>
-                              {ownedQty > 1 && (
-                                <div className="text-right">
-                                  <p className="text-[9px] font-bold text-gray-400 uppercase">
-                                    {lang === 'es' ? `Tus ${ownedQty} copias` : `Your ${ownedQty} copies`}
-                                  </p>
-                                  <p className="text-sm font-black text-emerald-300 leading-tight">
-                                    {formatEur(cmPrice.trend * ownedQty, lang)}
-                                  </p>
-                                </div>
-                              )}
-                            </div>
-
-                            <div className="grid grid-cols-3 gap-1.5 bg-black/40 rounded-xl p-2 border border-white/5 text-center">
-                              <div>
-                                <span className="block text-[8px] font-bold text-gray-500 uppercase">
-                                  {lang === 'es' ? 'Mínimo' : 'Low'}
-                                </span>
-                                <span className="text-[11px] font-black text-gray-200">
-                                  {formatEur(cmPrice.low, lang)}
-                                </span>
-                              </div>
-                              <div className="border-x border-white/5">
-                                <span className="block text-[8px] font-bold text-gray-500 uppercase">7d</span>
-                                <span className="text-[11px] font-black text-gray-200">
-                                  {formatEur(cmPrice.avg7, lang)}
-                                </span>
-                              </div>
-                              <div>
-                                <span className="block text-[8px] font-bold text-gray-500 uppercase">30d</span>
-                                <span className="text-[11px] font-black text-gray-200">
-                                  {formatEur(cmPrice.avg30, lang)}
-                                </span>
-                              </div>
-                            </div>
-                          </>
-                        ) : (
-                          <p className="text-[11px] text-gray-400">
-                            {lang === 'es'
-                              ? 'Sin precio de referencia en la guía diaria para esta versión.'
-                              : 'No daily guide price listed for this print yet.'}
-                          </p>
-                        )}
-
-                        <a
-                          href={cmUrl}
-                          target="_blank"
-                          rel="noopener noreferrer"
-                          onClick={(e) => e.stopPropagation()}
-                          className="w-full py-2 px-3 rounded-xl bg-emerald-500/15 hover:bg-emerald-500/25 border border-emerald-400/30 text-emerald-200 font-black text-[10px] uppercase tracking-wider flex items-center justify-center gap-1.5 transition-all"
-                        >
-                          <span>{lang === 'es' ? 'Ver en Cardmarket' : 'View on Cardmarket'}</span>
-                          <ExternalLink size={12} />
-                        </a>
-                      </div>
-                    );
-                  })()}
-
-                  {(() => {
-                    const currentWantsLists = wantsLists.filter(l => l.gameType === gameType || (!l.gameType && gameType === 'masters'));
-                    if (currentWantsLists.length === 0) return null;
-                    return (
-                      <div className="bg-white/5 backdrop-blur-xl rounded-2xl p-4 border border-white/10 w-full relative z-10 text-left space-y-2.5">
-                        <div className="flex items-center justify-between">
-                          <span className="text-[10px] font-black text-gray-400 uppercase tracking-widest flex items-center gap-1">
-                            <ListTodo size={12} className="text-orange-500" />
-                            <span>{lang === 'es' ? 'MIS LISTAS DE WANTS' : 'MY WANTS LISTS'}</span>
-                          </span>
-                        </div>
-                        <div className="flex flex-col gap-1.5 max-h-32 overflow-y-auto">
-                          {currentWantsLists.map(list => {
-                            const hasCard = list.cardIds.includes(selectedCard.id);
-                            const wantedQty = getCardWantedQty(list, selectedCard.id);
-                            return (
                               <div
-                                key={list.id}
-                                className={`w-full p-2.5 rounded-xl text-xs flex items-center justify-between transition-all border ${
-                                  hasCard
-                                    ? 'bg-orange-500/10 border-orange-500/20 text-orange-400 font-bold'
-                                    : 'bg-white/0 border-transparent hover:bg-white/5 text-gray-400'
+                                className={`grid bg-white/5 p-1 rounded-2xl border border-white/10 ${
+                                  CARD_VARIATIONS[selectedCard.id].length === 3 ? 'grid-cols-3' : 'grid-cols-2 gap-1'
                                 }`}
                               >
-                                <button
-                                  onClick={() => handleToggleCardInWantsList(list.id, selectedCard.id)}
-                                  className="truncate text-left flex-1 max-w-[170px] hover:text-white transition-all font-bold"
-                                >
-                                  {list.name}
-                                </button>
-                                
-                                <div className="flex items-center gap-1.5 shrink-0 font-black">
-                                  {hasCard && (
-                                    <div className="flex items-center gap-1.5 px-2 py-0.5 rounded-lg bg-black/40 border border-white/5 mr-1.5 animate-fade-in">
-                                      <button
-                                        onClick={(e) => { e.stopPropagation(); handleUpdateCardWantedQty(list.id, selectedCard.id, wantedQty - 1); }}
-                                        className="text-gray-400 hover:text-white px-1 active:scale-95 text-[10px]"
-                                      >
-                                        -
-                                      </button>
-                                      <span className="text-white text-[10px] min-w-[8px] text-center">
-                                        {wantedQty}
+                                {CARD_VARIATIONS[selectedCard.id].map((v) => {
+                                  const isActive = selectedVariationId === v.id;
+                                  const vQty = exactInventoryMap.get(v.id) || 0;
+                                  return (
+                                    <button
+                                      key={v.id}
+                                      onClick={() => setSelectedVariationId(v.id)}
+                                      className={`py-2 px-3 rounded-xl font-bold text-xs transition-all uppercase tracking-tight flex flex-col items-center justify-center gap-0.5 cursor-pointer ${
+                                        isActive
+                                          ? 'bg-orange-500 text-white shadow-lg font-black'
+                                          : 'text-gray-400 hover:text-white hover:bg-white/5'
+                                      }`}
+                                    >
+                                      <span>{v.label[lang] || v.label.en}</span>
+                                      <span className={`text-[9px] ${isActive ? 'text-white/80' : 'text-gray-500'}`}>
+                                        ({vQty})
                                       </span>
-                                      <button
-                                        onClick={(e) => { e.stopPropagation(); handleUpdateCardWantedQty(list.id, selectedCard.id, wantedQty + 1); }}
-                                        className="text-gray-400 hover:text-white px-1 active:scale-95 text-[10px]"
-                                      >
-                                        +
-                                      </button>
-                                    </div>
-                                  )}
-                                  <button
-                                    onClick={() => handleToggleCardInWantsList(list.id, selectedCard.id)}
-                                    className="text-[9px] font-black tracking-widest uppercase transition-all"
-                                  >
-                                    {hasCard ? (lang === 'es' ? '✓ DENTRO' : '✓ SAVED') : (lang === 'es' ? '+ AÑADIR' : '+ ADD')}
-                                  </button>
-                                </div>
+                                    </button>
+                                  );
+                                })}
                               </div>
-                            );
-                          })}
-                        </div>
-                      </div>
-                    );
-                  })()}
-
-                  {(() => {
-                    const displaySourceProduct = CARD_METADATA[selectedCard.id]?.sourceProduct || selectedCard.sourceProduct;
-                    if (!displaySourceProduct) return null;
-                    const findSetIdBySourceProduct = (sourceProduct: string, cardId: string): string | null => {
-                      const lowerSource = sourceProduct.toLowerCase();
-                      
-                      let setEntry = Object.entries(SET_METADATA).find(([, meta]) => 
-                        meta.sourceProduct.toLowerCase() === lowerSource
-                      );
-                      
-                      if (setEntry) {
-                        const baseId = setEntry[0];
-                        for (const group of currentGroups) {
-                          for (const item of group.items) {
-                            if (item.id === `${baseId}_FOLDER` || item.id === baseId) {
-                              if (item.subItems) {
-                                let expectedMatch = null;
-                                if (cardId.includes('_W') || cardId.includes('_WINNER')) {
-                                  expectedMatch = item.subItems.find(s => s.label.toLowerCase().includes('winner'));
-                                } else if (cardId.includes('_A') || cardId.includes('_ALT')) {
-                                  expectedMatch = item.subItems.find(s => s.label.toLowerCase().includes('alt'));
-                                }
-                                if (!expectedMatch) {
-                                  expectedMatch = item.subItems.find(s => s.label.toLowerCase().includes('normal'));
-                                }
-                                if (expectedMatch) return expectedMatch.id;
-                              }
-                              return item.id;
-                            }
-                            if (item.subItems) {
-                              const directMatch = item.subItems.find(s => s.id === baseId || s.id === `${baseId}_FOLDER`);
-                              if (directMatch) return directMatch.id;
-                            }
-                          }
-                        }
-                        return baseId;
-                      }
-                    
-                      for (const group of currentGroups) {
-                        for (const item of group.items) {
-                          let labelMatch = false;
-                          if (typeof item.label === 'string') {
-                            labelMatch = item.label.toLowerCase() === lowerSource || item.label.toLowerCase().includes(lowerSource);
-                          } else {
-                            labelMatch = Object.values(item.label).some(l => 
-                              (l as string).toLowerCase() === lowerSource || (l as string).toLowerCase().includes(lowerSource)
-                            );
-                          }
-
-                          if (labelMatch) {
-                            if (item.locked) return null;
-                            if (item.subItems) {
-                              const isWinner = cardId.includes('_W') || cardId.includes('_WINNER');
-                              const isAlt = cardId.includes('_A') || cardId.includes('_ALT');
-                              const sub = item.subItems.find(s => {
-                                if (isWinner) return s.label.toLowerCase().includes('winner');
-                                if (isAlt) return s.label.toLowerCase().includes('alt');
-                                return s.label.toLowerCase().includes('normal');
-                              });
-                              if (sub) return sub.id;
-                            }
-                            return item.id;
-                          }
-                        }
-                      }
-                      return null;
-                    };
-                    
-                    const targetSetId = findSetIdBySourceProduct(displaySourceProduct, selectedCard.id);
-                    const isSpecial = getCardTags(selectedCard).some(t => ['winner', 'tournament', 'anniversary', 'playmat', 'championship', 'sleeve', 'ultimate-battle'].includes(t)) || selectedCard.id.includes('_PR') || selectedCard.id.includes('_RE_');
-
-                    return (
-                      <div className="flex flex-col gap-2">
-                        <button 
-                          onClick={() => {
-                            if (targetSetId) {
-                              let parentCategoryId = '';
-                              let parentLabel = '';
-                              for (const group of currentGroups) {
-                                for (const item of group.items) {
-                                  if (item.id === targetSetId) {
-                                    parentCategoryId = group.category;
-                                    parentLabel = item.label;
-                                    break;
-                                  } else if (item.subItems?.find(sub => sub.id === targetSetId)) {
-                                    parentCategoryId = group.category;
-                                    parentLabel = item.label;
-                                    break;
-                                  }
-                                }
-                                if (parentCategoryId) break;
-                              }
-
-                              const targetCategory = (gameType === 'fusion' ? FUSION_CATEGORIES : MAIN_CATEGORIES).find(c => c.categories.includes(parentCategoryId));
-                              
-                              if (targetCategory) {
-                                setActiveTab('collection');
-                                setCurrentCollectionCategory(targetCategory.id);
-                                if (['Coleccionismo', 'Store Events', 'Championship'].includes(parentCategoryId)) {
-                                  setCurrentCollectionSubCategory(parentLabel);
-                                  if (!targetSetId.includes('_FOLDER')) {
-                                    setTimeout(() => setFilters({...filters, expansion: targetSetId}), 50);
-                                  } else {
-                                    setTimeout(() => setFilters({...filters, expansion: 'Todos'}), 50);
-                                  }
-                                } else {
-                                  setCurrentCollectionSubCategory(parentLabel);
-                                  setTimeout(() => setFilters({...filters, expansion: targetSetId}), 50);
-                                }
-                                setSearchQuery('');
-                                setSelectedCard(null);
-                                window.scrollTo(0, 0);
-                              } else {
-                                setSearchQuery(displaySourceProduct);
-                                handleTabChange('search');
-                                setSelectedCard(null);
-                                window.scrollTo(0, 0);
-                              }
-                            }
-                          }}
-                          className={`w-full bg-black/40 backdrop-blur-xl p-3 px-4 rounded-2xl border-2 transition-all group/set shadow-xl flex items-center justify-between ${targetSetId ? 'hover:bg-orange-500/10 border-orange-500/30' : 'border-white/5 cursor-default opacity-80'}`}
-                        >
-                          <div className="text-left">
-                            <p className="text-[9px] text-gray-500 uppercase font-black tracking-[0.2em] mb-0.5 leading-none">
-                              {isSpecial ? 'INFO ORIGEN' : 'SET COLECCIÓN'}
-                            </p>
-                            <p className={`font-black text-[11px] uppercase italic tracking-tight leading-none ${targetSetId ? 'text-orange-500 group-hover/set:text-orange-400' : 'text-white/80'}`}>
-                              {displaySourceProduct}
-                            </p>
-                          </div>
-                          {targetSetId && (
-                            <div className="p-1.5 rounded-lg bg-orange-500/10 text-orange-500 group-hover/set:bg-orange-500/20 group-hover/set:scale-110 transition-all border border-orange-500/20">
-                              <ChevronRight size={14} />
                             </div>
                           )}
-                        </button>
+
+                          {/* Quantity Stepper */}
+                          <div className="bg-white/[0.06] backdrop-blur-xl rounded-2xl flex items-center justify-between p-1.5 border border-white/10 w-full shadow-xl">
+                            <button
+                              onClick={() => handleUpdateQuantity(selectedVariationId || selectedCard.id, -1)}
+                              className="w-11 h-11 flex items-center justify-center text-white/65 hover:text-white hover:bg-white/10 active:scale-95 rounded-xl transition-all cursor-pointer"
+                            >
+                              <Minus size={18} />
+                            </button>
+                            <div className="flex items-center gap-3">
+                              <span className="text-[10px] font-black text-gray-400 uppercase tracking-widest">
+                                {t.quantity}
+                              </span>
+                              <span className="text-2xl font-black text-white tabular-nums">{ownedQty}</span>
+                            </div>
+                            <button
+                              onClick={() => handleUpdateQuantity(selectedVariationId || selectedCard.id, 1)}
+                              className="w-11 h-11 flex items-center justify-center text-white/65 hover:text-white hover:bg-white/10 active:scale-95 rounded-xl transition-all cursor-pointer"
+                            >
+                              <Plus size={18} />
+                            </button>
+                          </div>
+
+                          {/* Mobile Cardmarket Panel (shown below quantity on mobile; desktop shows it wide on right column) */}
+                          <div className="lg:hidden">{cardmarketSection}</div>
+
+                          {/* Mobile Wants Lists Panel */}
+                          {currentWantsLists.length > 0 && (
+                            <div className="lg:hidden bg-white/[0.04] rounded-2xl p-3.5 border border-white/10 w-full text-left space-y-2">
+                              <span className="text-[10px] font-black text-gray-400 uppercase tracking-widest flex items-center gap-1.5">
+                                <ListTodo size={12} className="text-orange-500" />
+                                <span>{lang === 'es' ? 'MIS LISTAS DE WANTS' : 'MY WANTS LISTS'}</span>
+                              </span>
+                              <div className="flex flex-col gap-1.5 max-h-32 overflow-y-auto">
+                                {currentWantsLists.map((list) => {
+                                  const hasCard = list.cardIds.includes(selectedCard.id);
+                                  const wantedQty = getCardWantedQty(list, selectedCard.id);
+                                  return (
+                                    <div
+                                      key={list.id}
+                                      className={`w-full p-2.5 rounded-xl text-xs flex items-center justify-between gap-2 transition-all border ${
+                                        hasCard
+                                          ? 'bg-orange-500/10 border-orange-500/25 text-orange-300 font-bold'
+                                          : 'bg-black/30 border-white/5 text-gray-300'
+                                      }`}
+                                    >
+                                      <button
+                                        onClick={() => handleToggleCardInWantsList(list.id, selectedCard.id)}
+                                        className="truncate text-left flex-1 font-bold"
+                                      >
+                                        {list.name}
+                                      </button>
+                                      <div className="flex items-center gap-1.5 shrink-0 font-black">
+                                        {hasCard && (
+                                          <div className="flex items-center gap-1.5 px-2 py-0.5 rounded-lg bg-black/50 border border-white/10">
+                                            <button
+                                              onClick={(e) => {
+                                                e.stopPropagation();
+                                                handleUpdateCardWantedQty(list.id, selectedCard.id, wantedQty - 1);
+                                              }}
+                                              className="text-gray-400 px-0.5 text-[10px]"
+                                            >
+                                              -
+                                            </button>
+                                            <span className="text-white text-[10px]">{wantedQty}</span>
+                                            <button
+                                              onClick={(e) => {
+                                                e.stopPropagation();
+                                                handleUpdateCardWantedQty(list.id, selectedCard.id, wantedQty + 1);
+                                              }}
+                                              className="text-gray-400 px-0.5 text-[10px]"
+                                            >
+                                              +
+                                            </button>
+                                          </div>
+                                        )}
+                                        <button
+                                          onClick={() => handleToggleCardInWantsList(list.id, selectedCard.id)}
+                                          className="text-[9px] font-black uppercase"
+                                        >
+                                          {hasCard ? '✓' : lang === 'es' ? '+ AÑADIR' : '+ ADD'}
+                                        </button>
+                                      </div>
+                                    </div>
+                                  );
+                                })}
+                              </div>
+                            </div>
+                          )}
+
+                          {/* Source Set Link */}
+                          {displaySourceProduct && (
+                            <button
+                              onClick={handleOpenSourceProduct}
+                              className={`w-full bg-black/45 p-3 px-4 rounded-2xl border transition-all group/set flex items-center justify-between ${
+                                targetSourceSetId
+                                  ? 'hover:bg-orange-500/10 border-orange-500/30 cursor-pointer'
+                                  : 'border-white/5 cursor-default opacity-80'
+                              }`}
+                            >
+                              <div className="text-left min-w-0">
+                                <p className="text-[9px] text-gray-500 uppercase font-black tracking-[0.2em] mb-0.5 leading-none">
+                                  {isSpecialSource ? 'INFO ORIGEN' : 'SET COLECCIÓN'}
+                                </p>
+                                <p
+                                  className={`font-black text-xs uppercase italic tracking-tight truncate ${
+                                    targetSourceSetId
+                                      ? 'text-orange-400 group-hover/set:text-orange-300'
+                                      : 'text-white/80'
+                                  }`}
+                                >
+                                  {displaySourceProduct}
+                                </p>
+                              </div>
+                              {targetSourceSetId && (
+                                <div className="p-1.5 rounded-lg bg-orange-500/10 text-orange-400 group-hover/set:bg-orange-500/20 border border-orange-500/20 shrink-0">
+                                  <ChevronRight size={14} />
+                                </div>
+                              )}
+                            </button>
+                          )}
+                        </div>
                       </div>
-                    );
-                  })()}
+
+                      {/* RIGHT COLUMN: Full Readable Details + Cardmarket + Skill + Wants */}
+                      <div
+                        className={`lg:col-span-7 w-full ${
+                          showDetails
+                            ? 'block bg-[#121216]/95 border border-white/10 rounded-3xl p-4 sm:p-6 lg:bg-transparent lg:border-0 lg:p-0'
+                            : 'hidden lg:block'
+                        }`}
+                      >
+                        {/* On mobile when viewing Info, show a compact card header + quantity bar */}
+                        {showDetails && (
+                          <div className="lg:hidden flex items-center gap-3 pb-4 mb-4 border-b border-white/10">
+                            <div className="w-16 shrink-0 rounded-lg overflow-hidden border border-white/15">
+                              <img
+                                src={getOptimizedCardImageUrl(targetCard.imageUrl, 180)}
+                                onError={(e) => handleCardImageError(e, targetCard)}
+                                alt={selectedCard.name}
+                                className="w-full h-auto"
+                              />
+                            </div>
+                            <div className="flex-1 flex items-center justify-between bg-white/5 rounded-xl p-1.5 border border-white/10">
+                              <button
+                                onClick={() => handleUpdateQuantity(selectedVariationId || selectedCard.id, -1)}
+                                className="w-9 h-9 flex items-center justify-center text-white/70 hover:text-white rounded-lg"
+                              >
+                                <Minus size={16} />
+                              </button>
+                              <span className="text-lg font-black text-white tabular-nums">{ownedQty}</span>
+                              <button
+                                onClick={() => handleUpdateQuantity(selectedVariationId || selectedCard.id, 1)}
+                                className="w-9 h-9 flex items-center justify-center text-white/70 hover:text-white rounded-lg"
+                              >
+                                <Plus size={16} />
+                              </button>
+                            </div>
+                          </div>
+                        )}
+
+                        {detailsContent}
+                      </div>
+                    </div>
+                  </motion.div>
                 </div>
-              </motion.div>
-            </div>
-          </div>
-        </motion.div>
-      )}
-    </AnimatePresence>
+              </div>
+            </motion.div>
+          );
+        })()}
+      </AnimatePresence>
 
       <AnimatePresence>
         {isExpansionSheetOpen && (
