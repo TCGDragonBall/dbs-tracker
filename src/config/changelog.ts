@@ -6,6 +6,32 @@ export interface ChangelogEntry {
 
 export const CHANGELOG: ChangelogEntry[] = [
   {
+    version: '5.7.0',
+    date: '9 de diciembre de 2026',
+    changes: [
+      {
+        es: 'Pantalla de Estadísticas completamente rediseñada e interactiva: nuevo panel superior con medidor radial de progreso, indicador de próximo rango de poder, 5 tarjetas KPI pulsables, filtro de ámbito (Todo, Masters o Fusion World) y vistas detalladas con Joyas de la Corona, Radar de Colores, Top 5 Personajes con arte de cartas, Mapa de Calor de Sets y escalera de los 30 niveles de Poder.',
+        en: 'Completely redesigned interactive Statistics dashboard: new hero overview with radial progress gauge, next power rank tracker, 5 clickable KPI cards, scope filter (All, Masters, or Fusion World), and detailed views featuring Crown Jewels, Color Radar, Top 5 Characters with card art, Set Mastery Heatmap, and the 30-tier Power Ladder.'
+      },
+      {
+        es: 'Tarjeta de Poder coleccionable 3D descargable en PNG: comparte tu rango, nivel de poder, rarezas y aura de dragón activa desde Estadísticas con un toque.',
+        en: 'Downloadable 3D collectible Power Card PNG: share your rank, power level, top rarities, and active dragon aura straight from Statistics in one tap.'
+      },
+      {
+        es: 'Nuevo sistema de Logros y Medallas Z: 5 rarezas de medalla (Bronce a Divino) con Puntos de Logro (AP) y Nivel de Cazador, vitrina de medallas fijadas, maestría evolutiva por set (25%, 50%, 75% y 100%), nuevos logros y secretos «???» con pistas para Masters y Fusion World, y acceso directo desde Inicio y el menú lateral.',
+        en: 'Revamped Achievements & Z Medals system: 5 medal rarities (Bronze to Divine) with Achievement Points (AP) and Hunter Level, pinned medals showcase, evolving set mastery (25%, 50%, 75%, and 100%), new milestones and mystery "???" secrets with hints for Masters & Fusion World, plus direct shortcuts from Home and the sidebar.'
+      },
+      {
+        es: 'Altar de los 3 Dragones Eternos (Shenron, Porunga y Super Shenron): reúne las 7 Esferas de cada dragón completando retos de colección, disfruta de su secuencia de invocación animada y concede hasta 9 deseos exclusivos sin repeticiones (auras de perfil y Tarjeta PNG, Radar del Dragón, vitrina ampliada a 5 medallas, sello divino y títulos equipables).',
+        en: 'Altar of the 3 Eternal Dragons (Shenron, Porunga, and Super Shenron): gather all 7 Dragon Balls for each dragon through collection challenges, trigger their animated summoning sequence, and unlock up to 9 unique wishes (Profile & PNG Card auras, Dragon Radar, 5-medal expanded showcase, divine seal, and equippable titles).'
+      },
+      {
+        es: 'Navegación contextual y notificaciones más limpias: botón «Volver a Estadísticas / Logros» al inspeccionar sets o cartas desde estas pantallas manteniendo tu pestaña activa, y agrupación inteligente en un único aviso («+5 logros desbloqueados» con botón directo a Logros) cuando desbloqueas muchos logros de golpe.',
+        en: 'Contextual navigation & cleaner notifications: "Back to Stats / Achievements" button when inspecting sets or cards while preserving your active tab, plus smart notification grouping ("+5 achievements unlocked" with a direct jump to Achievements) when unlocking multiple milestones at once.'
+      }
+    ]
+  },
+  {
     version: '5.6.0',
     date: '9 de diciembre de 2026',
     changes: [
