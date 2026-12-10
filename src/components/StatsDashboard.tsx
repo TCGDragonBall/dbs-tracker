@@ -44,6 +44,7 @@ import {
   TrendingUp,
   TrendingDown,
   ExternalLink,
+  ShoppingBag,
 } from 'lucide-react';
 import { DonutChart } from './DonutChart';
 import { getOptimizedCardImageUrl, handleCardImageError } from '../utils/imageOptimizer';
@@ -56,6 +57,11 @@ import {
   type PortfolioSnapshot,
   type PerformanceRange,
 } from '../utils/cardmarketPrices';
+import {
+  buildPlayerOwnedByDedupKey,
+  getDeduplicatedStatsShared,
+  getTargetQuantityShared,
+} from '../utils/missingCards';
 
 export interface StatsCardItem {
   id: string;
@@ -129,6 +135,8 @@ export interface StatsDashboardProps {
   equippedTitle?: string;
   priceIndex?: CardmarketPriceIndex | null;
   portfolioHistory?: PortfolioSnapshot[];
+  onOpenPlanner?: () => void;
+  isVirtualSetFn?: (setId: string) => boolean;
 }
 
 interface TierDef {
@@ -276,65 +284,21 @@ const COLOR_HEX: Record<string, string> = {
 
 const TYPE_PALETTE = ['#F97316', '#3B82F6', '#10B981', '#A855F7', '#EAB308', '#EC4899', '#06B6D4', '#94A3B8'];
 
-const getTargetQuantity = (card: StatsCardItem, goal: 'collector' | 'player'): number => {
-  if (goal === 'collector') return 1;
-  const cardType = card.type || '';
-  const isOneUnitOnly =
-    (cardType.includes('Leader') && !cardType.toLowerCase().includes('z-leader')) ||
-    card.id.includes('_SLR') ||
-    cardType.includes('Marker') ||
-    cardType.toLowerCase().includes('merit') ||
-    cardType.includes('Playmat') ||
-    ['SCR', 'GDR', 'AGDR', 'LEADER RARE'].includes(card.rarity) ||
-    /_CS[1-3]/.test(card.id) ||
-    /_TS0[1-9]/.test(card.id);
-  return isOneUnitOnly ? 1 : 4;
-};
+const getTargetQuantity = (card: StatsCardItem, goal: 'collector' | 'player'): number =>
+  getTargetQuantityShared(card, goal);
 
 const getDeduplicatedStats = (
   subsetCards: StatsCardItem[],
   inventoryMap: Map<string, number>,
-  goal: 'collector' | 'player'
-) => {
-  if (goal === 'collector') {
-    let total = 0;
-    let owned = 0;
-    for (let i = 0; i < subsetCards.length; i++) {
-      const c = subsetCards[i];
-      const target = 1;
-      const qty = inventoryMap.get(c.id) || 0;
-      total += target;
-      if (qty > 0) owned += 1;
-    }
-    return { total, owned };
-  }
-
-  const baseMap = new Map<string, { needed: number; owned: number }>();
-  for (let i = 0; i < subsetCards.length; i++) {
-    const c = subsetCards[i];
-    let baseId = (c.cardNumber || c.id).split('_')[0];
-    if (c.rarity === 'SPR' || c.rarity === 'GDR' || c.rarity === 'AGDR' || c.rarity === 'SCR' || c.id.includes('_SLR')) {
-      baseId = `${baseId}_${c.rarity || 'SLR'}`;
-    }
-    const target = getTargetQuantity(c, goal);
-    const qty = inventoryMap.get(c.id) || 0;
-    const existing = baseMap.get(baseId);
-    if (!existing) {
-      baseMap.set(baseId, { needed: target, owned: qty });
-    } else {
-      if (target > existing.needed) existing.needed = target;
-      existing.owned += qty;
-    }
-  }
-
-  let total = 0;
-  let owned = 0;
-  baseMap.forEach((v) => {
-    total += v.needed;
-    owned += Math.min(v.owned, v.needed);
-  });
-  return { total, owned: Math.max(0, Math.min(owned, total)) };
-};
+  goal: 'collector' | 'player',
+  externalPlayerOwnedByKey?: ReadonlyMap<string, number>
+) =>
+  getDeduplicatedStatsShared(
+    subsetCards,
+    (id) => inventoryMap.get(id) || 0,
+    goal,
+    externalPlayerOwnedByKey
+  );
 
 const getRarityPowerRank = (rarityRaw: string): number => {
   const r = (rarityRaw || '').toUpperCase().trim();
@@ -412,6 +376,8 @@ export const StatsDashboard: React.FC<StatsDashboardProps> = ({
   equippedTitle = '',
   priceIndex = null,
   portfolioHistory = [],
+  onOpenPlanner,
+  isVirtualSetFn,
 }) => {
   const [subTab, setSubTabState] = useState<'overview' | 'sets' | 'ranks'>(initialSubTab);
   const [scopeId, setScopeIdState] = useState<string>(initialScopeId);
@@ -437,7 +403,7 @@ export const StatsDashboard: React.FC<StatsDashboardProps> = ({
   const cardTiltRef = useRef<HTMLDivElement | null>(null);
 
   // O(1) lookup maps
-  const { exactInventoryMap, cardByIdMap } = useMemo(() => {
+  const { exactInventoryMap, cardByIdMap, playerOwnedByDedupKey } = useMemo(() => {
     const invMap = new Map<string, number>();
     for (let i = 0; i < inventory.length; i++) {
       if (inventory[i].quantity > 0) invMap.set(inventory[i].cardId, inventory[i].quantity);
@@ -446,8 +412,12 @@ export const StatsDashboard: React.FC<StatsDashboardProps> = ({
     for (let i = 0; i < cards.length; i++) {
       cMap.set(cards[i].id, cards[i]);
     }
-    return { exactInventoryMap: invMap, cardByIdMap: cMap };
-  }, [inventory, cards]);
+    const dedupMap =
+      collectionGoal === 'player'
+        ? buildPlayerOwnedByDedupKey(cards, (id) => invMap.get(id) || 0)
+        : undefined;
+    return { exactInventoryMap: invMap, cardByIdMap: cMap, playerOwnedByDedupKey: dedupMap };
+  }, [inventory, cards, collectionGoal]);
 
   // Scope options derived from top-level categories
   const scopeOptions = useMemo(() => {
@@ -802,7 +772,13 @@ export const StatsDashboard: React.FC<StatsDashboardProps> = ({
         cachedCategoryCards.setMap.get(leaf.id) ||
         [];
       if (setCards.length === 0) return;
-      const { total, owned } = getDeduplicatedStats(setCards, exactInventoryMap, collectionGoal);
+      const isVirt = isVirtualSetFn ? isVirtualSetFn(leaf.id) : false;
+      const { total, owned } = getDeduplicatedStats(
+        setCards,
+        exactInventoryMap,
+        collectionGoal,
+        isVirt ? undefined : playerOwnedByDedupKey
+      );
       if (total === 0) return;
       const pct = Math.min(100, Math.round((owned / total) * 100));
       list.push({
@@ -818,7 +794,7 @@ export const StatsDashboard: React.FC<StatsDashboardProps> = ({
     });
 
     return list;
-  }, [groups, categories, scopeId, cachedCategoryCards.setMap, exactInventoryMap, collectionGoal, setBgMap]);
+  }, [groups, categories, scopeId, cachedCategoryCards.setMap, exactInventoryMap, collectionGoal, setBgMap, isVirtualSetFn, playerOwnedByDedupKey]);
 
   const completedSetsCount = useMemo(
     () => allSetsProgress.filter((s) => s.pct === 100).length,
@@ -1579,15 +1555,25 @@ export const StatsDashboard: React.FC<StatsDashboardProps> = ({
                   </p>
                 </div>
 
-                {/* Range Tabs: 7D / 30D / 3M / 1A */}
-                <div className="flex bg-black/50 p-1 rounded-xl border border-white/10 self-start shrink-0">
-                  {(
-                    [
-                      { id: '7D', es: '7D', en: '7D' },
-                      { id: '30D', es: '30D', en: '30D' },
-                      { id: '3M', es: '3M', en: '3M' },
-                      { id: '1A', es: '1A', en: '1Y' },
-                    ] as const
+                {/* Range Tabs + Planner CTA */}
+                <div className="flex flex-wrap items-center gap-2 self-start shrink-0">
+                  {onOpenPlanner && (
+                    <button
+                      onClick={onOpenPlanner}
+                      className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-emerald-500/15 hover:bg-emerald-500 text-emerald-300 hover:text-black border border-emerald-500/35 text-[10px] font-black uppercase tracking-wider transition-all cursor-pointer active:scale-95"
+                    >
+                      <ShoppingBag size={12} />
+                      <span>{lang === 'es' ? 'Planificador €' : 'Planner €'}</span>
+                    </button>
+                  )}
+                  <div className="flex bg-black/50 p-1 rounded-xl border border-white/10">
+                    {(
+                      [
+                        { id: '7D', es: '7D', en: '7D' },
+                        { id: '30D', es: '30D', en: '30D' },
+                        { id: '3M', es: '3M', en: '3M' },
+                        { id: '1A', es: '1A', en: '1Y' },
+                      ] as const
                   ).map((r) => (
                     <button
                       key={r.id}
@@ -1601,6 +1587,7 @@ export const StatsDashboard: React.FC<StatsDashboardProps> = ({
                       {r[lang]}
                     </button>
                   ))}
+                  </div>
                 </div>
               </div>
 

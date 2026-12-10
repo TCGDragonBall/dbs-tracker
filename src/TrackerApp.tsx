@@ -73,7 +73,8 @@ import {
   CheckSquare,
   Square,
   Edit2,
-  TrendingDown
+  TrendingDown,
+  ShoppingBag
 } from 'lucide-react';
 import { collection, query, onSnapshot, where, getDocs, addDoc, updateDoc, deleteDoc, doc, serverTimestamp, getDocFromServer, writeBatch, getCountFromServer, getDoc } from 'firebase/firestore';
 import { MultiSelect } from './components/MultiSelect';
@@ -84,7 +85,17 @@ const LegalPolicyModal = lazy(() => import('./components/LegalPolicyModal').then
 const StatsDashboard = lazy(() => import('./components/StatsDashboard').then(m => ({ default: m.StatsDashboard })));
 const AchievementsHub = lazy(() => import('./components/AchievementsHub').then(m => ({ default: m.AchievementsHub })));
 const EpicPullCelebration = lazy(() => import('./components/EpicPullCelebration').then(m => ({ default: m.EpicPullCelebration })));
+const CardmarketBudgetPlanner = lazy(() => import('./components/CardmarketBudgetPlanner'));
 import { getEpicPullTier, type CelebrationPayload } from './utils/celebrationHelpers';
+import {
+  buildPlayerOwnedByDedupKey,
+  computeMissingCardEntries,
+  filterCoreSetCards,
+  getCardDedupKey,
+  getDeduplicatedStatsShared,
+  getTargetQuantityShared,
+  isExternalEventOrPromoVariant,
+} from './utils/missingCards';
 import {
   loadCardmarketPrices,
   lookupCardmarketPrice,
@@ -4082,59 +4093,21 @@ const getCardQty = (cardId: string, inventory: InventoryItem[] | Map<string, num
   return quantity || 0;
 };
 
-const getDeduplicatedStats = (subsetCards: Card[], inventory: InventoryItem[] | Map<string, number>, goal: 'collector' | 'player') => {
-  if (goal === 'collector') {
-    let total = 0;
-    let owned = 0;
-    subsetCards.forEach(c => {
-      const target = getTargetQuantity(c, goal);
-      const quantity = getCardQty(c.id, inventory);
-      const ownedValue = Math.min(quantity, target);
-      total += target;
-      owned += ownedValue;
-    });
-    return { total, owned: Math.max(0, Math.min(owned, total)) };
-  }
+const getDeduplicatedStats = (
+  subsetCards: Card[],
+  inventory: InventoryItem[] | Map<string, number>,
+  goal: 'collector' | 'player',
+  externalPlayerOwnedByKey?: ReadonlyMap<string, number>
+) =>
+  getDeduplicatedStatsShared(
+    subsetCards,
+    (cardId) => getCardQty(cardId, inventory),
+    goal,
+    externalPlayerOwnedByKey
+  );
 
-  const baseMap = new Map<string, { needed: number; owned: number }>();
-  subsetCards.forEach(c => {
-    let baseId = c.cardNumber.split('_')[0];
-    if (c.rarity === 'SPR' || c.rarity === 'GDR' || c.rarity === 'AGDR' || c.rarity === 'SCR' || c.id.includes('_SLR')) {
-      baseId = `${baseId}_${c.rarity || 'SLR'}`;
-    }
-    const target = getTargetQuantity(c, goal);
-    const quantity = getCardQty(c.id, inventory);
-
-    if (!baseMap.has(baseId)) {
-      baseMap.set(baseId, { needed: target, owned: quantity });
-    } else {
-      const existing = baseMap.get(baseId)!;
-      existing.needed = Math.max(existing.needed, target);
-      existing.owned += quantity;
-    }
-  });
-
-  let total = 0;
-  let owned = 0;
-  baseMap.forEach(v => {
-    total += v.needed;
-    owned += Math.min(v.owned, v.needed);
-  });
-  return { total, owned: Math.max(0, Math.min(owned, total)) };
-};
-
-const getTargetQuantity = (card: Card, goal: 'collector' | 'player') => {
-  if (goal === 'collector') return 1;
-  const isOneUnitOnly = 
-    (card.type.includes('Leader') && !card.type.toLowerCase().includes('z-leader')) || 
-    card.id.includes('_SLR') || 
-    card.type.includes('Marker') || card.type.toLowerCase().includes('merit') || 
-    card.type.includes('Playmat') || 
-    ['SCR', 'GDR', 'AGDR', 'LEADER RARE'].includes(card.rarity) ||
-    /_CS[1-3]/.test(card.id) ||
-    /_TS0[1-9]/.test(card.id);
-  return isOneUnitOnly ? 1 : 4;
-};
+const getTargetQuantity = (card: Card, goal: 'collector' | 'player') =>
+  getTargetQuantityShared(card, goal);
 
 // Dynamic achievement generator
 const getAchievementsList = (cards: Card[], groups: ExpansionGroup[], gameType: 'masters' | 'fusion' = 'masters') => {
@@ -4965,6 +4938,7 @@ const Dashboard = ({
   onOpenSet,
   onOpenStats,
   onOpenAchievements,
+  onOpenPlanner,
   portfolioValuation,
   portfolioHistory = [],
   priceUpdatedAt,
@@ -4986,6 +4960,7 @@ const Dashboard = ({
   onOpenSet?: (setId: string, onlyMissing?: boolean) => void,
   onOpenStats?: () => void,
   onOpenAchievements?: () => void,
+  onOpenPlanner?: () => void,
   portfolioValuation?: PortfolioValuation | null,
   portfolioHistory?: PortfolioSnapshot[],
   priceUpdatedAt?: string | null,
@@ -5371,20 +5346,31 @@ const Dashboard = ({
               </div>
             )}
 
-            <div className="relative z-10 mt-3 pt-3 border-t border-white/5 flex items-center justify-between gap-2">
+            <div className="relative z-10 mt-3 pt-3 border-t border-white/5 flex flex-wrap items-center justify-between gap-2">
               <span className="text-[10px] text-gray-500">
                 {portfolioValuation.pricedOwnedUnique}/{portfolioValuation.totalOwnedUnique}{' '}
                 {lang === 'es' ? 'cartas valoradas' : 'priced cards'}
               </span>
-              {onOpenStats && (
-                <button
-                  onClick={onOpenStats}
-                  className="inline-flex items-center gap-1 text-[10px] font-black uppercase tracking-wider text-emerald-400 hover:text-emerald-300 transition-colors cursor-pointer"
-                >
-                  <span>{lang === 'es' ? 'Rendimiento y Top Valiosas' : 'Performance & Top Value'}</span>
-                  <ChevronRight size={13} />
-                </button>
-              )}
+              <div className="flex items-center gap-3 flex-wrap">
+                {onOpenPlanner && (
+                  <button
+                    onClick={onOpenPlanner}
+                    className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-emerald-500/15 hover:bg-emerald-500 text-emerald-300 hover:text-black border border-emerald-500/30 text-[10px] font-black uppercase tracking-wider transition-all cursor-pointer"
+                  >
+                    <ShoppingBag size={11} />
+                    <span>{lang === 'es' ? 'Planificador €' : 'Planner €'}</span>
+                  </button>
+                )}
+                {onOpenStats && (
+                  <button
+                    onClick={onOpenStats}
+                    className="inline-flex items-center gap-1 text-[10px] font-black uppercase tracking-wider text-emerald-400 hover:text-emerald-300 transition-colors cursor-pointer"
+                  >
+                    <span>{lang === 'es' ? 'Rendimiento y Top Valiosas' : 'Performance & Top Value'}</span>
+                    <ChevronRight size={13} />
+                  </button>
+                )}
+              </div>
             </div>
           </div>
         );
@@ -5471,7 +5457,11 @@ const Dashboard = ({
                   </div>
                   <div className="flex items-center justify-between gap-2 pt-1">
                     <span className="text-[10px] font-bold text-gray-400 uppercase tracking-wider">
-                      {lang === 'es' ? `Faltan ${missingCount}` : `${missingCount} missing`}
+                      {lang === 'es'
+                        ? missingCount === 1
+                          ? 'Falta 1'
+                          : `Faltan ${missingCount}`
+                        : `${missingCount} missing`}
                     </span>
                     <button
                       onClick={() => onOpenSet(set.id, true)}
@@ -7791,7 +7781,16 @@ export default function TrackerApp() {
       for (const item of group.items) {
         const itemSet = new Set<Card>();
         collectItemInto(item, itemSet, isPremium);
-        const itemCards = Array.from(itemSet);
+        const rawItemCards = Array.from(itemSet);
+        const hasSubItems = Boolean(item.subItems && item.subItems.length > 0);
+        const itemCards = hasSubItems
+          ? rawItemCards
+          : filterCoreSetCards(rawItemCards, {
+              setId: item.id,
+              isVirtual: isVirtualSet(item.id),
+              getTags: getCardTags,
+              extraSetIds: EXTRA_SET_CARDS_SETS[item.id],
+            });
         setMap.set(item.id, itemCards);
 
         // Group union uses standard (non-premium-restricted) matching for subMap
@@ -7805,7 +7804,14 @@ export default function TrackerApp() {
           for (const sub of item.subItems) {
             const subItemSet = new Set<Card>();
             collectItemInto(sub, subItemSet, false);
-            setMap.set(sub.id + '_sub', Array.from(subItemSet));
+            const rawSubCards = Array.from(subItemSet);
+            const subCards = filterCoreSetCards(rawSubCards, {
+              setId: sub.id,
+              isVirtual: isVirtualSet(sub.id),
+              getTags: getCardTags,
+              extraSetIds: EXTRA_SET_CARDS_SETS[sub.id],
+            });
+            setMap.set(sub.id + '_sub', subCards);
           }
         }
       }
@@ -8779,9 +8785,29 @@ export default function TrackerApp() {
       }
     }
 
+    const prevDedupMap =
+      collectionGoal === 'player'
+        ? buildPlayerOwnedByDedupKey(cards, (id) => prevInvMap.get(id) || 0)
+        : undefined;
+    const nextDedupMap =
+      collectionGoal === 'player'
+        ? buildPlayerOwnedByDedupKey(cards, (id) => nextInvMap.get(id) || 0)
+        : undefined;
+
     for (const candidate of candidateSets) {
-      const before = getDeduplicatedStats(candidate.setCards, prevInvMap, collectionGoal);
-      const after = getDeduplicatedStats(candidate.setCards, nextInvMap, collectionGoal);
+      const isVirt = isVirtualSet(candidate.id);
+      const before = getDeduplicatedStats(
+        candidate.setCards,
+        prevInvMap,
+        collectionGoal,
+        isVirt ? undefined : prevDedupMap
+      );
+      const after = getDeduplicatedStats(
+        candidate.setCards,
+        nextInvMap,
+        collectionGoal,
+        isVirt ? undefined : nextDedupMap
+      );
       if (before.total > 0 && before.owned < before.total && after.owned >= after.total) {
         setActiveCelebration({
           kind: 'set_complete',
@@ -9029,6 +9055,17 @@ export default function TrackerApp() {
 
   const needsOwnedData = activeFilters.owned !== 'all' || sortBy === 'missing-first' || sortBy === 'quantity' || deferredSearchQuery.toLowerCase() === 'faltantes';
 
+  const [includeExternalPromosInMissing, setIncludeExternalPromosInMissing] = useState(false);
+
+  useEffect(() => {
+    setIncludeExternalPromosInMissing(false);
+  }, [filters.expansion, gameType]);
+
+  const playerOwnedByDedupKey = useMemo(() => {
+    if (collectionGoal !== 'player') return undefined;
+    return buildPlayerOwnedByDedupKey(cards, (id) => ownedCardQuantities.get(id) || 0);
+  }, [cards, ownedCardQuantities, collectionGoal]);
+
   const getRarityRank = useCallback((rarity: string | undefined) => {
     const r = (rarity || '').toUpperCase();
     const order = gameType === 'fusion'
@@ -9057,8 +9094,15 @@ export default function TrackerApp() {
     const matchesExpansionFn = buildExpansionMatcher(activeFilters.expansion);
     const activeExtraSet = activeFilters.expansion !== 'Todos' ? EXTRA_SET_CARDS_SETS[activeFilters.expansion] : undefined;
     const isVirtual = isVirtualSet(activeFilters.expansion);
+    const isMissingFilter = activeFilters.owned === 'not-owned';
+    const isStandardSet =
+      activeFilters.expansion !== 'Todos' &&
+      !isVirtual &&
+      activeFilters.expansion !== 'PR' &&
+      activeFilters.expansion !== 'P' &&
+      activeFilters.expansion !== 'FP';
 
-    return cards.filter(card => {
+    const rawMatched = cards.filter(card => {
       // Hide P-005_PR by default (unless puzzle hunt searched or owned)
       if (card.id === 'P-005_PR') {
         const isOwned = (exactInventoryMap?.get('P-005_PR') || 0) > 0;
@@ -9090,10 +9134,17 @@ export default function TrackerApp() {
       const isTournament = cardTags.includes('tournament');
       const isJudge = cardTags.includes('judge');
       const isGiant = cardTags.includes('giant');
+      const isExplicitExtra = ALL_EXTRA_SET_CARD_IDS.has(card.id) || !!activeExtraSet?.has(card.id);
+
+      // Option A: When viewing missing cards in a standard set, exclude external Event/Tournament/Judge/Pre-Release/
+      // Championship/Serial/Anniversary reprints by default so the grid matches the exact set completion count.
+      if (isMissingFilter && isStandardSet && !includeExternalPromosInMissing && !isExplicitExtra) {
+        if (isExternalEventOrPromoVariant(card, cardTags)) return false;
+        if (card.expansion !== activeFilters.expansion) return false;
+      }
 
       // Handle Alt-Art filter mode (Base / +Alts / Solo Alts)
       const isAlt = isAlternative(card.id) && card.rarity !== 'SPR' && card.rarity !== 'GDR' && card.rarity !== 'AGDR';
-      const isExplicitExtra = ALL_EXTRA_SET_CARD_IDS.has(card.id) || !!activeExtraSet?.has(card.id);
       if (activeAltMode === 'base') {
         if (!isVirtual && !isExplicitExtra && activeFilters.expansion !== 'Todos' && isAlt) return false;
         if (activeFilters.expansion === 'Todos' && isAlt) return false;
@@ -9126,12 +9177,19 @@ export default function TrackerApp() {
         if (!activeFilters.eras.some(e => cardEras.includes(e))) return false;
       }
 
-      // Ownership filter logic (including duplicates/extras)
+      // Ownership filter logic (unified with getDeduplicatedStats in Player mode)
       if (activeFilters.owned !== 'all') {
         const qty = ownedCardQuantities.get(card.id) || 0;
         const targetQty = getTargetQuantity(card, collectionGoal);
         if (activeFilters.owned === 'owned' && qty === 0) return false;
-        if (activeFilters.owned === 'not-owned' && qty >= targetQty) return false;
+        if (activeFilters.owned === 'not-owned') {
+          if (collectionGoal === 'player' && !isVirtual && playerOwnedByDedupKey) {
+            const combinedQty = playerOwnedByDedupKey.get(getCardDedupKey(card)) || 0;
+            if (combinedQty >= targetQty) return false;
+          } else {
+            if (qty >= targetQty) return false;
+          }
+        }
         if (activeFilters.owned === 'duplicates' && qty <= targetQty) return false;
       }
 
@@ -9152,7 +9210,21 @@ export default function TrackerApp() {
       }
 
       return true;
-    }).sort((a, b) => {
+    });
+
+    // In Player mode "Missing" view, emit 1 canonical card per unsatisfied dedupKey (unless user explicitly wants all external promos)
+    const matched =
+      isMissingFilter && collectionGoal === 'player' && !isVirtual && !includeExternalPromosInMissing
+        ? computeMissingCardEntries(rawMatched, {
+            getQty: (id) => ownedCardQuantities.get(id) || 0,
+            goal: 'player',
+            externalPlayerOwnedByKey: playerOwnedByDedupKey,
+            getTags: getCardTags,
+            preferAltOnly: activeAltMode === 'only-alts',
+          }).map((e) => e.card)
+        : rawMatched;
+
+    return matched.sort((a, b) => {
       if (sortBy === 'name') return a.name.localeCompare(b.name);
 
       if (sortBy === 'rarity') {
@@ -9161,8 +9233,16 @@ export default function TrackerApp() {
       }
 
       if (sortBy === 'missing-first') {
-        const aMissing = (ownedCardQuantities.get(a.id) || 0) < getTargetQuantity(a, collectionGoal) ? 0 : 1;
-        const bMissing = (ownedCardQuantities.get(b.id) || 0) < getTargetQuantity(b, collectionGoal) ? 0 : 1;
+        const aOwned =
+          collectionGoal === 'player' && !isVirtual && playerOwnedByDedupKey
+            ? playerOwnedByDedupKey.get(getCardDedupKey(a)) || 0
+            : ownedCardQuantities.get(a.id) || 0;
+        const bOwned =
+          collectionGoal === 'player' && !isVirtual && playerOwnedByDedupKey
+            ? playerOwnedByDedupKey.get(getCardDedupKey(b)) || 0
+            : ownedCardQuantities.get(b.id) || 0;
+        const aMissing = aOwned < getTargetQuantity(a, collectionGoal) ? 0 : 1;
+        const bMissing = bOwned < getTargetQuantity(b, collectionGoal) ? 0 : 1;
         if (aMissing !== bMissing) return aMissing - bMissing;
       }
 
@@ -9227,7 +9307,7 @@ export default function TrackerApp() {
       
       return aBaseIndex - bBaseIndex;
     });
-  }, [cards, activeTab, deferredSearchQuery, activeFilters, activeAltMode, sortBy, collectionGoal, gameType, searchIndexMap, buildExpansionMatcher, getRarityRank, needsOwnedData ? ownedCardQuantities : null, needsOwnedData ? exactInventoryMap : null]);
+  }, [cards, activeTab, deferredSearchQuery, activeFilters, activeAltMode, sortBy, collectionGoal, gameType, searchIndexMap, buildExpansionMatcher, getRarityRank, needsOwnedData ? ownedCardQuantities : null, needsOwnedData ? exactInventoryMap : null, needsOwnedData ? playerOwnedByDedupKey : null, includeExternalPromosInMissing]);
 
   useEffect(() => {
     if (filteredCards.length > 200) {
@@ -9301,17 +9381,43 @@ export default function TrackerApp() {
 
   const currentSetHeaderStats = useMemo(() => {
     if (activeTab !== 'collection' || filters.expansion === 'Todos') return null;
-    const { total, owned } = getDeduplicatedStats(scopedExpansionCards, exactInventoryMap, collectionGoal);
+    const isVirt = isVirtualSet(filters.expansion);
+    const coreCards =
+      cachedCategoryCards.setMap.get(filters.expansion + '_sub') ||
+      cachedCategoryCards.setMap.get(filters.expansion) ||
+      filterCoreSetCards(scopedExpansionCards, {
+        setId: filters.expansion,
+        isVirtual: isVirt,
+        getTags: getCardTags,
+        extraSetIds: EXTRA_SET_CARDS_SETS[filters.expansion],
+      });
+    const { total, owned } = getDeduplicatedStats(
+      coreCards,
+      exactInventoryMap,
+      collectionGoal,
+      isVirt ? undefined : playerOwnedByDedupKey
+    );
     const pct = total > 0 ? Math.min(100, Math.round((owned / total) * 100)) : 0;
-    return { total, owned, pct, rawCount: scopedExpansionCards.length };
-  }, [activeTab, filters.expansion, scopedExpansionCards, exactInventoryMap, collectionGoal]);
+    const hiddenExternalCount = isVirt
+      ? 0
+      : Math.max(0, scopedExpansionCards.length - coreCards.length);
+    return { total, owned, pct, rawCount: scopedExpansionCards.length, hiddenExternalCount, isVirtual: isVirt };
+  }, [activeTab, filters.expansion, scopedExpansionCards, cachedCategoryCards.setMap, exactInventoryMap, collectionGoal, playerOwnedByDedupKey]);
 
-  // Block C: Competitive sub-tabs, Wants/Haves sub-tabs, Recent sets & Send-to-Wants modal
+  // Block C: Competitive sub-tabs, Wants/Haves/Planner sub-tabs, Recent sets & Send-to-Wants modal
   const [competitiveSubTab, setCompetitiveSubTab] = useState<'career' | 'turtle'>('career');
-  const [wantsSubTab, setWantsSubTab] = useState<'wants' | 'haves'>('wants');
+  const [wantsSubTab, setWantsSubTab] = useState<'wants' | 'haves' | 'planner'>('wants');
   const [havesSearchQuery, setHavesSearchQuery] = useState('');
   const [isSendMissingToWantsOpen, setIsSendMissingToWantsOpen] = useState(false);
   const [sendToWantsFeedback, setSendToWantsFeedback] = useState<string | null>(null);
+
+  const openPlannerDirectly = useCallback((origin?: 'stats' | 'achievements' | null) => {
+    if (origin) setReturnOrigin(origin);
+    setActiveWantsListId(null);
+    setWantsSubTab('planner');
+    setActiveTab('wants');
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  }, []);
 
   const [recentSetIds, setRecentSetIds] = useState<string[]>(() => {
     try {
@@ -9377,10 +9483,8 @@ export default function TrackerApp() {
         setCurrentCollectionCategory(null);
         setCurrentCollectionSubCategory(null);
       }
-      setFilters(createDefaultFilters(setId));
-      if (onlyMissing) {
-        setFilters(prev => ({ ...prev, expansion: setId, owned: 'not-owned' }));
-      }
+      setIncludeExternalPromosInMissing(false);
+      setFilters(onlyMissing ? { ...createDefaultFilters(setId), owned: 'not-owned' } : createDefaultFilters(setId));
       setCollectionAltMode('all');
       setSearchQuery('');
     });
@@ -9435,7 +9539,13 @@ export default function TrackerApp() {
     const buildSummary = (id: string, label: string): DashboardSetSummary | null => {
       const setCards = cachedCategoryCards.setMap.get(id + '_sub') || cachedCategoryCards.setMap.get(id) || [];
       if (setCards.length === 0) return null;
-      const { total, owned } = getDeduplicatedStats(setCards, exactInventoryMap, collectionGoal);
+      const isVirt = isVirtualSet(id);
+      const { total, owned } = getDeduplicatedStats(
+        setCards,
+        exactInventoryMap,
+        collectionGoal,
+        isVirt ? undefined : playerOwnedByDedupKey
+      );
       if (total === 0) return null;
       const pct = Math.min(100, Math.round((owned / total) * 100));
       const bgImage = SET_BG[id] || setCards[0]?.imageUrl;
@@ -9464,7 +9574,7 @@ export default function TrackerApp() {
       recentSetSummaries: recent.slice(0, 3),
       almostCompleteSets: candidates.slice(0, 3),
     };
-  }, [activeTab, cards.length, currentGroups, cachedCategoryCards, exactInventoryMap, collectionGoal, recentSetIds]);
+  }, [activeTab, cards.length, currentGroups, cachedCategoryCards, exactInventoryMap, collectionGoal, recentSetIds, playerOwnedByDedupKey]);
 
   // All duplicate/extra cards available for trade (Haves)
   const allHavesItems = useMemo(() => {
@@ -9490,16 +9600,28 @@ export default function TrackerApp() {
   }, [activeTab, wantsSubTab, havesSearchQuery, cards, ownedCardQuantities, collectionGoal, getRarityRank]);
 
   // Missing cards within the current filtered Collection set view (for "Send missing to Wants")
+  // Unified with Option A so alt/event duplicates of satisfied cards are never sent to Wants
   const missingVisibleCardIds = useMemo(() => {
     if (activeTab !== 'collection' || filters.expansion === 'Todos') return [] as string[];
-    const ids: string[] = [];
-    for (const card of filteredCards) {
-      const qty = ownedCardQuantities.get(card.id) || 0;
-      const target = getTargetQuantity(card, collectionGoal);
-      if (qty < target) ids.push(card.id);
-    }
-    return ids;
-  }, [activeTab, filters.expansion, filteredCards, ownedCardQuantities, collectionGoal]);
+    const isVirt = isVirtualSet(filters.expansion);
+    const activeExtraSet = EXTRA_SET_CARDS_SETS[filters.expansion];
+    const basePool =
+      !isVirt && !includeExternalPromosInMissing
+        ? filteredCards.filter(
+            (c) =>
+              activeExtraSet?.has(c.id) ||
+              (c.expansion === filters.expansion && !isExternalEventOrPromoVariant(c, getCardTags(c)))
+          )
+        : filteredCards;
+
+    return computeMissingCardEntries(basePool, {
+      getQty: (id) => ownedCardQuantities.get(id) || 0,
+      goal: collectionGoal,
+      externalPlayerOwnedByKey: isVirt ? undefined : playerOwnedByDedupKey,
+      getTags: getCardTags,
+      preferAltOnly: collectionAltMode === 'only-alts',
+    }).map((e) => e.card.id);
+  }, [activeTab, filters.expansion, filteredCards, ownedCardQuantities, collectionGoal, playerOwnedByDedupKey, includeExternalPromosInMissing, collectionAltMode]);
 
   const availableOptions = useMemo(() => {
     if (activeTab !== 'collection' && activeTab !== 'search') {
@@ -12135,6 +12257,7 @@ export default function TrackerApp() {
               onOpenSet={openSetDirectly}
               onOpenStats={() => handleTabChange('stats')}
               onOpenAchievements={() => handleTabChange('achievements_shortcut')}
+              onOpenPlanner={() => openPlannerDirectly(null)}
               portfolioValuation={portfolioValuation}
               portfolioHistory={portfolioHistory}
               priceUpdatedAt={priceIndex?.updatedAt}
@@ -12501,7 +12624,12 @@ export default function TrackerApp() {
                                  const isExpandable = !!item.subItems && item.subItems.length > 0;
                                  const isExpanded = expandedCategories.includes(item.id);
 
-                                 const { total: neededInSet, owned: ownedInSet } = getDeduplicatedStats(cardsInSet, exactInventoryMap, collectionGoal);
+                                 const { total: neededInSet, owned: ownedInSet } = getDeduplicatedStats(
+                                   cardsInSet,
+                                   exactInventoryMap,
+                                   collectionGoal,
+                                   isVirtualSet(item.id) ? undefined : playerOwnedByDedupKey
+                                 );
                                  const progress = neededInSet > 0 ? Math.min(100, Math.round((ownedInSet / neededInSet) * 100)) : 0;
                                  
                                  const firstCard = cardsInSet[0];
@@ -12612,7 +12740,12 @@ export default function TrackerApp() {
                                          >
                                            {(item.subItems || []).map(sub => {
                                               const cardsInSub = cachedCategoryCards.setMap.get(sub.id + '_sub') || cachedCategoryCards.setMap.get(sub.id) || [];
-                                              const { total: neededInSub, owned: ownedInSub } = getDeduplicatedStats(cardsInSub, exactInventoryMap, collectionGoal);
+                                              const { total: neededInSub, owned: ownedInSub } = getDeduplicatedStats(
+                                                cardsInSub,
+                                                exactInventoryMap,
+                                                collectionGoal,
+                                                isVirtualSet(sub.id) ? undefined : playerOwnedByDedupKey
+                                              );
                                               const subProgress = neededInSub > 0 ? Math.min(100, Math.round((ownedInSub / neededInSub) * 100)) : 0;
 
                                               return (
@@ -12756,6 +12889,36 @@ export default function TrackerApp() {
                         </button>
                       </div>
                     </div>
+
+                    {filters.owned === 'not-owned' && currentSetHeaderStats && !currentSetHeaderStats.isVirtual && (currentSetHeaderStats.hiddenExternalCount > 0 || collectionGoal === 'player') && (
+                      <div className="flex items-center justify-between gap-2 pt-1.5 border-t border-white/5 flex-wrap">
+                        <span className="text-[10px] text-gray-400 leading-tight">
+                          {collectionGoal === 'player'
+                            ? (lang === 'es'
+                                ? 'Modo Jugador: cuenta copias combinadas (base + alts/eventos).'
+                                : 'Player Mode: counts combined copies (base + alts/events).')
+                            : (lang === 'es'
+                                ? 'Mostrando solo cartas nativas del set (sin promos de eventos).'
+                                : 'Showing native set cards only (excluding event promos).')}
+                        </span>
+                        {currentSetHeaderStats.hiddenExternalCount > 0 && (
+                          <button
+                            onClick={() => setIncludeExternalPromosInMissing(v => !v)}
+                            className={`px-2 py-0.5 rounded-md text-[10px] font-black uppercase tracking-wider border transition-all shrink-0 cursor-pointer ${
+                              includeExternalPromosInMissing
+                                ? 'bg-amber-500/20 text-amber-300 border-amber-400/40'
+                                : 'bg-white/5 text-gray-400 border-white/10 hover:text-white'
+                            }`}
+                          >
+                            {includeExternalPromosInMissing
+                              ? (lang === 'es' ? '✓ Incl. eventos/promos' : '✓ Incl. events/promos')
+                              : (lang === 'es'
+                                  ? `+${currentSetHeaderStats.hiddenExternalCount} eventos/promos`
+                                  : `+${currentSetHeaderStats.hiddenExternalCount} events/promos`)}
+                          </button>
+                        )}
+                      </div>
+                    )}
                   </div>
 
                   {currentSetHeaderStats && (
@@ -13458,41 +13621,82 @@ export default function TrackerApp() {
                   : (lang === 'es' ? `Sobrantes ${gameType === 'fusion' ? 'Fusion World' : 'Masters'}` : `${gameType === 'fusion' ? 'Fusion World' : 'Masters'} Haves`);
                 return (
                   <div className="space-y-5 animate-fade-in">
-                    {/* Wants / Haves Segmented Switcher */}
-                    <div className="bg-[#1E1E1E]/80 border border-white/10 p-1 rounded-2xl grid grid-cols-2 gap-1 max-w-md mx-auto sm:mx-0">
+                    {/* Wants / Haves / Budget Planner Segmented Switcher */}
+                    <div className="bg-[#1E1E1E]/80 border border-white/10 p-1 rounded-2xl grid grid-cols-3 gap-1 max-w-xl mx-auto sm:mx-0">
                       <button
                         onClick={() => setWantsSubTab('wants')}
-                        className={`py-2.5 px-3 rounded-xl text-xs font-black uppercase tracking-wider transition-all flex items-center justify-center gap-2 ${
+                        className={`py-2.5 px-2.5 sm:px-3 rounded-xl text-[11px] sm:text-xs font-black uppercase tracking-wider transition-all flex items-center justify-center gap-1.5 cursor-pointer ${
                           wantsSubTab === 'wants'
                             ? 'bg-orange-500 text-white shadow-md shadow-orange-500/20'
                             : 'text-gray-400 hover:text-white hover:bg-white/5'
                         }`}
                       >
-                        <ListTodo size={14} />
-                        <span>{lang === 'es' ? 'Mis Wants' : 'My Wants'}</span>
-                        <span className={`text-[10px] px-1.5 py-0.5 rounded-md font-mono ${wantsSubTab === 'wants' ? 'bg-black/20 text-white' : 'bg-white/5 text-gray-500'}`}>
+                        <ListTodo size={14} className="shrink-0" />
+                        <span className="truncate">{lang === 'es' ? 'Mis Wants' : 'My Wants'}</span>
+                        <span className={`text-[10px] px-1.5 py-0.5 rounded-md font-mono hidden sm:inline ${wantsSubTab === 'wants' ? 'bg-black/20 text-white' : 'bg-white/5 text-gray-500'}`}>
                           {currentWantsLists.length}
                         </span>
                       </button>
                       <button
                         onClick={() => setWantsSubTab('haves')}
-                        className={`py-2.5 px-3 rounded-xl text-xs font-black uppercase tracking-wider transition-all flex items-center justify-center gap-2 ${
+                        className={`py-2.5 px-2.5 sm:px-3 rounded-xl text-[11px] sm:text-xs font-black uppercase tracking-wider transition-all flex items-center justify-center gap-1.5 cursor-pointer ${
                           wantsSubTab === 'haves'
                             ? 'bg-emerald-500 text-white shadow-md shadow-emerald-500/20'
                             : 'text-gray-400 hover:text-white hover:bg-white/5'
                         }`}
                       >
-                        <Layers size={14} />
-                        <span>{lang === 'es' ? 'Sobrantes (Haves)' : 'Extras (Haves)'}</span>
+                        <Layers size={14} className="shrink-0" />
+                        <span className="truncate">{lang === 'es' ? 'Sobrantes' : 'Haves'}</span>
                         {wantsSubTab === 'haves' && (
-                          <span className="text-[10px] px-1.5 py-0.5 rounded-md font-mono bg-black/20 text-white">
+                          <span className="text-[10px] px-1.5 py-0.5 rounded-md font-mono bg-black/20 text-white hidden sm:inline">
                             {allHavesItems.length}
                           </span>
                         )}
                       </button>
+                      <button
+                        onClick={() => setWantsSubTab('planner')}
+                        className={`py-2.5 px-2.5 sm:px-3 rounded-xl text-[11px] sm:text-xs font-black uppercase tracking-wider transition-all flex items-center justify-center gap-1.5 cursor-pointer ${
+                          wantsSubTab === 'planner'
+                            ? 'bg-gradient-to-r from-emerald-500 to-teal-400 text-black shadow-md shadow-emerald-500/25'
+                            : 'text-emerald-300/80 hover:text-emerald-200 hover:bg-emerald-500/10'
+                        }`}
+                      >
+                        <ShoppingBag size={14} className="shrink-0" />
+                        <span className="truncate">{lang === 'es' ? 'Planificador €' : 'Planner €'}</span>
+                      </button>
                     </div>
 
-                    {wantsSubTab === 'haves' ? (
+                    {wantsSubTab === 'planner' ? (
+                      <Suspense
+                        fallback={
+                          <div className="bg-[#1E1E1E]/80 rounded-3xl p-16 shadow-xl flex flex-col items-center justify-center border border-white/5">
+                            <div className="w-10 h-10 border-2 border-emerald-500 border-t-transparent rounded-full animate-spin mb-3" />
+                            <p className="text-[11px] font-black uppercase tracking-widest text-gray-500">
+                              {lang === 'es' ? 'Cargando planificador Cardmarket...' : 'Loading Cardmarket planner...'}
+                            </p>
+                          </div>
+                        }
+                      >
+                        <CardmarketBudgetPlanner
+                          cards={cards}
+                          exactInventoryMap={exactInventoryMap}
+                          collectionGoal={collectionGoal}
+                          gameType={gameType}
+                          lang={lang}
+                          priceIndex={priceIndex}
+                          groups={currentGroups}
+                          cachedCategoryCards={cachedCategoryCards}
+                          wantsLists={currentWantsLists}
+                          isVirtualSetFn={isVirtualSet}
+                          getCardTagsFn={getCardTags}
+                          getExpansionNameFn={getExpansionName}
+                          getOptimizedImageUrl={getOptimizedCardImageUrl}
+                          onSelectCard={(card) => setSelectedCard(card as Card)}
+                          onOpenSet={openSetDirectly}
+                          onCreateWantsList={handleCreateWantsListWithCards}
+                        />
+                      </Suspense>
+                    ) : wantsSubTab === 'haves' ? (
                       <div className="space-y-5">
                         {/* Haves Header & PNG Export */}
                         <div className="bg-[#1E1E1E]/50 border border-emerald-500/20 rounded-3xl p-5 sm:p-6 backdrop-blur-xl relative overflow-hidden flex flex-col sm:flex-row items-center justify-between gap-5">
@@ -14176,6 +14380,8 @@ export default function TrackerApp() {
                   setProfileView('achievements');
                   window.scrollTo({ top: 0, behavior: 'smooth' });
                 }}
+                onOpenPlanner={() => openPlannerDirectly('stats')}
+                isVirtualSetFn={isVirtualSet}
                 userDisplayName={profile?.displayName || user?.displayName || user?.email?.split('@')[0]}
                 userPhotoUrl={profile?.photoURL || user?.photoURL || null}
                 initialSubTab={statsViewState.subTab}
