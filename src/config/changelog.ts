@@ -6,6 +6,28 @@ export interface ChangelogEntry {
 
 export const CHANGELOG: ChangelogEntry[] = [
   {
+    version: '6.1.0',
+    date: '10 de diciembre de 2026',
+    changes: [
+      {
+        es: '¡Nuevo Planificador de Compras Cardmarket €! Disponible en la 3ª pestaña de Wants («Planificador €») y con acceso directo desde Portada y Estadísticas: indica tu presupuesto en euros y reserva opcional de envíos para recibir sugerencias inteligentes de compra con tus cartas faltantes.',
+        en: 'New Cardmarket € Shopping Planner! Available as the 3rd tab inside Wants ("Planner €") with quick shortcuts from Home and Statistics: enter your EUR budget and optional shipping buffer to get smart purchase suggestions from your missing cards.'
+      },
+      {
+        es: '4 estrategias de compra y exportación directa a Cardmarket: elige entre «Cierra-Sets» (te muestra qué colecciones completas al 100%), «Bajadas 30d» (mayores caídas de precio del último mes), «Caza de Hits» (GDR/SCR/SPR/Alts) o «Máx. Volumen»; descarta cualquier carta para rellenar el presupuesto al instante, copia la lista lista para Cardmarket Wants (Shopping Wizard) o guárdala como nueva lista de Wants con un toque.',
+        en: '4 smart buying strategies & direct Cardmarket export: choose between "Close Sets" (shows which sets hit 100%), "30d Drops" (biggest price dips over the last month), "Chase Hits" (GDR/SCR/SPR/Alts), or "Max Volume"; dismiss any card to instantly refill the freed budget, copy the list formatted for Cardmarket Wants (Shopping Wizard), or save it as a new Wants list in one tap.'
+      },
+      {
+        es: 'Faltantes y progreso al 100% totalmente unificados: los sets estándar ahora contabilizan únicamente sus cartas nativas (sin que las promos externas de Event Packs, Tournament Packs, Judge Packs o Pre-Release desvirtúen el 100%, ya que siguen en sus carpetas de Eventos/Coleccionismo) e incluyen un botón rápido por si quieres mostrarlas puntualmente.',
+        en: 'Unified missing cards & 100% set tracking: standard sets now count only their native set cards (so external Event Pack, Tournament Pack, Judge Pack, and Pre-Release promos no longer distort 100% completion while remaining tracked in their own Events/Collectibles folders), plus a 1-tap toggle to show them whenever desired.'
+      },
+      {
+        es: 'Modo Jugador coherente en «Solo faltan» y «+Wants»: al ver tus faltantes desde Portada o Colección, ahora se combinan tus copias entre versiones base, alternativas y de evento y se muestra una única versión base por carta pendiente, coincidiendo exactamente con el contador de faltantes.',
+        en: 'Consistent Player Mode in "Missing only" & "+Wants": viewing missing cards from Home or Collection now combines copies across base, alternate, and event printings and shows a single canonical base card per missing card, matching your missing counter 1-to-1.'
+      }
+    ]
+  },
+  {
     version: '6.0.0',
     date: '9 de diciembre de 2026',
     changes: [
