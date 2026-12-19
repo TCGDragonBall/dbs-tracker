@@ -117,7 +117,7 @@ import { useAuth } from './AuthContext';
 import emailjs from '@emailjs/browser';
 
 
-const APP_VERSION = '6.1.0';
+const APP_VERSION = '6.2.0';
 
 const CATEGORY_BG: Record<string, string> = {
   'box': '/fondobox.jpg',
@@ -369,6 +369,7 @@ const SET_BG: Record<string, string> = {
   'EP18': 'https://dragonball.center/files/module_dbc/objetos/147/6p0d175120.jpg',
   'MASTERS_ULTRA_BOUT_TP_V3': 'https://dragonball.center/files/module_dbc/objetos/149/0rkf177061.jpg',
   'MASTERS_ULTRA_BOUT_TP_V4': 'https://www.dbs-cardgame.com/images/event/prizes/pack/img_tournament-ultra-bout_vol04.png?v1',
+  'MASTERS_ULTRA_BOUT_OVERDRIVE_TP_2027_V1': 'https://www.dbs-cardgame.com/images/event/prizes/pack/img_tournament-ultra-bout-overdrive-2027_vol01.png?v1',
   'MASTERS_SEALED_TP_FOLDER': 'https://dragonball.center/files/module_dbc/objetos/63/xqsm15537.jpg',
   'MASTERS_SEALED_TP01': 'https://dragonball.center/files/module_dbc/objetos/63/xqsm15537.jpg',
   'MASTERS_SEALED_TP02': 'https://dragonball.center/files/module_dbc/objetos/63/lmaa15538.jpg',
@@ -458,6 +459,7 @@ const SET_BG: Record<string, string> = {
   'MASTERS_SEALED_EP18': 'https://dragonball.center/files/module_dbc/objetos/147/6p0d175120.jpg',
   'MASTERS_SEALED_ULTRA_BOUT_TP_V3': 'https://dragonball.center/files/module_dbc/objetos/149/0rkf177061.jpg',
   'MASTERS_SEALED_ULTRA_BOUT_TP_V4': 'https://www.dbs-cardgame.com/images/event/prizes/pack/img_tournament-ultra-bout_vol04.png?v1',
+  'MASTERS_SEALED_ULTRA_BOUT_OVERDRIVE_TP_2027_V1': 'https://www.dbs-cardgame.com/images/event/prizes/pack/img_tournament-ultra-bout-overdrive-2027_vol01.png?v1',
   'MASTERS_SEALED_EP06': 'https://dragonball.center/files/module_dbc/objetos/7/pdlh116356.jpg',
   'MASTERS_SEALED_EP07': 'https://dragonball.center/files/module_dbc/objetos/121/2m0b116459.jpg',
   'MASTERS_SEALED_EP08': 'https://dragonball.center/files/module_dbc/objetos/51/ga20116470.jpg',
@@ -653,6 +655,7 @@ const SET_BG_POS: Record<string, string> = {
   'EP19': 'bg-[50%_25%]',
   'MASTERS_ULTRA_BOUT_TP_V3': 'bg-[50%_25%]',
   'MASTERS_ULTRA_BOUT_TP_V4': 'bg-[50%_25%]',
+  'MASTERS_ULTRA_BOUT_OVERDRIVE_TP_2027_V1': 'bg-[50%_25%]',
   'MASTERS_SEALED_TP_FOLDER': 'bg-[50%_25%]',
   'MASTERS_SEALED_TP01': 'bg-[50%_25%]',
   'MASTERS_SEALED_TP02': 'bg-[50%_25%]',
@@ -743,6 +746,7 @@ const SET_BG_POS: Record<string, string> = {
   'MASTERS_SEALED_EP19': 'bg-[50%_25%]',
   'MASTERS_SEALED_ULTRA_BOUT_TP_V3': 'bg-[50%_25%]',
   'MASTERS_SEALED_ULTRA_BOUT_TP_V4': 'bg-[50%_25%]',
+  'MASTERS_SEALED_ULTRA_BOUT_OVERDRIVE_TP_2027_V1': 'bg-[50%_25%]',
   'MASTERS_SEALED_EP06': 'bg-[50%_25%]',
   'MASTERS_SEALED_EP07': 'bg-[50%_25%]',
   'MASTERS_SEALED_EP08': 'bg-[50%_25%]',
@@ -1159,7 +1163,8 @@ const expansionGroups: ExpansionGroup[] = [
           { id: 'MASTERS_DELUXE_PACK_2026_V1', label: 'Deluxe Pack 2026 Vol. 1', sub: 'Promo' },
           { id: 'MASTERS_ULTRA_BOUT_TP_V2', label: 'Ultra Bout Series Tournament Pack Vol. 2', sub: 'Tournament' },
           { id: 'MASTERS_ULTRA_BOUT_TP_V3', label: 'Ultra Bout Series Tournament Pack Vol. 3', sub: 'Tournament' },
-          { id: 'MASTERS_ULTRA_BOUT_TP_V4', label: 'Ultra Bout Series Tournament Pack Vol. 4', sub: 'Tournament' }
+          { id: 'MASTERS_ULTRA_BOUT_TP_V4', label: 'Ultra Bout Series Tournament Pack Vol. 4', sub: 'Tournament' },
+          { id: 'MASTERS_ULTRA_BOUT_OVERDRIVE_TP_2027_V1', label: 'Ultra Bout Overdrive Tournament Pack 2027 Vol. 1', sub: 'Tournament' }
         ]
       },
       {
@@ -1309,7 +1314,8 @@ const expansionGroups: ExpansionGroup[] = [
 
           { id: 'MASTERS_SEALED_ULTRA_BOUT_TP_V2', label: 'Ultra Bout Series Tournament Pack Vol. 2', sub: 'Tournament' },
           { id: 'MASTERS_SEALED_ULTRA_BOUT_TP_V3', label: 'Ultra Bout Series Tournament Pack Vol. 3', sub: 'Tournament' },
-          { id: 'MASTERS_SEALED_ULTRA_BOUT_TP_V4', label: 'Ultra Bout Series Tournament Pack Vol. 4', sub: 'Tournament' }
+          { id: 'MASTERS_SEALED_ULTRA_BOUT_TP_V4', label: 'Ultra Bout Series Tournament Pack Vol. 4', sub: 'Tournament' },
+          { id: 'MASTERS_SEALED_ULTRA_BOUT_OVERDRIVE_TP_2027_V1', label: 'Ultra Bout Overdrive Tournament Pack 2027 Vol. 1', sub: 'Tournament' }
         ]
       },
       {
@@ -2624,6 +2630,31 @@ const CARD_METADATA: Record<string, { sourceProduct: string; releaseDate?: strin
   'P-763_PR': { sourceProduct: '-CHROMATIC ASCENSION- Release Promo TOP' },
   'P-764': { sourceProduct: '-CHROMATIC ASCENSION- Release Promo' },
   'P-764_PR': { sourceProduct: '-CHROMATIC ASCENSION- Release Promo TOP' },
+  // ULTRA-BOUT Series OVERDRIVE Tournament Pack 2027 Vol.1
+  'P-765': { sourceProduct: 'ULTRA-BOUT Series OVERDRIVE Tournament Pack 2027 Vol.1' },
+  'P-766': { sourceProduct: 'ULTRA-BOUT Series OVERDRIVE Tournament Pack 2027 Vol.1' },
+  'P-767': { sourceProduct: 'ULTRA-BOUT Series OVERDRIVE Tournament Pack 2027 Vol.1' },
+  'P-768': { sourceProduct: 'ULTRA-BOUT Series OVERDRIVE Tournament Pack 2027 Vol.1' },
+  'P-768_PR': { sourceProduct: 'ULTRA-BOUT Series OVERDRIVE Tournament Pack 2027 Vol.1 -Winner-' },
+  'P-769': { sourceProduct: 'ULTRA-BOUT Series OVERDRIVE Tournament Pack 2027 Vol.1' },
+  'P-770': { sourceProduct: 'ULTRA-BOUT Series OVERDRIVE Tournament Pack 2027 Vol.1' },
+  'P-771': { sourceProduct: 'ULTRA-BOUT Series OVERDRIVE Tournament Pack 2027 Vol.1' },
+  'P-771_PR': { sourceProduct: 'ULTRA-BOUT Series OVERDRIVE Tournament Pack 2027 Vol.1 -Winner-' },
+  'P-772': { sourceProduct: 'ULTRA-BOUT Series OVERDRIVE Tournament Pack 2027 Vol.1' },
+  'P-772_PR': { sourceProduct: 'ULTRA-BOUT Series OVERDRIVE Tournament Pack 2027 Vol.1 -Winner-' },
+  'P-773': { sourceProduct: 'ULTRA-BOUT Series OVERDRIVE Tournament Pack 2027 Vol.1' },
+  'P-774': { sourceProduct: 'ULTRA-BOUT Series OVERDRIVE Tournament Pack 2027 Vol.1' },
+  'P-774_PR': { sourceProduct: 'ULTRA-BOUT Series OVERDRIVE Tournament Pack 2027 Vol.1 -Winner-' },
+  'P-775': { sourceProduct: 'ULTRA-BOUT Series OVERDRIVE Tournament Pack 2027 Vol.1' },
+  'P-776': { sourceProduct: 'ULTRA-BOUT Series OVERDRIVE Tournament Pack 2027 Vol.1' },
+  'P-777': { sourceProduct: 'ULTRA-BOUT Series OVERDRIVE Tournament Pack 2027 Vol.1' },
+  'P-778': { sourceProduct: 'ULTRA-BOUT Series OVERDRIVE Tournament Pack 2027 Vol.1' },
+  'P-779': { sourceProduct: 'ULTRA-BOUT Series OVERDRIVE Tournament Pack 2027 Vol.1' },
+  'P-780': { sourceProduct: 'ULTRA-BOUT Series OVERDRIVE Tournament Pack 2027 Vol.1' },
+  // Fusion World FB12 Release Event & COMBAT NAVIGATOR Campaign
+  'FP-113': { sourceProduct: 'FB12 Release Event Participation' },
+  'FP-113_A': { sourceProduct: 'FB12 Release Event WINNER' },
+  'E-213': { sourceProduct: 'COMBAT NAVIGATOR Release Celebration Campaign' },
 
   
   // Event Pack 09
@@ -3610,7 +3641,7 @@ const EXTRA_SET_CARDS: Record<string, string[]> = {
 
 const PACK_ARRAYS: Record<string, string[]> = {
   'MASTERS_SEALED_TP_FOLDER': [
-    'SEALED_TP01', 'SEALED_TP02', 'SEALED_TP03', 'SEALED_TP04', 'SEALED_TP05_2019', 'SEALED_TP06', 'SEALED_TP07', 'SEALED_TP08', 'SEALED_TP09', 'SEALED_EX_TP', 'SEALED_TP_UW1', 'SEALED_TP_UW2', 'SEALED_TP_UW3', 'SEALED_TP_UW4', 'SEALED_TP_UW5', 'SEALED_TP_UW6', 'SEALED_TP_UW7', 'SEALED_TP_UW8', 'SEALED_ZENKAI_START_PACK', 'SEALED_ZENKAI_TP_V1', 'SEALED_ZENKAI_SERIES_PACK_V1', 'SEALED_ZENKAI_TP_V2', 'SEALED_Z03_DASH_PACK', 'SEALED_ZENKAI_TP_V3', 'SEALED_ZENKAI_TP_V4', 'SEALED_ZENKAI_TP_V5', 'SEALED_ZENKAI_TP_V6', 'SEALED_ZENKAI_TP_V7', 'SEALED_DELUXE_PACK_2024_V1', 'SEALED_ZENKAI_TP_V8', 'SEALED_DELUXE_PACK_2024_V2', 'SEALED_ZENKAI_TP_V9', 'SEALED_ZENKAI_TP_V10', 'SEALED_DELUXE_PACK_2025_V1', 'SEALED_ZENKAI_TP_V11', 'SEALED_ZENKAI_TP_V12', 'SEALED_DELUXE_PACK_2025_V2', 'SEALED_ULTRA_BOUT_TP_V13', 'SEALED_ULTRA_BOUT_TP_V1', 'SEALED_DELUXE_PACK_2026_V1', 'SEALED_DELUXE_PACK_2026_V2', 'SEALED_ULTRA_BOUT_TP_V2', 'SEALED_ULTRA_BOUT_TP_V3', 'SEALED_ULTRA_BOUT_TP_V4'
+    'SEALED_TP01', 'SEALED_TP02', 'SEALED_TP03', 'SEALED_TP04', 'SEALED_TP05_2019', 'SEALED_TP06', 'SEALED_TP07', 'SEALED_TP08', 'SEALED_TP09', 'SEALED_EX_TP', 'SEALED_TP_UW1', 'SEALED_TP_UW2', 'SEALED_TP_UW3', 'SEALED_TP_UW4', 'SEALED_TP_UW5', 'SEALED_TP_UW6', 'SEALED_TP_UW7', 'SEALED_TP_UW8', 'SEALED_ZENKAI_START_PACK', 'SEALED_ZENKAI_TP_V1', 'SEALED_ZENKAI_SERIES_PACK_V1', 'SEALED_ZENKAI_TP_V2', 'SEALED_Z03_DASH_PACK', 'SEALED_ZENKAI_TP_V3', 'SEALED_ZENKAI_TP_V4', 'SEALED_ZENKAI_TP_V5', 'SEALED_ZENKAI_TP_V6', 'SEALED_ZENKAI_TP_V7', 'SEALED_DELUXE_PACK_2024_V1', 'SEALED_ZENKAI_TP_V8', 'SEALED_DELUXE_PACK_2024_V2', 'SEALED_ZENKAI_TP_V9', 'SEALED_ZENKAI_TP_V10', 'SEALED_DELUXE_PACK_2025_V1', 'SEALED_ZENKAI_TP_V11', 'SEALED_ZENKAI_TP_V12', 'SEALED_DELUXE_PACK_2025_V2', 'SEALED_ULTRA_BOUT_TP_V13', 'SEALED_ULTRA_BOUT_TP_V1', 'SEALED_DELUXE_PACK_2026_V1', 'SEALED_DELUXE_PACK_2026_V2', 'SEALED_ULTRA_BOUT_TP_V2', 'SEALED_ULTRA_BOUT_TP_V3', 'SEALED_ULTRA_BOUT_TP_V4', 'SEALED_ULTRA_BOUT_OVERDRIVE_TP_2027_V1'
   ],
   'MASTERS_SEALED_TP01': ['SEALED_TP01'],
   'MASTERS_SEALED_TP02': ['SEALED_TP02'],
@@ -3657,6 +3688,7 @@ const PACK_ARRAYS: Record<string, string[]> = {
   'MASTERS_SEALED_ULTRA_BOUT_TP_V2': ['SEALED_ULTRA_BOUT_TP_V2'],
   'MASTERS_SEALED_ULTRA_BOUT_TP_V3': ['SEALED_ULTRA_BOUT_TP_V3'],
   'MASTERS_SEALED_ULTRA_BOUT_TP_V4': ['SEALED_ULTRA_BOUT_TP_V4'],
+  'MASTERS_SEALED_ULTRA_BOUT_OVERDRIVE_TP_2027_V1': ['SEALED_ULTRA_BOUT_OVERDRIVE_TP_2027_V1'],
   'MASTERS_SEALED_EP_FOLDER': [
     'SEALED_EVENT_PACK_01', 'SEALED_EVENT_PACK_02', 'SEALED_EVENT_PACK_03', 'SEALED_EVENT_PACK_04', 'SEALED_EVENT_PACK_05', 'SEALED_EVENT_PACK_06', 'SEALED_EVENT_PACK_07', 'SEALED_EVENT_PACK_08', 'SEALED_EVENT_PACK_09', 'SEALED_EVENT_PACK_10', 'SEALED_EVENT_PACK_11', 'SEALED_EVENT_PACK_12', 'SEALED_EVENT_PACK_13', 'SEALED_EVENT_PACK_14', 'SEALED_EVENT_PACK_15', 'SEALED_EVENT_PACK_16', 'SEALED_EVENT_PACK_17', 'SEALED_EVENT_PACK_18', 'SEALED_EVENT_PACK_19'
   ],
@@ -3804,6 +3836,7 @@ const PACK_ARRAYS: Record<string, string[]> = {
   'MASTERS_ULTRA_BOUT_TP_V2': ['P-723', 'P-724', 'P-725', 'P-726', 'P-727', 'P-728', 'P-729', 'P-730', 'P-731', 'P-732', 'P-733', 'P-734', 'P-735', 'P-736', 'P-737', 'P-738'],
   'MASTERS_ULTRA_BOUT_TP_V3': ['P-739', 'P-740', 'P-741', 'P-742', 'P-743', 'P-744', 'P-745', 'P-746', 'P-747', 'P-748', 'P-749', 'P-750', 'P-751', 'P-752', 'P-753', 'P-754'],
   'MASTERS_ULTRA_BOUT_TP_V4': ['BT24-134_PR', 'BT24-134_PR02', 'BT28-054_PR', 'BT28-054_PR02', 'BT28-138_PR', 'BT28-138_PR02', 'P-658_PR02', 'P-658_PR03'],
+  'MASTERS_ULTRA_BOUT_OVERDRIVE_TP_2027_V1': ['P-765', 'P-766', 'P-767', 'P-768', 'P-768_PR', 'P-769', 'P-770', 'P-771', 'P-771_PR', 'P-772', 'P-772_PR', 'P-773', 'P-774', 'P-774_PR', 'P-775', 'P-776', 'P-777', 'P-778', 'P-779', 'P-780'],
   'MASTERS_DELUXE_PACK_2024_V1': ['SEALED_DELUXE_PACK_2024_V1'],
   'MASTERS_DELUXE_PACK_2024_V2': ['SEALED_DELUXE_PACK_2024_V2'],
   'MASTERS_DELUXE_PACK_2025_V1': ['SEALED_DELUXE_PACK_2025_V1'],
@@ -3926,7 +3959,7 @@ const PACK_ARRAYS: Record<string, string[]> = {
   FP_RELEASE_FB09: ['FP-077_RE_FB09'],
   FP_RELEASE_FB10: ['FP-091_RE_FB10'],
   FP_RELEASE_FB11: ['FP-095', 'FP-102', 'FP-095_A'],
-  FP_RELEASE_FB12: ['FP-094'],
+  FP_RELEASE_FB12: ['FP-094', 'FP-113', 'FP-113_A'],
   RE_SB01_FOLDER: ['FP-049_RE_SB01'],
   RE_SB02_FOLDER: ['FP-062_RE_SB02'],
   FP_CELEBRATION: ['FP-006_CE_G', 'FP-007_CE_G', 'FS06-01_CE_G', 'FS07-01_CE_G'],
@@ -9286,10 +9319,13 @@ export default function TrackerApp() {
         }
 
         if (activeFilters.expansion === 'ENM' || activeFilters.expansion === 'ENM_FW') {
-          const aIsBT31 = aBase.startsWith('BT31-EM');
-          const bIsBT31 = bBase.startsWith('BT31-EM');
-          if (aIsBT31 && !bIsBT31) return 1;
-          if (!aIsBT31 && bIsBT31) return -1;
+          const getBtEmRank = (base: string) => {
+            const m = base.match(/^BT(\d+)-EM/);
+            return m ? parseInt(m[1], 10) : 0;
+          };
+          const aRank = getBtEmRank(aBase);
+          const bRank = getBtEmRank(bBase);
+          if (aRank !== bRank) return aRank - bRank;
         }
         return aBase.localeCompare(bBase, undefined, { numeric: true });
       }

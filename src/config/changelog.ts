@@ -6,6 +6,24 @@ export interface ChangelogEntry {
 
 export const CHANGELOG: ChangelogEntry[] = [
   {
+    version: '6.2.0',
+    date: '19 de diciembre de 2026',
+    changes: [
+      {
+        es: 'Nuevas cartas de Dragon Ball Super Masters: añadida la Anniversary God Rare BT32-156 (AGDR), los 12 Energy Markers de BT32 Chromatic Ascension (BT32-EM01 a BT32-EM06 en versión normal y Gold-Stamped) y la nueva carpeta ULTRA-BOUT Series OVERDRIVE Tournament Pack 2027 Vol. 1 (P-765 a P-780, 4 cartas Winner y sobre sellado).',
+        en: 'New Dragon Ball Super Masters cards: added the Anniversary God Rare BT32-156 (AGDR), all 12 BT32 Chromatic Ascension Energy Markers (BT32-EM01 to BT32-EM06 in Normal and Gold-Stamped), and the new ULTRA-BOUT Series OVERDRIVE Tournament Pack 2027 Vol. 1 folder (P-765 to P-780, 4 Winner cards, and sealed pack).'
+      },
+      {
+        es: 'Actualización de Dragon Ball Super Fusion World: completada al 100% la colección FB12 -REACH THE GOD- (162/162 cartas), añadidas las promos FP-113 y FP-113 (Alt) del Release Event de FB12 y el nuevo Energy Marker E-213 de la campaña COMBAT NAVIGATOR.',
+        en: 'Dragon Ball Super Fusion World update: completed FB12 -REACH THE GOD- to 100% (162/162 cards), added the FB12 Release Event promos FP-113 & FP-113 (Alt), and added the new E-213 Energy Marker from the COMBAT NAVIGATOR campaign.'
+      },
+      {
+        es: 'Revisión y mejora integral de imágenes en Energy Markers (Masters y Fusion World): incorporadas las ilustraciones reales en alta calidad de los BT31 Gold-Stamped (BT31-EM01 a BT31-EM06), reparados y recortados a sangre los BT29 Fearsome Rivals Gold-Stamped (M-25 a M-33), actualizados E-131 y Battle Hour 2026 (E-133 a E-139) con sus artes oficiales de Bandai y limpiado el encuadre de E-172 y E-173.',
+        en: 'Full Energy Markers artwork overhaul (Masters & Fusion World): added real high-res Gold-Stamped artwork for BT31 (BT31-EM01 to BT31-EM06), repaired and full-bleed cropped BT29 Fearsome Rivals Gold-Stamped (M-25 to M-33), upgraded E-131 and Battle Hour 2026 (E-133 to E-139) to official Bandai artwork, and cleaned up framing for E-172 and E-173.'
+      }
+    ]
+  },
+  {
     version: '6.1.0',
     date: '10 de diciembre de 2026',
     changes: [

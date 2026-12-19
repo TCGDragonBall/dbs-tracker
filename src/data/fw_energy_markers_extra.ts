@@ -70,4 +70,5 @@ E-206	Energy Marker E-206	PR	Marker	Multi	ENM_FW
 E-206_A	Energy Marker E-206 (Alt)	PR*	Marker	Multi	ENM_FW
 E-207	Energy Marker E-207	PR	Marker	Multi	ENM_FW
 E-207_A	Energy Marker E-207 (Alt)	PR*	Marker	Multi	ENM_FW
+E-213	Energy Marker E-213	PR	Marker	Multi	ENM_FW
 `;

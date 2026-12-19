@@ -94,4 +94,16 @@ BT31-EM04_PR	Energy Marker BT31-EM04 Gold	PR	Marker	Multi	ENM
 BT31-EM05	Energy Marker BT31-EM05	PR	Marker	Multi	ENM
 BT31-EM05_PR	Energy Marker BT31-EM05 Gold	PR	Marker	Multi	ENM
 BT31-EM06	Energy Marker BT31-EM06	PR	Marker	Multi	ENM
-BT31-EM06_PR	Energy Marker BT31-EM06 Gold	PR	Marker	Multi	ENM`;
+BT31-EM06_PR	Energy Marker BT31-EM06 Gold	PR	Marker	Multi	ENM
+BT32-EM01	Energy Marker BT32-EM01	PR	Marker	Multi	ENM
+BT32-EM01_PR	Energy Marker BT32-EM01 Gold	PR	Marker	Multi	ENM
+BT32-EM02	Energy Marker BT32-EM02	PR	Marker	Multi	ENM
+BT32-EM02_PR	Energy Marker BT32-EM02 Gold	PR	Marker	Multi	ENM
+BT32-EM03	Energy Marker BT32-EM03	PR	Marker	Multi	ENM
+BT32-EM03_PR	Energy Marker BT32-EM03 Gold	PR	Marker	Multi	ENM
+BT32-EM04	Energy Marker BT32-EM04	PR	Marker	Multi	ENM
+BT32-EM04_PR	Energy Marker BT32-EM04 Gold	PR	Marker	Multi	ENM
+BT32-EM05	Energy Marker BT32-EM05	PR	Marker	Multi	ENM
+BT32-EM05_PR	Energy Marker BT32-EM05 Gold	PR	Marker	Multi	ENM
+BT32-EM06	Energy Marker BT32-EM06	PR	Marker	Multi	ENM
+BT32-EM06_PR	Energy Marker BT32-EM06 Gold	PR	Marker	Multi	ENM`;
