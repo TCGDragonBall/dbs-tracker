@@ -552,7 +552,17 @@ const SET_BG: Record<string, string> = {
   'TP13_FOLDER': 'https://www.dbs-cardgame.com/fw/bccard/en/news/2026/11/25/Aj2IyZci1tkPPZ3r/TournamentPack_13_dummy.png?_=',
   'TP13_NORMAL_VIEW': 'https://www.dbs-cardgame.com/fw/bccard/en/news/2026/11/25/Aj2IyZci1tkPPZ3r/TournamentPack_13_dummy.png?_=',
   'UB26-4': 'https://www.dbs-cardgame.com/fw/bccard/en/news/2026/09/30/Zhk2STwq0FKfhyze/%E3%80%90TOP%E3%80%91EN_FW_FS11-14_Battle_SR_PARA_dummy_s.webp',
+  'BCG_FEST_25': 'https://www.dbs-cardgame.com/images/event/exhibition-event/bcg-fest25-26/img_mv.jpg?v2',
   'BCG_FEST_26': 'https://www.dbs-cardgame.com/fw/bccard/en/news/2026/08/04/1CcLp1k2Ke0uVAKl/MV_en.jpg',
+  'FP_GENCON_2024': 'https://dragonball.center/files/module_dbc/objetos/76/atx5148884.jpg',
+  'MASTERS_FEST_CONV_FOLDER': 'https://www.dbs-cardgame.com/images/event/exhibition-event/bcg-fest24-25/img_mv.png',
+  'MASTERS_OFFICIAL_GUIDE_PROMOS': 'https://tcgplayer-cdn.tcgplayer.com/product/565284_in_1000x1000.jpg',
+  'MASTERS_DBSCG_FEST_22_FOLDER': 'https://dragonball.center/files/module_dbc/objetos/0/b36r116983.jpg',
+  'MASTERS_DBSCG_FEST_22_SCR': 'https://dragonball.center/files/module_dbc/objetos/0/b36r116983.jpg',
+  'MASTERS_DBSCG_FEST_22_SET': 'https://dragonball.center/files/module_dbc/objetos/1/pecu116954.jpg',
+  'MASTERS_DBSCG_FEST_22_UNISON': 'https://dragonball.center/files/module_dbc/objetos/80/xumi116965.jpg',
+  'MASTERS_DBSCG_FEST_22_VAULT': 'https://dragonball.center/files/module_dbc/objetos/22/f5jg116973.jpg',
+  'MASTERS_GENCON_2019': 'https://tcgplayer-cdn.tcgplayer.com/product/215331_in_1000x1000.jpg',
   'CH2026_FOLDER': 'https://www.dbs-cardgame.com/fw/bccard/en/news/2026/05/13/G00ajxr82ivVA1hf/banner_CS26-27_en.jpg',
   'CH26_W2_FOLDER': 'https://www.dbs-cardgame.com/fw/bccard/en/news/2026/05/13/NlhbTYfEeqJJYPlM/banner_CS26-27_wave2_en.jpg',
   'LP26_W2_VIEW': 'https://www.dbs-cardgame.com/fw/bccard/en/news/2026/07/08/sOhU7bz0EoNAl7HK/LimitedPack_26_27wave2_EN_dummy.webp',
@@ -639,6 +649,16 @@ const SET_BG_POS: Record<string, string> = {
   'MASTERS_CHAMPIONSHIP_2024_FINALS': 'bg-[50%_25%]',
   'MASTERS_CHAMPIONSHIP_2024_ZENKAI': 'bg-[50%_25%]',
   'MASTERS_CHAMPIONSHIP_PACS_2026_V2': 'bg-[50%_25%]',
+  'MASTERS_FEST_CONV_FOLDER': 'bg-[50%_20%]',
+  'MASTERS_OFFICIAL_GUIDE_PROMOS': 'bg-[50%_20%]',
+  'MASTERS_DBSCG_FEST_22_FOLDER': 'bg-[50%_20%]',
+  'MASTERS_DBSCG_FEST_22_SCR': 'bg-[50%_20%]',
+  'MASTERS_DBSCG_FEST_22_SET': 'bg-[50%_20%]',
+  'MASTERS_DBSCG_FEST_22_UNISON': 'bg-[50%_20%]',
+  'MASTERS_DBSCG_FEST_22_VAULT': 'bg-[50%_20%]',
+  'MASTERS_GENCON_2019': 'bg-[50%_20%]',
+  'FP_GENCON_2024': 'bg-[50%_20%]',
+  'BCG_FEST_25': 'bg-[50%_25%]',
   'MASTERS_ZENKAI_TP_V10': 'bg-[50%_25%]',
   'MASTERS_DELUXE_PACK_2025_V1': 'bg-[50%_25%]',
   'MASTERS_ZENKAI_TP_V11': 'bg-[50%_25%]',
@@ -1195,6 +1215,26 @@ const expansionGroups: ExpansionGroup[] = [
           { id: 'MASTERS_CHAMPIONSHIP_PACS_2026_V2', label: 'Premium Alt-Art Card Set 2026 Vol.2', sub: 'Championship' },
         ]
       },
+      {
+        id: 'MASTERS_FEST_CONV_FOLDER',
+        label: 'Fest & Convenciones',
+        sub: 'Eventos',
+        subItems: [
+          { id: 'MASTERS_OFFICIAL_GUIDE_PROMOS', label: 'BCG Fest & Gen Con (Official Guide)', sub: '2023-2024' },
+          {
+            id: 'MASTERS_DBSCG_FEST_22_FOLDER',
+            label: 'DBSCG Fest 2022',
+            sub: 'Fest 2022',
+            subItems: [
+              { id: 'MASTERS_DBSCG_FEST_22_SCR', label: 'Fest Stamp SCR', sub: 'Fest 2022' },
+              { id: 'MASTERS_DBSCG_FEST_22_SET', label: 'Fest Set', sub: 'Fest 2022' },
+              { id: 'MASTERS_DBSCG_FEST_22_UNISON', label: 'Unison Fest Set', sub: 'Fest 2022' },
+              { id: 'MASTERS_DBSCG_FEST_22_VAULT', label: 'Vault Fest Set', sub: 'Fest 2022' },
+            ]
+          },
+          { id: 'MASTERS_GENCON_2019', label: 'Gen Con 2019', sub: '2019' },
+        ]
+      },
       { id: 'COL03', label: 'Tokens', sub: 'Extras' },
       { 
         id: 'PLAYMATS_MASTERS_FOLDER', 
@@ -1478,6 +1518,7 @@ const FUSION_EXPANSION_GROUPS: ExpansionGroup[] = [
       { id: 'FP_FOLDER_MAIN', label: 'Promotion Cards', sub: 'Promos', locked: false, subItems: [
         { id: 'FP', label: 'All Promotion Cards', sub: 'Todas' },
         { id: 'FP_NY_COMIC_CON', label: 'New York Comic Con 2024', sub: 'Eventos' },
+        { id: 'FP_GENCON_2024', label: 'Gen Con 2024', sub: 'Eventos' },
         { id: 'FP_CELEBRATION', label: 'Celebration Event', sub: 'Eventos' },
         { id: 'FP_RELEASE_FB01', label: 'Release Event FB01', sub: 'Eventos' },
         { id: 'FP_RELEASE_FB02', label: 'Release Event FB02', sub: 'Eventos' },
@@ -1720,8 +1761,8 @@ const FUSION_EXPANSION_GROUPS: ExpansionGroup[] = [
         sub: 'Eventos',
         locked: false,
         subItems: [
-          { id: 'BCG_FEST_24', label: 'Bandai Card Games Fest 24', sub: '2024' },
-          { id: 'BCG_FEST_25', label: 'Bandai Card Games Fest 25 (Próximamente)', sub: '2025', locked: true },
+          { id: 'BCG_FEST_24', label: 'Bandai Card Games Fest 24-25', sub: '24-25' },
+          { id: 'BCG_FEST_25', label: 'Bandai Card Games Fest 25-26', sub: '25-26' },
           { id: 'BCG_FEST_26', label: 'Bandai Card Games Fest 26-27', sub: '26-27' }
         ]
       }
@@ -2443,7 +2484,8 @@ const SET_METADATA: Record<string, { sourceProduct: string; releaseDate?: string
   '40TH_ANNIV_FOLDER': { sourceProduct: '40th Anniversary Event' },
   'LP01_FOLDER': { sourceProduct: 'Limited Pack Manga Version 01' },
   'LP02_FOLDER': { sourceProduct: 'Limited Pack Manga Version 02' },
-  'BCG_FEST_24': { sourceProduct: 'Bandai Card Games Fest 24' },
+  'BCG_FEST_24': { sourceProduct: 'Bandai Card Games Fest 24-25' },
+  'BCG_FEST_25': { sourceProduct: 'Bandai Card Games Fest 25-26' },
   'BCG_FEST_26': { sourceProduct: 'Bandai Card Games Fest 26-27 (London / Orlando)' },
   'FP_RELEASE_FB01': { sourceProduct: 'Release Event FB01' },
   'FP_RELEASE_FB02': { sourceProduct: 'Release Event FB02' },
@@ -2461,11 +2503,40 @@ const SET_METADATA: Record<string, { sourceProduct: string; releaseDate?: string
   'RE_SB02_FOLDER': { sourceProduct: 'Release Event SB02' },
   'FP_CELEBRATION': { sourceProduct: 'Celebration Event' },
   'FP_NY_COMIC_CON': { sourceProduct: 'New York Comic Con 2024' },
+  'FP_GENCON_2024': { sourceProduct: 'Gen Con 2024' },
+  'MASTERS_FEST_CONV_FOLDER': { sourceProduct: 'Fest & Convenciones (Masters)' },
+  'MASTERS_OFFICIAL_GUIDE_PROMOS': { sourceProduct: 'Bandai Card Games Official Guide (Gen Con / BCG Fest)' },
+  'MASTERS_DBSCG_FEST_22_FOLDER': { sourceProduct: 'Dragon Ball Super Card Game Fest 2022' },
+  'MASTERS_DBSCG_FEST_22_SCR': { sourceProduct: 'DBSCG Fest 2022 — Fest Stamp SCR' },
+  'MASTERS_DBSCG_FEST_22_SET': { sourceProduct: 'DBSCG Fest 2022 — Fest Set' },
+  'MASTERS_DBSCG_FEST_22_UNISON': { sourceProduct: 'DBSCG Fest 2022 — Unison Fest Set' },
+  'MASTERS_DBSCG_FEST_22_VAULT': { sourceProduct: 'DBSCG Fest 2022 — Vault Fest Set' },
+  'MASTERS_GENCON_2019': { sourceProduct: 'Gen Con 2019' },
   // Card Specific Metadata
   'FB03-011_BCGF': { 
     sourceProduct: 'Bandai Card Games Fest 24', 
     sourceUrl: 'https://www.dbs-cardgame.com/fw/bccard/en/news/2024/07/02/A3VziO6hMr6kTH4t/%E3%80%90FB03-011%E3%80%91Son%20Goku.png?_=',
     description: 'Carta promocional regalada a los asistentes del Bandai Card Games Fest 24.'
+  },
+  'FS02-04_GC24': {
+    sourceProduct: 'Gen Con 2024',
+    description: 'Carta promocional Alt-Art (C★) entregada en Gen Con 2024 para Fusion World.'
+  },
+  'BT1-031_BCGF24': {
+    sourceProduct: 'Gen Con 2024 / Bandai Card Games Fest 24-25',
+    description: 'Carta promocional Alt-Art borderless de la Bandai Card Games Official Guide 2024 (Gen Con 2024 / BCG Fest 24-25).'
+  },
+  'BT1-073_GC23': {
+    sourceProduct: 'Gen Con 2023 / Bandai Card Games Official Guide',
+    description: 'Carta promocional Alt-Art borderless de la Bandai Card Games Official Guide 2023 (Gen Con 2023 y grandes eventos Bandai).'
+  },
+  'BT12-154_FEST22': {
+    sourceProduct: 'DBSCG Fest 2022 — Fest Stamp SCR',
+    description: 'Versión Secret Rare estampada con el sello exclusivo de Dragon Ball Super Card Game Fest 2022.'
+  },
+  'BT12-154_FEST22_W': {
+    sourceProduct: 'DBSCG Fest 2022 — Fest WINNER Stamp SCR',
+    description: 'Versión Secret Rare Alt-Art dorada con sello Fest WINNER entregada al campeón de DBSCG Fest 2022.'
   },
   'FP-021_RE_FB03': { 
     sourceProduct: 'Release Event FB03',
@@ -3339,7 +3410,7 @@ const isAlternative = (cardId: string) => {
 };
 
 const isVirtualSet = (setId: string) => {
-  return ['COL01', 'COL02', 'COL03', 'COL05', 'COL08', 'PB_FOLDER', 'PB01', 'PB02', 'PB03', 'COL06', 'COL07', 'JP01', 'JP02', 'JP03', 'JP04', 'JP04_FOLDER', 'JP04_LVL2', 'JP05', 'JP05_FOLDER', 'JP05_LVL2', 'JP06', 'JP07', 'JP08', 'JP09', 'JP10', 'JP11', 'JP12', 'JP13', 'JP14', 'JP15', 'JP16', 'JP17', 'JP18', 'TP_FOLDER', 'TP01_NORMAL_VIEW', 'TP01', 'TP02', 'TP03', 'TP04', 'TP05', 'TP06', 'TP07', 'TP08', 'TP09', 'TP10', 'TP11', 'TP12', 'TP12_NORMAL_VIEW', 'TP13', 'TP13_NORMAL_VIEW', 'UB24-1', 'UB24-2', 'UB24-3', 'UB25-1', 'UB25-2', 'UB25-4', 'UB25-5', 'UB26-1', 'UB26-2', 'UB26-3', 'UB26-4', '1ST_ANNIV', '1ST_ANNIV_FOLDER', '40TH_ANNIV', '40TH_ANNIV_V2', '40TH_ANNIV_FOLDER', '40TH_ANNIV_FOLDER_MAIN', '40TH_ANNIV_VOL1_FOLDER', '40TH_ANNIV_VOL2_FOLDER', 'LP01', 'LP01_FOLDER', 'LP02', 'LP02_FOLDER', 'LP26_W1_VIEW', 'LP26_W2_VIEW', 'BCG_FEST_24', 'BCG_FEST_26', 'FP', 'AS2025', 'AS2026', 'PCC01', 'PCC02', 'PCC03', 'JEM01', 'ANNIVERSARY_FOLDER', 'SLEEVES_FOLDER', 'SLEEVES_MASTERS_FOLDER', 'PLAYMATS_FOLDER', 'CASES_MASTERS_FOLDER', 'CASE_CELEBRATIONS_2019', 'CASE_CHAMPIONSHIP_2021', 'CASE_UNIVERSAL_ONSLAUGHT_PRE', 'CASE_UNIVERSAL_ONSLAUGHT', 'SEPARATORS_MASTERS_FOLDER', 'SEP_CELEBRATIONS_2019', 'PM_CELEBRATIONS_2019', 'SL_CELEBRATIONS_2019', 'PLAYMATS_MASTERS_FOLDER', 'ANIMENEXT_2019', 'ORIGINS_2019', 'ANIME_EXPO_2019', 'OTAKON_2019', 'PM_CHAMPIONSHIP_2019', 'PM_PRE_RELEASE_UWS2', 'PM_PREMIER_TO_2020', 'PM_CHAMPIONSHIP_2020', 'PM_ONLINE_CHAMPIONS_CUP_2021', 'PM_CHAMPIONSHIP_2021', 'MASTERS_EU_INVITATION_2019', 'PREMIUM_COLLECTION_FOLDER', 'CARD_CASE_FOLDER', 'RE_SB01_FOLDER', 'RE_SB02_FOLDER', 'UB_2024_FOLDER', 'UB_2025_FOLDER', 'UB_2026_FOLDER', 'CH2026_FOLDER', 'CH26_W1_FOLDER', 'BCG_FEST_FOLDER', 'ENM', 'ENM_FW', 'CS01', 'CS02', 'CS03', 'COL09', 'TS01', 'TS02', 'COL10', 'COL11'].includes(setId) || setId.startsWith('FP_') || setId.startsWith('CP_') || setId.startsWith('SL') || setId.startsWith('PM') || setId.startsWith('CC-') || setId.startsWith('ACS') || setId.startsWith('CH2024_') || setId.startsWith('CH25_') || setId.startsWith('CH26_') || setId.startsWith('SP01_') || setId.startsWith('TR_') || setId.startsWith('SEALED_') || setId.startsWith('MASTERS_') || setId.startsWith('EP') || setId.startsWith('CASE-');
+  return ['COL01', 'COL02', 'COL03', 'COL05', 'COL08', 'PB_FOLDER', 'PB01', 'PB02', 'PB03', 'COL06', 'COL07', 'JP01', 'JP02', 'JP03', 'JP04', 'JP04_FOLDER', 'JP04_LVL2', 'JP05', 'JP05_FOLDER', 'JP05_LVL2', 'JP06', 'JP07', 'JP08', 'JP09', 'JP10', 'JP11', 'JP12', 'JP13', 'JP14', 'JP15', 'JP16', 'JP17', 'JP18', 'TP_FOLDER', 'TP01_NORMAL_VIEW', 'TP01', 'TP02', 'TP03', 'TP04', 'TP05', 'TP06', 'TP07', 'TP08', 'TP09', 'TP10', 'TP11', 'TP12', 'TP12_NORMAL_VIEW', 'TP13', 'TP13_NORMAL_VIEW', 'UB24-1', 'UB24-2', 'UB24-3', 'UB25-1', 'UB25-2', 'UB25-4', 'UB25-5', 'UB26-1', 'UB26-2', 'UB26-3', 'UB26-4', '1ST_ANNIV', '1ST_ANNIV_FOLDER', '40TH_ANNIV', '40TH_ANNIV_V2', '40TH_ANNIV_FOLDER', '40TH_ANNIV_FOLDER_MAIN', '40TH_ANNIV_VOL1_FOLDER', '40TH_ANNIV_VOL2_FOLDER', 'LP01', 'LP01_FOLDER', 'LP02', 'LP02_FOLDER', 'LP26_W1_VIEW', 'LP26_W2_VIEW', 'BCG_FEST_24', 'BCG_FEST_25', 'BCG_FEST_26', 'FP', 'AS2025', 'AS2026', 'PCC01', 'PCC02', 'PCC03', 'JEM01', 'ANNIVERSARY_FOLDER', 'SLEEVES_FOLDER', 'SLEEVES_MASTERS_FOLDER', 'PLAYMATS_FOLDER', 'CASES_MASTERS_FOLDER', 'CASE_CELEBRATIONS_2019', 'CASE_CHAMPIONSHIP_2021', 'CASE_UNIVERSAL_ONSLAUGHT_PRE', 'CASE_UNIVERSAL_ONSLAUGHT', 'SEPARATORS_MASTERS_FOLDER', 'SEP_CELEBRATIONS_2019', 'PM_CELEBRATIONS_2019', 'SL_CELEBRATIONS_2019', 'PLAYMATS_MASTERS_FOLDER', 'ANIMENEXT_2019', 'ORIGINS_2019', 'ANIME_EXPO_2019', 'OTAKON_2019', 'PM_CHAMPIONSHIP_2019', 'PM_PRE_RELEASE_UWS2', 'PM_PREMIER_TO_2020', 'PM_CHAMPIONSHIP_2020', 'PM_ONLINE_CHAMPIONS_CUP_2021', 'PM_CHAMPIONSHIP_2021', 'MASTERS_EU_INVITATION_2019', 'PREMIUM_COLLECTION_FOLDER', 'CARD_CASE_FOLDER', 'RE_SB01_FOLDER', 'RE_SB02_FOLDER', 'UB_2024_FOLDER', 'UB_2025_FOLDER', 'UB_2026_FOLDER', 'CH2026_FOLDER', 'CH26_W1_FOLDER', 'BCG_FEST_FOLDER', 'ENM', 'ENM_FW', 'CS01', 'CS02', 'CS03', 'COL09', 'TS01', 'TS02', 'COL10', 'COL11'].includes(setId) || setId.startsWith('FP_') || setId.startsWith('CP_') || setId.startsWith('SL') || setId.startsWith('PM') || setId.startsWith('CC-') || setId.startsWith('ACS') || setId.startsWith('CH2024_') || setId.startsWith('CH25_') || setId.startsWith('CH26_') || setId.startsWith('SP01_') || setId.startsWith('TR_') || setId.startsWith('SEALED_') || setId.startsWith('MASTERS_') || setId.startsWith('EP') || setId.startsWith('CASE-');
 };
 
 const EXPANSION_SET_TOURNAMENT_PACK = ['P-177', 'P-178', 'P-179', 'P-180', 'P-181', 'P-182', 'P-183', 'P-184', 'P-185', 'P-186'];
@@ -3464,6 +3535,34 @@ const CHAMPIONSHIP_PACS_2026_V2 = [
   'BT22-034_PACS2', 'BT26-128_PACS2', 'BT27-059_PACS2', 'BT28-003_PACS2', 'BT28-083_PACS2'
 ];
 
+const MASTERS_OFFICIAL_GUIDE_PROMOS_CARDS = [
+  'BT1-073_GC23', 'BT1-031_BCGF24'
+];
+
+const MASTERS_DBSCG_FEST_22_SCR_CARDS = [
+  'BT12-154_FEST22', 'BT12-154_FEST22_W'
+];
+
+const MASTERS_DBSCG_FEST_22_SET_CARDS = [
+  'BT10-068_FEST22', 'BT11-014_FEST22', 'BT12-100_FEST22', 'BT13-012_FEST22', 'BT14-078_FEST22',
+  'BT15-107_FEST22', 'BT16-081_FEST22', 'EX13-16_FEST22', 'EX20-04_FEST22', 'EX20-08_FEST22'
+];
+
+const MASTERS_DBSCG_FEST_22_UNISON_CARDS = [
+  'BT10-096_FEST22', 'BT11-033_FEST22', 'BT12-004_FEST22', 'BT13-034_FEST22', 'BT13-093_FEST22',
+  'BT14-123_FEST22', 'BT15-004_FEST22', 'BT16-023_FEST22', 'DB3-103_FEST22', 'EX13-30_FEST22'
+];
+
+const MASTERS_DBSCG_FEST_22_VAULT_CARDS = [
+  'BT10-011_FEST22', 'BT11-066_FEST22', 'BT12-038_FEST22', 'BT13-010_FEST22', 'BT13-047_FEST22',
+  'BT13-076_FEST22', 'BT14-071_FEST22', 'BT15-030_FEST22', 'BT15-047_FEST22', 'BT16-092_FEST22'
+];
+
+const MASTERS_GENCON_2019_CARDS = [
+  'BT1-052_GC19', 'BT1-109_GC19', 'BT3-120_GC19', 'BT4-012_GC19', 'BT4-048_GC19',
+  'BT4-093_GC19', 'BT4-118_GC19', 'BT5-112_GC19', 'BT5-117_GC19', 'BT7-112_GC19', 'BT7-117_GC19'
+];
+
 const JUDGE_PACK_01 = ['P-003_JP01', 'P-015_JP01', 'P-016_JP01', 'P-018_JP01'];
 const JUDGE_PACK_02 = ['P-030_JP02', 'P-032_JP02', 'P-033_JP02', 'P-036_JP02', 'P-035_JP02'];
 const JUDGE_PACK_03 = ['P-053_JP03', 'P-049_JP03', 'P-040_JP03', 'P-048_JP03', 'P-052_JP03'];
@@ -3544,6 +3643,7 @@ const CHAMPIONSHIP_26_FINALS_TOP = ['E-208', 'E-209', 'E-210', 'FB10-032_FNL26_1
 const CHAMPIONSHIP_26_FINALS_TROPHY = ['FB09-121_FNL26_3RD', 'FB09-121_FNL26_2ND', 'FB09-121_FNL26_CHAMP'];
 const CHAMPIONSHIP_26_GFINALS_TROPHY = ['E-212', 'FB11-121_GFNL26_3RD', 'FB11-121_GFNL26_2ND', 'FB11-121_GFNL26_CHAMP', 'FB11-121_GFNL26_3RD_DIG', 'FB11-121_GFNL26_2ND_DIG', 'FB11-121_GFNL26_CHAMP_DIG'];
 const JUDGE_ENERGY_MARKER_01 = ['E-161', 'E-162', 'E-163', 'E-164', 'E-165', 'E-166', 'E-167', 'E-168', 'E-169', 'E-170'];
+const BCG_FEST_25 = ['E-93'];
 const BCG_FEST_26 = ['E-184'];
 
 const LP02_NORMAL = ['FB02-047_LP02', 'FB05-100_LP02', 'FS02-03_LP02', 'FS07-12_LP02', 'SB02-002_LP02', 'SB02-003_LP02', 'SB02-011_LP02', 'SB02-049_LP02', 'SB02-059_LP02'];
@@ -3848,6 +3948,26 @@ const PACK_ARRAYS: Record<string, string[]> = {
   'MASTERS_CHAMPIONSHIP_2024_FINALS': ['SEALED_CHAMPIONSHIP_2024_FINALS'],
   'MASTERS_CHAMPIONSHIP_2024_ZENKAI': ['SEALED_CHAMPIONSHIP_2024_ZENKAI'],
   'MASTERS_CHAMPIONSHIP_PACS_2026_V2': CHAMPIONSHIP_PACS_2026_V2,
+  'MASTERS_FEST_CONV_FOLDER': [
+    ...MASTERS_OFFICIAL_GUIDE_PROMOS_CARDS,
+    ...MASTERS_DBSCG_FEST_22_SCR_CARDS,
+    ...MASTERS_DBSCG_FEST_22_SET_CARDS,
+    ...MASTERS_DBSCG_FEST_22_UNISON_CARDS,
+    ...MASTERS_DBSCG_FEST_22_VAULT_CARDS,
+    ...MASTERS_GENCON_2019_CARDS,
+  ],
+  'MASTERS_OFFICIAL_GUIDE_PROMOS': MASTERS_OFFICIAL_GUIDE_PROMOS_CARDS,
+  'MASTERS_DBSCG_FEST_22_FOLDER': [
+    ...MASTERS_DBSCG_FEST_22_SCR_CARDS,
+    ...MASTERS_DBSCG_FEST_22_SET_CARDS,
+    ...MASTERS_DBSCG_FEST_22_UNISON_CARDS,
+    ...MASTERS_DBSCG_FEST_22_VAULT_CARDS,
+  ],
+  'MASTERS_DBSCG_FEST_22_SCR': MASTERS_DBSCG_FEST_22_SCR_CARDS,
+  'MASTERS_DBSCG_FEST_22_SET': MASTERS_DBSCG_FEST_22_SET_CARDS,
+  'MASTERS_DBSCG_FEST_22_UNISON': MASTERS_DBSCG_FEST_22_UNISON_CARDS,
+  'MASTERS_DBSCG_FEST_22_VAULT': MASTERS_DBSCG_FEST_22_VAULT_CARDS,
+  'MASTERS_GENCON_2019': MASTERS_GENCON_2019_CARDS,
   TS01: ['BT9-131_TS01', 'BT10-060_TS01', 'BT10-065_TS01', 'BT10-066_TS01', 'BT11-034_TS01', 'BT11-074_TS01', 'BT11-093_TS01', 'BT13-012_TS01', 'BT13-071_TS01', 'BT14-029_TS01', 'DB1-021_TS01', 'DB1-040_TS01', 'DB3-022_TS01', 'DB3-116_TS01', 'DB3-127_TS01'],
   TS02: ['BT9-133_TS02', 'BT10-041_TS02', 'BT10-068_TS02', 'BT10-088_TS02', 'BT10-105_TS02', 'BT11-032_TS02', 'BT11-052_TS02', 'BT11-053_TS02', 'BT11-066_TS02', 'DB1-002_TS02', 'DB2-133_TS02', 'DB2-159_TS02', 'DB3-126_TS02', 'EB1-07_TS02', 'EX12-02_TS02'],
   CS01: ['BT1-057_CS1', 'BT2-001_CS1', 'BT6-014_CS1', 'BT6-107_CS1', 'BT8-110_CS1', 'BT9-130_CS1', 'BT9-131_CS1', 'BT9-132_CS1', 'BT9-133_CS1', 'BT9-134_CS1', 'DB1-057_CS1', 'DB1-064_CS1', 'DB2-001_CS1', 'P-036_CS1', 'P-086_CS1', 'P-112_CS1', 'P-124_CS1', 'P-181_CS1'],
@@ -3921,6 +4041,7 @@ const PACK_ARRAYS: Record<string, string[]> = {
   CH26_W1_TOP_VIEW: CHAMPIONSHIP_2026_W1_TOP,
   CH26_W1_ACC_VIEW: ['PM-CH26-W1'],
   BCG_FEST_24: BCG_FEST_24,
+  BCG_FEST_25: BCG_FEST_25,
   BCG_FEST_26: BCG_FEST_26,
   JEM01: JUDGE_ENERGY_MARKER_01,
   CP01: [...CHAMPIONSHIP_PACK_01_NORMAL, ...CHAMPIONSHIP_PACK_01_ALT],
@@ -3964,6 +4085,7 @@ const PACK_ARRAYS: Record<string, string[]> = {
   RE_SB02_FOLDER: ['FP-062_RE_SB02'],
   FP_CELEBRATION: ['FP-006_CE_G', 'FP-007_CE_G', 'FS06-01_CE_G', 'FS07-01_CE_G'],
   FP_NY_COMIC_CON: ['FP-022_NY24'],
+  FP_GENCON_2024: ['FS02-04_GC24'],
   AS2025: ANNIVERSARY_SET_2025,
   AS2026: ANNIVERSARY_SET_2026,
   CP_W1: ['FB02-133_RE', 'FB01-015_RE'],
