@@ -22,6 +22,8 @@ export interface TimeChamberExportOptions {
   includeEnergyMarkers?: boolean;
   /** Optional expansion filter (DBS Tracker expansion ID, e.g. 'BT1'). Omit or pass 'ALL' for full Masters collection. */
   expansionFilter?: string;
+  /** Maximum data rows per CSV file (Time Chamber enforces a 5,000-row import limit per file). */
+  maxRowsPerFile?: number;
 }
 
 export interface TimeChamberCsvRow {
@@ -33,9 +35,21 @@ export interface TimeChamberCsvRow {
   printing: number;
 }
 
+export interface TimeChamberCsvChunk {
+  part: number;
+  totalParts: number;
+  rows: TimeChamberCsvRow[];
+  totalRows: number;
+  totalCopies: number;
+  firstCardNumber: string;
+  lastCardNumber: string;
+  csv: string;
+}
+
 export interface TimeChamberExportResult {
   csv: string;
   rows: TimeChamberCsvRow[];
+  chunks: TimeChamberCsvChunk[];
   totalRows: number;
   totalCopies: number;
   uniqueCards: number;
@@ -46,6 +60,9 @@ export interface TimeChamberExportResult {
     excludedVariants: number;
   };
 }
+
+/** Maximum number of data rows accepted per single CSV import in Time Chamber. */
+export const TIME_CHAMBER_MAX_ROWS_PER_FILE = 5000;
 
 /** Exact regex enforced by Time Chamber's client-side CSV importer. */
 export const TIME_CHAMBER_CARD_NUMBER_REGEX = /^[A-Z]{1,5}\d{0,3}-[A-Z]?\d{1,4}[A-Z]?$/;
@@ -394,6 +411,7 @@ export function buildTimeChamberCsv(
     variantMode,
     includeEnergyMarkers = true,
     expansionFilter,
+    maxRowsPerFile = TIME_CHAMBER_MAX_ROWS_PER_FILE,
   } = options;
 
   const qtyByCardId = new Map<string, number>();
@@ -550,19 +568,56 @@ export function buildTimeChamberCsv(
 
   const rows = Array.from(rowMap.values()).sort(compareTimeChamberRows);
   const header = 'Count,Card Number,Name,Set,Rarity,Printing';
-  const csvLines = [
-    header,
-    ...rows.map((r) =>
-      [
-        escapeCsvCell(r.count),
-        escapeCsvCell(r.cardNumber),
-        escapeCsvCell(r.name),
-        escapeCsvCell(r.set),
-        escapeCsvCell(r.rarity),
-        escapeCsvCell(r.printing),
-      ].join(',')
-    ),
-  ];
+  const serializeRows = (subset: TimeChamberCsvRow[]): string => {
+    const lines = [
+      header,
+      ...subset.map((r) =>
+        [
+          escapeCsvCell(r.count),
+          escapeCsvCell(r.cardNumber),
+          escapeCsvCell(r.name),
+          escapeCsvCell(r.set),
+          escapeCsvCell(r.rarity),
+          escapeCsvCell(r.printing),
+        ].join(',')
+      ),
+    ];
+    return `${lines.join('\n')}\n`;
+  };
+
+  // Split rows into Time Chamber-safe chunks (<= maxRowsPerFile data rows each),
+  // preferring clean boundaries between different card numbers so all printings of a card stay together.
+  const limit = Math.max(1, Math.floor(maxRowsPerFile || TIME_CHAMBER_MAX_ROWS_PER_FILE));
+  const rawChunks: TimeChamberCsvRow[][] = [];
+  if (rows.length > 0) {
+    let start = 0;
+    while (start < rows.length) {
+      let end = Math.min(start + limit, rows.length);
+      if (end < rows.length && rows[end].cardNumber === rows[end - 1].cardNumber) {
+        let backtrack = end - 1;
+        while (backtrack > start && rows[backtrack].cardNumber === rows[end].cardNumber) {
+          backtrack -= 1;
+        }
+        if (backtrack > start) {
+          end = backtrack + 1;
+        }
+      }
+      rawChunks.push(rows.slice(start, end));
+      start = end;
+    }
+  }
+
+  const totalParts = rawChunks.length;
+  const chunks: TimeChamberCsvChunk[] = rawChunks.map((chunkRows, idx) => ({
+    part: idx + 1,
+    totalParts,
+    rows: chunkRows,
+    totalRows: chunkRows.length,
+    totalCopies: chunkRows.reduce((sum, r) => sum + r.count, 0),
+    firstCardNumber: chunkRows[0]?.cardNumber || '',
+    lastCardNumber: chunkRows[chunkRows.length - 1]?.cardNumber || '',
+    csv: serializeRows(chunkRows),
+  }));
 
   const uniqueCardNumbers = new Set(rows.map((r) => r.cardNumber));
   const totalCopies = rows.reduce((sum, r) => sum + r.count, 0);
@@ -572,8 +627,9 @@ export function buildTimeChamberCsv(
     skippedReasons.excludedVariants;
 
   return {
-    csv: `${csvLines.join('\n')}\n`,
+    csv: serializeRows(rows),
     rows,
+    chunks,
     totalRows: rows.length,
     totalCopies,
     uniqueCards: uniqueCardNumbers.size,
