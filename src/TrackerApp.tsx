@@ -12219,7 +12219,7 @@ export default function TrackerApp() {
             </button>
           </div>
           
-          <div className="flex items-center gap-4">
+          <div className="flex items-center gap-2 sm:gap-3">
             {activeTab === 'collection' && filters.expansion !== 'Todos' && (
               <motion.button 
                 whileTap={{ scale: 0.9 }}
@@ -12229,6 +12229,19 @@ export default function TrackerApp() {
                 <Search size={22} />
               </motion.button>
             )}
+
+            <motion.button
+              whileTap={{ scale: 0.92 }}
+              onClick={() => setIsExportModalOpen(true)}
+              title={lang === 'es' ? 'Exportar colección (CSV Time Chamber / Excel)' : 'Export collection (Time Chamber CSV / Excel)'}
+              aria-label={lang === 'es' ? 'Exportar colección' : 'Export collection'}
+              className="flex items-center gap-1.5 px-2.5 py-2 sm:px-3 rounded-full bg-white/5 hover:bg-orange-500/15 border border-white/10 hover:border-orange-500/30 text-gray-300 hover:text-orange-400 transition-all cursor-pointer"
+            >
+              <Download size={16} />
+              <span className="hidden md:inline text-[10px] font-black uppercase tracking-wider">
+                {lang === 'es' ? 'Exportar' : 'Export'}
+              </span>
+            </motion.button>
 
             <button 
               id="tour-nav-profile"
@@ -14483,7 +14496,7 @@ export default function TrackerApp() {
             animate={{ opacity: 1 }}
             className="pb-24 space-y-4 max-w-7xl mx-auto"
           >
-            <div className="flex items-center justify-between">
+            <div className="flex items-center justify-between gap-2">
               <button
                 onClick={() => handleTabChange('home')}
                 className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-white/5 hover:bg-white/10 border border-white/10 text-xs font-bold text-gray-300 hover:text-white transition-colors cursor-pointer"
@@ -14491,9 +14504,18 @@ export default function TrackerApp() {
                 <ChevronLeft size={15} />
                 <span>{lang === 'es' ? 'Inicio' : 'Home'}</span>
               </button>
-              <span className="text-[10px] font-black uppercase tracking-widest text-gray-500">
-                {lang === 'es' ? 'Centro de Estadísticas' : 'Analytics Hub'}
-              </span>
+              <div className="flex items-center gap-2">
+                <span className="hidden sm:inline text-[10px] font-black uppercase tracking-widest text-gray-500">
+                  {lang === 'es' ? 'Centro de Estadísticas' : 'Analytics Hub'}
+                </span>
+                <button
+                  onClick={() => setIsExportModalOpen(true)}
+                  className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-orange-500/15 hover:bg-orange-500/25 border border-orange-500/30 text-xs font-black text-orange-300 hover:text-orange-200 transition-colors cursor-pointer"
+                >
+                  <Download size={14} />
+                  <span>{lang === 'es' ? 'Exportar CSV' : 'Export CSV'}</span>
+                </button>
+              </div>
             </div>
             <Suspense
               fallback={
@@ -14655,6 +14677,29 @@ export default function TrackerApp() {
                       </span>
                       <ChevronRight size={20} className="text-gray-600" />
                     </div>
+                  </button>
+
+                  {/* Export Collection (Time Chamber CSV / Excel) */}
+                  <button
+                    onClick={() => setIsExportModalOpen(true)}
+                    className="w-full p-5 bg-white/5 rounded-2xl flex items-center justify-between hover:bg-white/10 transition-colors border border-white/5 text-white cursor-pointer"
+                  >
+                    <div className="flex items-center gap-4">
+                      <div className="p-2 bg-orange-500/10 rounded-lg text-orange-400">
+                        <Download size={20} />
+                      </div>
+                      <div className="text-left">
+                        <span className="font-bold block text-white">
+                          {lang === 'es' ? 'Exportar Colección' : 'Export Collection'}
+                        </span>
+                        <span className="text-[10px] text-gray-400 font-bold uppercase">
+                          {lang === 'es'
+                            ? 'CSV para Time Chamber · Faltas Excel'
+                            : 'Time Chamber CSV · Missing Excel'}
+                        </span>
+                      </div>
+                    </div>
+                    <ChevronRight size={20} className="text-gray-600" />
                   </button>
 
                   {/* Turtle School Hub link (routes into Competitivo hub) */}
@@ -17034,6 +17079,8 @@ export default function TrackerApp() {
             inventory={inventory}
             collectionGoal={collectionGoal}
             lang={lang}
+            gameType={gameType}
+            currentExpansion={filters.expansion}
           />
         </Suspense>
       )}
