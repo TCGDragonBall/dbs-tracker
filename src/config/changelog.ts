@@ -6,6 +6,16 @@ export interface ChangelogEntry {
 
 export const CHANGELOG: ChangelogEntry[] = [
   {
+    version: '6.3.1',
+    date: '21 de diciembre de 2026',
+    changes: [
+      {
+        es: 'División automática en varios archivos CSV para Time Chamber: si tu colección supera el límite de 5.000 filas por importación de Time Chamber, la exportación se divide automáticamente en varias partes (sin cortar ninguna carta entre archivos), permitiendo descargar todas las partes de golpe o descargar/copiar cada parte por separado.',
+        en: 'Automatic multi-file CSV splitting for Time Chamber: when your collection exceeds Time Chamber’s 5,000-row import limit, the export now automatically splits into multiple CSV parts (without splitting any card across files), with both batch download and per-part Download/Copy buttons.'
+      }
+    ]
+  },
+  {
     version: '6.3.0',
     date: '21 de diciembre de 2026',
     changes: [

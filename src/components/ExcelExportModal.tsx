@@ -19,7 +19,9 @@ import { loadRawCatalogData } from '../utils/catalogLoader';
 import {
   buildTimeChamberCsv,
   parseRawMastersCatalogForExport,
+  TIME_CHAMBER_MAX_ROWS_PER_FILE,
   type TimeChamberCardInput,
+  type TimeChamberCsvChunk,
   type TimeChamberVariantMode,
 } from '../utils/timeChamberExport';
 
@@ -73,6 +75,8 @@ export const ExcelExportModal: React.FC<ExcelExportModalProps> = ({
   const [scope, setScope] = useState<'all' | 'current'>('all');
   const [copiedCsv, setCopiedCsv] = useState(false);
   const [downloadedCsv, setDownloadedCsv] = useState(false);
+  const [copiedPart, setCopiedPart] = useState<number | null>(null);
+  const [downloadedPart, setDownloadedPart] = useState<number | null>(null);
 
   // Excel Missing Cards state
   const [selectedGame, setSelectedGame] = useState<'fusion' | 'masters' | null>(gameType);
@@ -93,6 +97,8 @@ export const ExcelExportModal: React.FC<ExcelExportModalProps> = ({
     setError(null);
     setCopiedCsv(false);
     setDownloadedCsv(false);
+    setCopiedPart(null);
+    setDownloadedPart(null);
     if (!hasCurrentMastersSet) {
       setScope('all');
     }
@@ -135,8 +141,11 @@ export const ExcelExportModal: React.FC<ExcelExportModalProps> = ({
       variantMode,
       includeEnergyMarkers,
       expansionFilter: scope === 'current' && hasCurrentMastersSet ? currentExpansion : undefined,
+      maxRowsPerFile: TIME_CHAMBER_MAX_ROWS_PER_FILE,
     });
   }, [mastersCatalog, inventory, variantMode, includeEnergyMarkers, scope, hasCurrentMastersSet, currentExpansion]);
+
+  const isMultiPart = (tcExport?.chunks.length ?? 0) > 1;
 
   const csvPreviewLines = useMemo(() => {
     if (!tcExport || tcExport.totalRows === 0) return [];
@@ -144,14 +153,56 @@ export const ExcelExportModal: React.FC<ExcelExportModalProps> = ({
     return lines.slice(0, 5);
   }, [tcExport]);
 
-  const handleDownloadTimeChamberCsv = () => {
-    if (!tcExport || tcExport.totalRows === 0) return;
-    const blob = new Blob([tcExport.csv], { type: 'text/csv;charset=utf-8' });
-    const suffix =
+  const getChunkFilename = (chunk: TimeChamberCsvChunk) => {
+    const scopeSuffix =
       scope === 'current' && hasCurrentMastersSet && currentExpansion
         ? `-${currentExpansion.toLowerCase()}`
         : '';
-    saveAs(blob, `time-chamber-owned${suffix}.csv`);
+    if (chunk.totalParts <= 1) {
+      return `time-chamber-owned${scopeSuffix}.csv`;
+    }
+    return `time-chamber-owned${scopeSuffix}-part${chunk.part}-of-${chunk.totalParts}.csv`;
+  };
+
+  const handleDownloadChunk = (chunk: TimeChamberCsvChunk) => {
+    const blob = new Blob([chunk.csv], { type: 'text/csv;charset=utf-8' });
+    saveAs(blob, getChunkFilename(chunk));
+    setDownloadedPart(chunk.part);
+    setTimeout(() => {
+      setDownloadedPart((prev) => (prev === chunk.part ? null : prev));
+    }, 2500);
+  };
+
+  const handleCopyChunk = async (chunk: TimeChamberCsvChunk) => {
+    try {
+      await navigator.clipboard.writeText(chunk.csv);
+      setCopiedPart(chunk.part);
+      setTimeout(() => {
+        setCopiedPart((prev) => (prev === chunk.part ? null : prev));
+      }, 2500);
+    } catch {
+      setError(
+        lang === 'es'
+          ? 'No se pudo copiar al portapapeles. Usa el botón de descargar CSV.'
+          : 'Could not copy to clipboard. Use the Download CSV button instead.'
+      );
+    }
+  };
+
+  const handleDownloadTimeChamberCsv = () => {
+    if (!tcExport || tcExport.chunks.length === 0) return;
+    if (tcExport.chunks.length === 1) {
+      const blob = new Blob([tcExport.chunks[0].csv], { type: 'text/csv;charset=utf-8' });
+      saveAs(blob, getChunkFilename(tcExport.chunks[0]));
+    } else {
+      // Trigger each part with a small stagger so browsers accept multi-file downloads cleanly
+      tcExport.chunks.forEach((chunk, index) => {
+        setTimeout(() => {
+          const blob = new Blob([chunk.csv], { type: 'text/csv;charset=utf-8' });
+          saveAs(blob, getChunkFilename(chunk));
+        }, index * 350);
+      });
+    }
     setDownloadedCsv(true);
     setTimeout(() => setDownloadedCsv(false), 2500);
   };
@@ -639,6 +690,78 @@ export const ExcelExportModal: React.FC<ExcelExportModalProps> = ({
                         </p>
                       )}
 
+                      {isMultiPart && (
+                        <div className="rounded-xl bg-amber-500/10 border border-amber-500/30 p-3 space-y-2.5">
+                          <div className="flex items-start gap-2 text-[11px] text-amber-200 leading-snug">
+                            <AlertCircle size={15} className="text-amber-400 shrink-0 mt-0.5" />
+                            <span>
+                              {lang === 'es'
+                                ? `Tu exportación supera el límite de ${TIME_CHAMBER_MAX_ROWS_PER_FILE.toLocaleString()} filas por importación de Time Chamber. Se dividirá automáticamente en ${tcExport.chunks.length} archivos CSV:`
+                                : `Your export exceeds Time Chamber's ${TIME_CHAMBER_MAX_ROWS_PER_FILE.toLocaleString()}-row import limit. It will automatically split into ${tcExport.chunks.length} CSV files:`}
+                            </span>
+                          </div>
+                          <div className="space-y-1.5">
+                            {tcExport.chunks.map((chunk) => (
+                              <div
+                                key={chunk.part}
+                                className="flex items-center justify-between gap-2 bg-black/40 border border-white/10 rounded-lg px-2.5 py-2"
+                              >
+                                <div className="min-w-0">
+                                  <span className="text-[11px] font-black text-white block truncate">
+                                    {lang === 'es'
+                                      ? `Parte ${chunk.part}/${chunk.totalParts}`
+                                      : `Part ${chunk.part}/${chunk.totalParts}`}{' '}
+                                    <span className="text-amber-300 font-bold">
+                                      · {chunk.totalRows.toLocaleString()} {lang === 'es' ? 'filas' : 'rows'}
+                                    </span>
+                                  </span>
+                                  <span className="text-[9px] font-mono text-gray-400 block truncate">
+                                    {chunk.firstCardNumber} → {chunk.lastCardNumber} ({chunk.totalCopies.toLocaleString()}{' '}
+                                    {lang === 'es' ? 'copias' : 'copies'})
+                                  </span>
+                                </div>
+                                <div className="flex items-center gap-1.5 shrink-0">
+                                  <button
+                                    type="button"
+                                    onClick={() => handleCopyChunk(chunk)}
+                                    title={lang === 'es' ? `Copiar Parte ${chunk.part}` : `Copy Part ${chunk.part}`}
+                                    className="px-2 py-1.5 rounded-lg bg-white/5 hover:bg-white/10 border border-white/10 text-[10px] font-bold text-gray-200 flex items-center gap-1 cursor-pointer transition-colors"
+                                  >
+                                    {copiedPart === chunk.part ? (
+                                      <Check size={12} className="text-green-400" />
+                                    ) : (
+                                      <Copy size={12} />
+                                    )}
+                                    <span className="hidden sm:inline">
+                                      {copiedPart === chunk.part
+                                        ? lang === 'es'
+                                          ? 'Copiado'
+                                          : 'Copied'
+                                        : lang === 'es'
+                                          ? 'Copiar'
+                                          : 'Copy'}
+                                    </span>
+                                  </button>
+                                  <button
+                                    type="button"
+                                    onClick={() => handleDownloadChunk(chunk)}
+                                    title={lang === 'es' ? `Descargar Parte ${chunk.part}` : `Download Part ${chunk.part}`}
+                                    className="px-2.5 py-1.5 rounded-lg bg-orange-500/20 hover:bg-orange-500/30 border border-orange-500/40 text-[10px] font-black text-orange-300 flex items-center gap-1 cursor-pointer transition-colors"
+                                  >
+                                    {downloadedPart === chunk.part ? (
+                                      <Check size={12} className="text-green-400" />
+                                    ) : (
+                                      <Download size={12} />
+                                    )}
+                                    <span>CSV</span>
+                                  </button>
+                                </div>
+                              </div>
+                            ))}
+                          </div>
+                        </div>
+                      )}
+
                       <div className="rounded-xl bg-[#0b0b0b] border border-white/5 p-2.5 overflow-x-auto">
                         <pre className="text-[10px] font-mono text-gray-300 leading-relaxed whitespace-pre">
                           {csvPreviewLines.join('\n')}
@@ -663,34 +786,40 @@ export const ExcelExportModal: React.FC<ExcelExportModalProps> = ({
                     {lang === 'es' ? 'Cómo importarlo en Time Chamber:' : 'How to import in Time Chamber:'}
                   </p>
                   <p>
-                    {lang === 'es'
-                      ? '1. Descarga el CSV (o cópialo) · 2. Entra en time-chamber.net → Collection → Owned → botón "Import cards" · 3. Sube el archivo o pégalo, elige Add / Replace y pulsa Import.'
-                      : '1. Download or copy the CSV · 2. Open time-chamber.net → Collection → Owned → "Import cards" · 3. Upload or paste it, pick Add / Replace, and click Import.'}
+                    {isMultiPart
+                      ? lang === 'es'
+                        ? `1. Descarga las ${tcExport?.chunks.length} partes (cada una tiene ≤ ${TIME_CHAMBER_MAX_ROWS_PER_FILE.toLocaleString()} filas) · 2. En time-chamber.net → Collection → Owned → "Import cards", importa cada archivo parte por parte (ninguna carta se divide entre archivos).`
+                        : `1. Download all ${tcExport?.chunks.length} parts (each has ≤ ${TIME_CHAMBER_MAX_ROWS_PER_FILE.toLocaleString()} rows) · 2. Open time-chamber.net → Collection → Owned → "Import cards" and import each file one by one (no card is split across files).`
+                      : lang === 'es'
+                        ? '1. Descarga el CSV (o cópialo) · 2. Entra en time-chamber.net → Collection → Owned → botón "Import cards" · 3. Sube el archivo o pégalo, elige Add / Replace y pulsa Import.'
+                        : '1. Download or copy the CSV · 2. Open time-chamber.net → Collection → Owned → "Import cards" · 3. Upload or paste it, pick Add / Replace, and click Import.'}
                   </p>
                 </div>
 
                 {/* Action Buttons */}
                 <div className="flex flex-col sm:flex-row gap-2.5 pt-1">
-                  <button
-                    type="button"
-                    onClick={handleCopyTimeChamberCsv}
-                    disabled={isLoadingMasters || !tcExport || tcExport.totalRows === 0}
-                    className="sm:flex-1 py-3 px-4 rounded-xl font-black text-xs bg-white/5 hover:bg-white/10 border border-white/10 text-white disabled:opacity-40 disabled:cursor-not-allowed transition-all flex items-center justify-center gap-2 cursor-pointer"
-                  >
-                    {copiedCsv ? (
-                      <>
-                        <Check size={15} className="text-green-400" />
-                        <span className="text-green-400">
-                          {lang === 'es' ? 'CSV Copiado' : 'CSV Copied'}
-                        </span>
-                      </>
-                    ) : (
-                      <>
-                        <Copy size={15} />
-                        <span>{lang === 'es' ? 'Copiar CSV' : 'Copy CSV'}</span>
-                      </>
-                    )}
-                  </button>
+                  {!isMultiPart && (
+                    <button
+                      type="button"
+                      onClick={handleCopyTimeChamberCsv}
+                      disabled={isLoadingMasters || !tcExport || tcExport.totalRows === 0}
+                      className="sm:flex-1 py-3 px-4 rounded-xl font-black text-xs bg-white/5 hover:bg-white/10 border border-white/10 text-white disabled:opacity-40 disabled:cursor-not-allowed transition-all flex items-center justify-center gap-2 cursor-pointer"
+                    >
+                      {copiedCsv ? (
+                        <>
+                          <Check size={15} className="text-green-400" />
+                          <span className="text-green-400">
+                            {lang === 'es' ? 'CSV Copiado' : 'CSV Copied'}
+                          </span>
+                        </>
+                      ) : (
+                        <>
+                          <Copy size={15} />
+                          <span>{lang === 'es' ? 'Copiar CSV' : 'Copy CSV'}</span>
+                        </>
+                      )}
+                    </button>
+                  )}
                   <button
                     type="button"
                     onClick={handleDownloadTimeChamberCsv}
@@ -700,12 +829,28 @@ export const ExcelExportModal: React.FC<ExcelExportModalProps> = ({
                     {downloadedCsv ? (
                       <>
                         <Check size={15} />
-                        <span>{lang === 'es' ? '¡Descargado!' : 'Downloaded!'}</span>
+                        <span>
+                          {isMultiPart
+                            ? lang === 'es'
+                              ? `¡${tcExport?.chunks.length} archivos descargados!`
+                              : `${tcExport?.chunks.length} files downloaded!`
+                            : lang === 'es'
+                              ? '¡Descargado!'
+                              : 'Downloaded!'}
+                        </span>
                       </>
                     ) : (
                       <>
                         <Download size={15} />
-                        <span>{lang === 'es' ? 'Descargar CSV' : 'Download CSV'}</span>
+                        <span>
+                          {isMultiPart
+                            ? lang === 'es'
+                              ? `Descargar los ${tcExport?.chunks.length} archivos CSV`
+                              : `Download all ${tcExport?.chunks.length} CSV files`
+                            : lang === 'es'
+                              ? 'Descargar CSV'
+                              : 'Download CSV'}
+                        </span>
                       </>
                     )}
                   </button>
