@@ -6,6 +6,24 @@ export interface ChangelogEntry {
 
 export const CHANGELOG: ChangelogEntry[] = [
   {
+    version: '6.3.0',
+    date: '21 de diciembre de 2026',
+    changes: [
+      {
+        es: '¡Nueva exportación de colección en CSV compatible con Time Chamber (Masters)! Accesible desde la barra superior («Exportar»), Estadísticas y Perfil: genera time-chamber-owned.csv listo para importar en time-chamber.net con descarga directa o copia al portapapeles, vista previa en vivo, 3 modos de variantes (Printing 0/1/2+, agrupar en base o solo base), filtro por set o colección completa e interruptor de Energy Markers, junto a la exportación de faltas en Excel (.xlsx).',
+        en: 'New Time Chamber-compatible CSV collection export (Masters)! Accessible from the top bar ("Export"), Statistics, and Profile: generates time-chamber-owned.csv ready to import into time-chamber.net with direct download or clipboard copy, live preview, 3 Printing modes (separate 0/1/2+, merge into base, or base only), full-collection or per-set scope, and an Energy Markers toggle, alongside missing-cards Excel (.xlsx) export.'
+      },
+      {
+        es: 'Nuevas cartas promo de Fest y Convenciones (Masters y Fusion World): añadida la carpeta Fest & Convenciones en Masters con las promos de Bandai Card Games Fest & Official Guide (BT1-031 God Break Son Goku, BT1-073 Broly), los 4 bloques completos de DBSCG Fest 2022 (32 cartas) y Gen Con 2019 (11 cartas); en Fusion World se desbloquea Bandai Card Games Fest 25-26 (E-93) y se añade Gen Con 2024 (FS02-04).',
+        en: 'New Fest & Convention promo cards (Masters & Fusion World): added the Fest & Conventions folder in Masters featuring Bandai Card Games Fest & Official Guide promos (BT1-031 God Break Son Goku, BT1-073 Broly), all 4 DBSCG Fest 2022 sets (32 cards), and Gen Con 2019 (11 cards); in Fusion World unlocked Bandai Card Games Fest 25-26 (E-93) and added Gen Con 2024 (FS02-04).'
+      },
+      {
+        es: 'Verificación visual, corrección de imágenes y reorganización de 94 artes alternativos existentes: reparados los anversos y reversos dorados de premios Championship (BT11-001_PR, BT23-033_PR02, BT24-055_PR02, BT26-032_PR02, BT26-060_PR02 y BT26-061_PR02), reetiquetada FB01-066_A_FB02 en la nueva carpeta Sparking! ZERO Collector’s Edition (Fusion World) y organizadas en 8 carpetas nuevas de Masters (Championship & Premier TO 2020, Championship 2022–26/27 Prizes, Gift Collection 2022 y Release Tournament Winners 2017–2018) conservando intacto tu inventario.',
+        en: 'Visual verification, artwork fixes, and organization of 94 existing alternate-art cards: repaired front and golden-back artwork on Championship prizes (BT11-001_PR, BT23-033_PR02, BT24-055_PR02, BT26-032_PR02, BT26-060_PR02, and BT26-061_PR02), relabeled FB01-066_A_FB02 into the new Sparking! ZERO Collector’s Edition folder (Fusion World), and organized existing cards into 8 new Masters folders (Championship & Premier TO 2020, Championship 2022–26/27 Prizes, Gift Collection 2022, and Release Tournament Winners 2017–2018) while keeping your inventory intact.'
+      }
+    ]
+  },
+  {
     version: '6.2.0',
     date: '19 de diciembre de 2026',
     changes: [

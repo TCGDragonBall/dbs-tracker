@@ -52,4 +52,5 @@ FB11-121_GFNL26_CHAMP_DIG	Son Goku (Digital Grand Finals 26-27 Champion)	SCR*	Ba
 PM-CH-GF26	Championship 26-27 Grand Finals Playmat	Accessories	Playmat	Black	CH26_GFINALS
 PM-CH-GF26-DIG	Championship 26-27 Digital Grand Finals Playmat	Accessories	Playmat	Black	CH26_GFINALS
 E-184	Energy Marker E-184 (BCG Fest 26-27)	PR	Marker	Multi	ENM_FW
+FS02-04_GC24	Son Goku (Gen Con 2024)	C*	Battle	Blue	FP_GENCON_2024	30000	4(U)	0	10000	-	Saiyan	-	-
 `;
