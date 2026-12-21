@@ -2515,4 +2515,16 @@ export const IMAGE_OVERRIDES: Record<string, string> = {
   'BT5-117_GC19': 'https://dragonball.center/files/module_dbc/objetos/16/rxkf117013.jpg',
   'BT7-112_GC19': 'https://tcgplayer-cdn.tcgplayer.com/product/215331_in_1000x1000.jpg',
   'BT7-117_GC19': '/images/events/BT7-117_GC19.webp',
+  // Masters — Championship Regionals & Finals existing PR/PR02 exact front & golden/alt back fixes
+  'BT11-001_PR': 'https://www.dbs-cardgame.com/images/cardlist/cardimg/BT11-001_PR.png',
+  'BT11-001_PR_b': 'https://www.dbs-cardgame.com/images/cardlist/cardimg/BT11-001_PR_b.png',
+  'BT23-033_PR02': 'https://www.dbs-cardgame.com/images/cardlist/cardimg/BT23-033_PR02.png',
+  'BT24-055_PR02': 'https://www.dbs-cardgame.com/images/cardlist/cardimg/BT24-055_PR02.png',
+  'BT24-055_PR02_b': 'https://www.dbs-cardgame.com/images/cardlist/cardimg/BT24-055_PR02_b.png',
+  'BT26-032_PR02': 'https://www.dbs-cardgame.com/images/cardlist/cardimg/BT26-032_PR02.png',
+  'BT26-032_PR02_b': 'https://www.dbs-cardgame.com/images/cardlist/cardimg/BT26-032_PR02_b.png',
+  'BT26-060_PR02': 'https://www.dbs-cardgame.com/images/cardlist/cardimg/BT26-060_PR02.png',
+  'BT26-060_PR02_b': 'https://www.dbs-cardgame.com/images/cardlist/cardimg/BT26-060_PR02_b.png',
+  'BT26-061_PR02': 'https://www.dbs-cardgame.com/images/cardlist/cardimg/BT26-061_PR02.png',
+  'BT26-061_PR02_b': 'https://www.dbs-cardgame.com/images/cardlist/cardimg/BT26-061_PR02_b.png',
 };
