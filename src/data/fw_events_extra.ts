@@ -53,4 +53,16 @@ PM-CH-GF26	Championship 26-27 Grand Finals Playmat	Accessories	Playmat	Black	CH2
 PM-CH-GF26-DIG	Championship 26-27 Digital Grand Finals Playmat	Accessories	Playmat	Black	CH26_GFINALS
 E-184	Energy Marker E-184 (BCG Fest 26-27)	PR	Marker	Multi	ENM_FW
 FS02-04_GC24	Son Goku (Gen Con 2024)	C*	Battle	Blue	FP_GENCON_2024	30000	4(U)	0	10000	-	Saiyan	-	-
+FB02-136_AS2	Blue Power Awakening (2nd Anniversary Set)	UC*	Extra	Yellow	AS2026
+FB06-103_AS2	Chi-Chi : Childhood (2nd Anniversary Set)	SR*	Battle	Black	AS2026
+FB07-063_AS2	Pan : SH (2nd Anniversary Set)	R*	Battle	Green	AS2026
+FB08-034_AS2	Kefla (2nd Anniversary Set)	SR*	Battle	Blue	AS2026
+FB09-020_AS2	Vegeta : BR (2nd Anniversary Set)	R*	Battle	Red	AS2026
+FB09-035_AS2	Son Goku (2nd Anniversary Set)	R*	Battle	Blue	AS2026
+FB09-059_AS2	Son Gohan : SH (2nd Anniversary Set)	R*	Battle	Green	AS2026
+FB09-079_AS2	Son Goku (2nd Anniversary Set)	R*	Battle	Yellow	AS2026
+FB09-119_AS2	Pinnacle of Strength (2nd Anniversary Set)	UC*	Extra	Black	AS2026
+FS01-16_AS2	God Kamehameha (2nd Anniversary Set)	C*	Extra	Red	AS2026
+FS01-15_SZ	Kamehameha (Sparking! ZERO)	C*	Extra	Red	FP_SPARKING_ZERO
+FS02-16_SZ	Final Flash (Sparking! ZERO)	C*	Extra	Blue	FP_SPARKING_ZERO
 `;
