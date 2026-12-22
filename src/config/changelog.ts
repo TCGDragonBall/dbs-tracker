@@ -6,6 +6,24 @@ export interface ChangelogEntry {
 
 export const CHANGELOG: ChangelogEntry[] = [
   {
+    version: '6.3.2',
+    date: '22 de diciembre de 2026',
+    changes: [
+      {
+        es: 'Revisión completa de Anniversary Boxes y colecciones especiales de Masters: enlazados los más de 150 reprints y artes alternativos dentro de sus cajas oficiales (EX6 Anniversary Box 2019, EX7 Fusion Hero, EX8 Forsaken Warrior, EX13 Anniversary Box 2020, EX19 Anniversary Box 2021, EX21 5th Anniversary Set, EX23/EX24/EX25 Premium Anniversary Boxes con Energy Markers M-09 a M-13) y añadidas las 17 cartas que faltaban, incluida BT14-152 Pure Silver SCR (EX21), BT10-088 (completando Gift Collection 2022 al 3/3) y las 9 faltantes de EX25.',
+        en: 'Full audit of Masters Anniversary Boxes & special products: linked over 150 alt-art reprints inside their official boxes (EX6 Anniversary Box 2019, EX7 Fusion Hero, EX8 Forsaken Warrior, EX13 Anniversary Box 2020, EX19 Anniversary Box 2021, EX21 5th Anniversary Set, and EX23/EX24/EX25 Premium Anniversary Boxes including Energy Markers M-09 to M-13) and added all 17 missing cards, including BT14-152 Pure Silver SCR (EX21), BT10-088 (completing Gift Collection 2022 3/3), and 9 missing EX25 alt-arts.'
+      },
+      {
+        es: 'Nuevos artes alternativos de Fusion World: completados al 100% el 2nd Anniversary Set (16/16 con las 10 cartas Alt-Art ★ principales y el Energy Marker E-132) y Dragon Ball: Sparking! ZERO Collector’s Edition (4/4 con Kamehameha FS01-15, Final Flash FS02-16 y E-04).',
+        en: 'New Fusion World alternate-art cards: completed both 2nd Anniversary Set (16/16 with all 10 main ★ Alt-Arts and Energy Marker E-132) and Dragon Ball: Sparking! ZERO Collector’s Edition (4/4 with Kamehameha FS01-15, Final Flash FS02-16, and E-04).'
+      },
+      {
+        es: 'Corrección de imágenes y metadatos de producto: reparado el frontal de BT18-089_ANNY (EX24), reasignadas correctamente BT1-053_PR02 (EX7 Fusion Hero) y BT1-005_PR04 (Anniversary Box 2021) y actualizadas las etiquetas de procedencia conservando intacto tu inventario.',
+        en: 'Artwork & product metadata fixes: repaired the front image of BT18-089_ANNY (EX24), reassigned BT1-053_PR02 (EX7 Fusion Hero) and BT1-005_PR04 (Anniversary Box 2021) to their accurate products, and updated source labels while keeping your inventory intact.'
+      }
+    ]
+  },
+  {
     version: '6.3.1',
     date: '21 de diciembre de 2026',
     changes: [
