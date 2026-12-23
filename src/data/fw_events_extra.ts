@@ -65,4 +65,6 @@ FB09-119_AS2	Pinnacle of Strength (2nd Anniversary Set)	UC*	Extra	Black	AS2026
 FS01-16_AS2	God Kamehameha (2nd Anniversary Set)	C*	Extra	Red	AS2026
 FS01-15_SZ	Kamehameha (Sparking! ZERO)	C*	Extra	Red	FP_SPARKING_ZERO
 FS02-16_SZ	Final Flash (Sparking! ZERO)	C*	Extra	Blue	FP_SPARKING_ZERO
+FB10-045_UB_27_V1_T8	Final Kamehameha (Top 8 Ultimate Battle 2027 Vol 1)	R*	Extra	Blue	UB27-1	-	4(UU)	-	-	-	Saiyan/Potara	-	[Permanent] If your Leader is <Son Goku/Vegeta> or <Vegito>, reduce the cost of this card in your hand by 3. | [Activate Main] If you have a Battle Card in your Battle Area with [Evolve] and a cost of 4 or more, choose up to 1 Battle Card in your opponent's Battle Area with a cost of 6 or less and place it at the bottom of its owner's deck.
+FS13-13_UB_27_V1_W	Son Goku (Winner Ultimate Battle 2027 Vol 1)	SR*	Battle	Blue	UB27-1	20000	2(UU)	-	-	-	Saiyan/Universe 7/Tournament of Power	-	[On Play] This card gets +1 [Ki]. | [When Attacking] Reduce the [Ki] of your Battle Area by 1: Choose up to 1 Battle Card in your opponent's Battle Area with a cost less than or equal to the total cost of the Battle Cards in your Battle Area and return it to its owner's hand. | ([Ki]: An energy marker placed under a card.)
 `;

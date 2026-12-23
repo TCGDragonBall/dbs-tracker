@@ -544,14 +544,18 @@ const SET_BG: Record<string, string> = {
   'UB_2024_FOLDER': 'https://www.dbs-cardgame.com/fw/bccard/en/news/2024/05/15/ymjpMgIsvOoUsSOS/EN_FW_FB01-096_Battle_SR_RE_dummy_s1.png?_=',
   'UB_2025_FOLDER': 'https://www.dbs-cardgame.com/fw/bccard/en/news/2024/12/26/PfUcUruECPvQtknB/EN_FW_FS01-08_UB_WINNER_dummy_s.png?_=',
   'UB_2026_FOLDER': 'https://www.dbs-cardgame.com/fw/bccard/en/news/2025/12/08/EkTQphCDKtCXGaxM/FB07-035_p2.webp',
+  'UB_2027_FOLDER': 'https://www.dbs-cardgame.com/fw/images/cards/card/en/FS13-13_p2.webp',
   // Fusion World 2026-2027 Store Events, Release Events, Championship 26-27 & Collectibles
   'FP_RELEASE_FB11': 'https://www.dbs-cardgame.com/fw/bccard/en/news/2026/08/31/TEfSBCt37Ok84eXj/en_refb11.jpg',
   'FP_RELEASE_FB12': 'https://www.dbs-cardgame.com/fw/bccard/en/news/2026/11/04/F0JJrKtwYg6W5QC1/page_img.jpg',
+  'FP_RELEASE_ST02': 'https://www.dbs-cardgame.com/fw/bccard/en/news/2026/12/18/m2bUR1GqOnok8u2p/banner_ST02%E7%99%BA%E5%A3%B2%E8%A8%98%E5%BF%B5%E3%82%A4%E3%83%99%E3%83%B3%E3%83%88_en.jpg',
+  'FP_RELEASE_FS13_14': 'https://www.dbs-cardgame.com/fw/bccard/en/news/2026/12/04/vkw8XItxx5W5yEav/banner_Bring%20Your%20Friend%20Campaign_en.jpg',
   'TP12_FOLDER': 'https://www.dbs-cardgame.com/fw/bccard/en/news/2026/08/31/r4cfU2tfKkxx6IyR/TournamentPack_12_dummy.webp',
   'TP12_NORMAL_VIEW': 'https://www.dbs-cardgame.com/fw/bccard/en/news/2026/08/31/r4cfU2tfKkxx6IyR/TournamentPack_12_dummy.webp',
   'TP13_FOLDER': 'https://www.dbs-cardgame.com/fw/bccard/en/news/2026/11/25/Aj2IyZci1tkPPZ3r/TournamentPack_13_dummy.png?_=',
   'TP13_NORMAL_VIEW': 'https://www.dbs-cardgame.com/fw/bccard/en/news/2026/11/25/Aj2IyZci1tkPPZ3r/TournamentPack_13_dummy.png?_=',
   'UB26-4': 'https://www.dbs-cardgame.com/fw/bccard/en/news/2026/09/30/Zhk2STwq0FKfhyze/%E3%80%90TOP%E3%80%91EN_FW_FS11-14_Battle_SR_PARA_dummy_s.webp',
+  'UB27-1': 'https://www.dbs-cardgame.com/fw/images/cards/card/en/FS13-13_p2.webp',
   'BCG_FEST_25': 'https://www.dbs-cardgame.com/images/event/exhibition-event/bcg-fest25-26/img_mv.jpg?v2',
   'BCG_FEST_26': 'https://www.dbs-cardgame.com/fw/bccard/en/news/2026/08/04/1CcLp1k2Ke0uVAKl/MV_en.jpg',
   'FP_GENCON_2024': 'https://dragonball.center/files/module_dbc/objetos/76/atx5148884.jpg',
@@ -799,6 +803,8 @@ const SET_BG_POS: Record<string, string> = {
   'UB_2024_FOLDER': 'bg-[50%_25%]',
   'UB_2025_FOLDER': 'bg-[50%_25%]',
   'UB_2026_FOLDER': 'bg-[50%_25%]',
+  'UB_2027_FOLDER': 'bg-[50%_20%]',
+  'UB27-1': 'bg-[50%_20%]',
   '40TH_ANNIV_FOLDER': 'bg-[50%_25%]',
   '40TH_ANNIV_VOL1_FOLDER': 'bg-[50%_25%]',
   '40TH_ANNIV_FOLDER_MAIN': 'bg-[50%_25%]',
@@ -1558,7 +1564,9 @@ const FUSION_EXPANSION_GROUPS: ExpansionGroup[] = [
         { id: 'FP_RELEASE_FB09', label: 'Release Event FB09', sub: 'Eventos' },
         { id: 'FP_RELEASE_FB10', label: 'Release Event FB10', sub: 'Eventos' },
         { id: 'FP_RELEASE_FB11', label: 'Release Event FB11', sub: 'Eventos' },
-        { id: 'FP_RELEASE_FB12', label: 'Release Event FB12', sub: 'Eventos' }
+        { id: 'FP_RELEASE_FB12', label: 'Release Event FB12', sub: 'Eventos' },
+        { id: 'FP_RELEASE_ST02', label: 'Release Event ST02', sub: 'Eventos' },
+        { id: 'FP_RELEASE_FS13_14', label: 'Release Event FS13/FS14', sub: 'Eventos' }
       ] },
     ]
   },
@@ -1583,6 +1591,8 @@ const FUSION_EXPANSION_GROUPS: ExpansionGroup[] = [
           { id: 'FP_RELEASE_FB10', label: 'Release Event FB10', sub: 'FB10' },
           { id: 'FP_RELEASE_FB11', label: 'Release Event FB11', sub: 'FB11' },
           { id: 'FP_RELEASE_FB12', label: 'Release Event FB12', sub: 'FB12' },
+          { id: 'FP_RELEASE_ST02', label: 'Release Event ST02', sub: 'ST02' },
+          { id: 'FP_RELEASE_FS13_14', label: 'Release Event FS13/FS14', sub: 'FS13/FS14' },
           { id: 'RE_SB01_FOLDER', label: 'Release Event SB01', sub: 'SB01' },
           { id: 'RE_SB02_FOLDER', label: 'Release Event SB02', sub: 'SB02' }
         ]
@@ -1744,6 +1754,14 @@ const FUSION_EXPANSION_GROUPS: ExpansionGroup[] = [
               { id: 'UB26-2', label: 'Ultimate Battle 2026 VOL 2', sub: 'Vol.2' },
               { id: 'UB26-3', label: 'Ultimate Battle 2026 VOL 3', sub: 'Vol.3' },
               { id: 'UB26-4', label: 'Ultimate Battle 2026 VOL 4', sub: 'Vol.4' }
+            ]
+          },
+          {
+            id: 'UB_2027_FOLDER',
+            label: 'Ultimate Battle 2027',
+            sub: '2027',
+            subItems: [
+              { id: 'UB27-1', label: 'Ultimate Battle 2027 VOL 1', sub: 'Vol.1' }
             ]
           }
         ]
@@ -2495,6 +2513,7 @@ const SET_METADATA: Record<string, { sourceProduct: string; releaseDate?: string
   'UB26-2': { sourceProduct: 'Ultimate Battle 2026 Vol.2' },
   'UB26-3': { sourceProduct: 'Ultimate Battle 2026 Vol.3' },
   'UB26-4': { sourceProduct: 'Ultimate Battle 2026 Vol.4' },
+  'UB27-1': { sourceProduct: 'Ultimate Battle 2027 Vol.1' },
   'CH26_W1_FOLDER': { sourceProduct: 'Championship 26-27 Wave 1' },
   'CH26_W2_FOLDER': { sourceProduct: 'Championship 26-27 Wave 2' },
   'LP26_W2_VIEW': { sourceProduct: 'Limited Pack 26-27 Wave 2' },
@@ -2526,6 +2545,8 @@ const SET_METADATA: Record<string, { sourceProduct: string; releaseDate?: string
   'FP_RELEASE_FB10': { sourceProduct: 'Release Event FB10' },
   'FP_RELEASE_FB11': { sourceProduct: 'Release Event FB11' },
   'FP_RELEASE_FB12': { sourceProduct: 'Release Event FB12' },
+  'FP_RELEASE_ST02': { sourceProduct: 'Release Event ST02' },
+  'FP_RELEASE_FS13_14': { sourceProduct: 'FS13/FS14 Release Event' },
   'RE_SB01_FOLDER': { sourceProduct: 'Release Event SB01' },
   'RE_SB02_FOLDER': { sourceProduct: 'Release Event SB02' },
   'FP_CELEBRATION': { sourceProduct: 'Celebration Event' },
@@ -3447,6 +3468,23 @@ const CARD_METADATA: Record<string, { sourceProduct: string; releaseDate?: strin
   'FS01-15_SZ': { sourceProduct: 'Dragon Ball: Sparking! ZERO Collector\'s Edition' },
   'FS02-16_SZ': { sourceProduct: 'Dragon Ball: Sparking! ZERO Collector\'s Edition' },
   'E-04': { sourceProduct: 'Dragon Ball: Sparking! ZERO Collector\'s Edition (Energy Marker)' },
+  // Fusion World — FS13/FS14 Release Event (Jan-Feb 2027)
+  'FP-107': { sourceProduct: 'FS13/FS14 Release Event Participation' },
+  'FP-114': { sourceProduct: 'FS13/FS14 Release Event Participation' },
+  'FP-115': { sourceProduct: 'FS13/FS14 Release Event Participation' },
+  'FP-116': { sourceProduct: 'FS13/FS14 Release Event Participation' },
+  'FP-117': { sourceProduct: 'FS13/FS14 Release Event Participation' },
+  // Fusion World — Ultimate Battle 2027 Vol.1 (Feb 2027)
+  'FP-084': { sourceProduct: 'Ultimate Battle 2027 Vol.1 (New Participant Prize)' },
+  'FP-085': { sourceProduct: 'Ultimate Battle 2027 Vol.1 (New Participant Prize)' },
+  'FP-093': { sourceProduct: 'Ultimate Battle 2027 Vol.1 (New Participant Prize)' },
+  'FP-096': { sourceProduct: 'Ultimate Battle 2027 Vol.1 (New Participant Prize)' },
+  'FP-118': { sourceProduct: 'Ultimate Battle 2027 Vol.1 (New Participant Prize)' },
+  'FB10-045_UB_27_V1_T8': { sourceProduct: 'Ultimate Battle 2027 Vol.1 (Top 8 Prize)' },
+  'FS13-13_UB_27_V1_W': { sourceProduct: 'Ultimate Battle 2027 Vol.1 (Winner Prize)' },
+  // Fusion World — ST02 Release Event (Jan 2027)
+  'FP-082': { sourceProduct: 'ST02 Release Event Participation' },
+  'FP-083': { sourceProduct: 'ST02 Release Event Participation' },
 };
 
 
@@ -3664,7 +3702,7 @@ const isAlternative = (cardId: string) => {
 };
 
 const isVirtualSet = (setId: string) => {
-  return ['COL01', 'COL02', 'COL03', 'COL05', 'COL08', 'PB_FOLDER', 'PB01', 'PB02', 'PB03', 'COL06', 'COL07', 'JP01', 'JP02', 'JP03', 'JP04', 'JP04_FOLDER', 'JP04_LVL2', 'JP05', 'JP05_FOLDER', 'JP05_LVL2', 'JP06', 'JP07', 'JP08', 'JP09', 'JP10', 'JP11', 'JP12', 'JP13', 'JP14', 'JP15', 'JP16', 'JP17', 'JP18', 'TP_FOLDER', 'TP01_NORMAL_VIEW', 'TP01', 'TP02', 'TP03', 'TP04', 'TP05', 'TP06', 'TP07', 'TP08', 'TP09', 'TP10', 'TP11', 'TP12', 'TP12_NORMAL_VIEW', 'TP13', 'TP13_NORMAL_VIEW', 'UB24-1', 'UB24-2', 'UB24-3', 'UB25-1', 'UB25-2', 'UB25-4', 'UB25-5', 'UB26-1', 'UB26-2', 'UB26-3', 'UB26-4', '1ST_ANNIV', '1ST_ANNIV_FOLDER', '40TH_ANNIV', '40TH_ANNIV_V2', '40TH_ANNIV_FOLDER', '40TH_ANNIV_FOLDER_MAIN', '40TH_ANNIV_VOL1_FOLDER', '40TH_ANNIV_VOL2_FOLDER', 'LP01', 'LP01_FOLDER', 'LP02', 'LP02_FOLDER', 'LP26_W1_VIEW', 'LP26_W2_VIEW', 'BCG_FEST_24', 'BCG_FEST_25', 'BCG_FEST_26', 'FP', 'AS2025', 'AS2026', 'PCC01', 'PCC02', 'PCC03', 'JEM01', 'ANNIVERSARY_FOLDER', 'SLEEVES_FOLDER', 'SLEEVES_MASTERS_FOLDER', 'PLAYMATS_FOLDER', 'CASES_MASTERS_FOLDER', 'CASE_CELEBRATIONS_2019', 'CASE_CHAMPIONSHIP_2021', 'CASE_UNIVERSAL_ONSLAUGHT_PRE', 'CASE_UNIVERSAL_ONSLAUGHT', 'SEPARATORS_MASTERS_FOLDER', 'SEP_CELEBRATIONS_2019', 'PM_CELEBRATIONS_2019', 'SL_CELEBRATIONS_2019', 'PLAYMATS_MASTERS_FOLDER', 'ANIMENEXT_2019', 'ORIGINS_2019', 'ANIME_EXPO_2019', 'OTAKON_2019', 'PM_CHAMPIONSHIP_2019', 'PM_PRE_RELEASE_UWS2', 'PM_PREMIER_TO_2020', 'PM_CHAMPIONSHIP_2020', 'PM_ONLINE_CHAMPIONS_CUP_2021', 'PM_CHAMPIONSHIP_2021', 'MASTERS_EU_INVITATION_2019', 'PREMIUM_COLLECTION_FOLDER', 'CARD_CASE_FOLDER', 'RE_SB01_FOLDER', 'RE_SB02_FOLDER', 'UB_2024_FOLDER', 'UB_2025_FOLDER', 'UB_2026_FOLDER', 'CH2026_FOLDER', 'CH26_W1_FOLDER', 'BCG_FEST_FOLDER', 'ENM', 'ENM_FW', 'CS01', 'CS02', 'CS03', 'COL09', 'TS01', 'TS02', 'COL10', 'COL11'].includes(setId) || setId.startsWith('FP_') || setId.startsWith('CP_') || setId.startsWith('SL') || setId.startsWith('PM') || setId.startsWith('CC-') || setId.startsWith('ACS') || setId.startsWith('CH2024_') || setId.startsWith('CH25_') || setId.startsWith('CH26_') || setId.startsWith('SP01_') || setId.startsWith('TR_') || setId.startsWith('SEALED_') || setId.startsWith('MASTERS_') || setId.startsWith('EP') || setId.startsWith('CASE-');
+  return ['COL01', 'COL02', 'COL03', 'COL05', 'COL08', 'PB_FOLDER', 'PB01', 'PB02', 'PB03', 'COL06', 'COL07', 'JP01', 'JP02', 'JP03', 'JP04', 'JP04_FOLDER', 'JP04_LVL2', 'JP05', 'JP05_FOLDER', 'JP05_LVL2', 'JP06', 'JP07', 'JP08', 'JP09', 'JP10', 'JP11', 'JP12', 'JP13', 'JP14', 'JP15', 'JP16', 'JP17', 'JP18', 'TP_FOLDER', 'TP01_NORMAL_VIEW', 'TP01', 'TP02', 'TP03', 'TP04', 'TP05', 'TP06', 'TP07', 'TP08', 'TP09', 'TP10', 'TP11', 'TP12', 'TP12_NORMAL_VIEW', 'TP13', 'TP13_NORMAL_VIEW', 'UB24-1', 'UB24-2', 'UB24-3', 'UB25-1', 'UB25-2', 'UB25-4', 'UB25-5', 'UB26-1', 'UB26-2', 'UB26-3', 'UB26-4', 'UB27-1', '1ST_ANNIV', '1ST_ANNIV_FOLDER', '40TH_ANNIV', '40TH_ANNIV_V2', '40TH_ANNIV_FOLDER', '40TH_ANNIV_FOLDER_MAIN', '40TH_ANNIV_VOL1_FOLDER', '40TH_ANNIV_VOL2_FOLDER', 'LP01', 'LP01_FOLDER', 'LP02', 'LP02_FOLDER', 'LP26_W1_VIEW', 'LP26_W2_VIEW', 'BCG_FEST_24', 'BCG_FEST_25', 'BCG_FEST_26', 'FP', 'AS2025', 'AS2026', 'PCC01', 'PCC02', 'PCC03', 'JEM01', 'ANNIVERSARY_FOLDER', 'SLEEVES_FOLDER', 'SLEEVES_MASTERS_FOLDER', 'PLAYMATS_FOLDER', 'CASES_MASTERS_FOLDER', 'CASE_CELEBRATIONS_2019', 'CASE_CHAMPIONSHIP_2021', 'CASE_UNIVERSAL_ONSLAUGHT_PRE', 'CASE_UNIVERSAL_ONSLAUGHT', 'SEPARATORS_MASTERS_FOLDER', 'SEP_CELEBRATIONS_2019', 'PM_CELEBRATIONS_2019', 'SL_CELEBRATIONS_2019', 'PLAYMATS_MASTERS_FOLDER', 'ANIMENEXT_2019', 'ORIGINS_2019', 'ANIME_EXPO_2019', 'OTAKON_2019', 'PM_CHAMPIONSHIP_2019', 'PM_PRE_RELEASE_UWS2', 'PM_PREMIER_TO_2020', 'PM_CHAMPIONSHIP_2020', 'PM_ONLINE_CHAMPIONS_CUP_2021', 'PM_CHAMPIONSHIP_2021', 'MASTERS_EU_INVITATION_2019', 'PREMIUM_COLLECTION_FOLDER', 'CARD_CASE_FOLDER', 'RE_SB01_FOLDER', 'RE_SB02_FOLDER', 'UB_2024_FOLDER', 'UB_2025_FOLDER', 'UB_2026_FOLDER', 'UB_2027_FOLDER', 'CH2026_FOLDER', 'CH26_W1_FOLDER', 'BCG_FEST_FOLDER', 'ENM', 'ENM_FW', 'CS01', 'CS02', 'CS03', 'COL09', 'TS01', 'TS02', 'COL10', 'COL11'].includes(setId) || setId.startsWith('FP_') || setId.startsWith('CP_') || setId.startsWith('SL') || setId.startsWith('PM') || setId.startsWith('CC-') || setId.startsWith('ACS') || setId.startsWith('CH2024_') || setId.startsWith('CH25_') || setId.startsWith('CH26_') || setId.startsWith('SP01_') || setId.startsWith('TR_') || setId.startsWith('SEALED_') || setId.startsWith('MASTERS_') || setId.startsWith('EP') || setId.startsWith('CASE-');
 };
 
 const EXPANSION_SET_TOURNAMENT_PACK = ['P-177', 'P-178', 'P-179', 'P-180', 'P-181', 'P-182', 'P-183', 'P-184', 'P-185', 'P-186'];
@@ -3874,6 +3912,7 @@ const ULTIMATE_BATTLE_2026_V1 = ['FB07-035_UB_26_V1_W', 'FB08-024_UB_26_V1_T8'];
 const ULTIMATE_BATTLE_2026_V2 = ['FS11-07_UB_26_V2_W', 'FB09-010_UB_26_V2_T8'];
 const ULTIMATE_BATTLE_2026_V3 = ['FB10-040_UB_26_V3_W', 'FB09-096_UB_26_V3_T8', 'FP-092_UB26_3'];
 const ULTIMATE_BATTLE_2026_V4 = ['FS11-14_UB_26_V4_W', 'FB11-020_UB_26_V4_T8', 'FP-103'];
+const ULTIMATE_BATTLE_2027_V1 = ['FS13-13_UB_27_V1_W', 'FB10-045_UB_27_V1_T8', 'FP-084', 'FP-085', 'FP-093', 'FP-096', 'FP-118'];
 
 const LIMITED_PACK_26_01 = [
   'FB09-006_LP26_W1', 'FB09-008_LP26_W1', 'FB09-009_LP26_W1', 'FB09-023_LP26_W1',
@@ -4379,6 +4418,7 @@ const PACK_ARRAYS: Record<string, string[]> = {
   'UB26-2': ULTIMATE_BATTLE_2026_V2,
   'UB26-3': ULTIMATE_BATTLE_2026_V3,
   'UB26-4': ULTIMATE_BATTLE_2026_V4,
+  'UB27-1': ULTIMATE_BATTLE_2027_V1,
   'CH26_W1_FOLDER': [...LIMITED_PACK_26_01, ...CHAMPIONSHIP_2026_W1_TOP, 'PM-CH26-W1'],
   'CH26_W2_FOLDER': [...LIMITED_PACK_26_02, ...CHAMPIONSHIP_2026_W2_TOP, 'PM-CH26-W2'],
   LP26_W2_VIEW: LIMITED_PACK_26_02,
@@ -4436,6 +4476,8 @@ const PACK_ARRAYS: Record<string, string[]> = {
   FP_RELEASE_FB10: ['FP-091_RE_FB10'],
   FP_RELEASE_FB11: ['FP-095', 'FP-102', 'FP-095_A'],
   FP_RELEASE_FB12: ['FP-094', 'FP-113', 'FP-113_A'],
+  FP_RELEASE_ST02: ['FP-082', 'FP-083'],
+  FP_RELEASE_FS13_14: ['FP-107', 'FP-114', 'FP-115', 'FP-116', 'FP-117', 'E-213'],
   RE_SB01_FOLDER: ['FP-049_RE_SB01'],
   RE_SB02_FOLDER: ['FP-062_RE_SB02'],
   FP_CELEBRATION: ['FP-006_CE_G', 'FP-007_CE_G', 'FS06-01_CE_G', 'FS07-01_CE_G'],
@@ -5511,33 +5553,33 @@ const Dashboard = ({
       {/* Sponsor Banner */}
       {gameType === 'masters' ? (
         <motion.a
-          href="https://montalfan.com/producto/dragon-ball-super-card-game-ultra-bout-series-05-chromatic-ascension-dbs-b32/"
+          href="https://montalfan.com/categoria-producto/dragon-ball-tcg-masters/"
           target="_blank"
           rel="noopener noreferrer"
           initial={{ opacity: 0, scale: 0.9 }}
           animate={{ opacity: 1, scale: 1 }}
           whileHover={{ scale: 1.01 }}
           whileTap={{ scale: 0.99 }}
-          className="block bg-gradient-to-r from-purple-600/25 via-[#1E1102]/90 to-[#0B1E36]/90 rounded-2xl p-6 border border-white/10 relative overflow-hidden group shadow-2xl min-h-[140px] flex items-center"
+          className="block bg-gradient-to-r from-cyan-600/25 via-[#0F1326]/90 to-[#1B0E2E]/90 rounded-2xl p-6 border border-white/10 relative overflow-hidden group shadow-2xl min-h-[140px] flex items-center"
         >
           {/* Full background image spanning 100% of the banner */}
           <div 
-            className="absolute inset-0 opacity-20 bg-cover bg-no-repeat bg-center mix-blend-lighten pointer-events-none transition-opacity duration-700 group-hover:opacity-30 animate-fade-in"
-            style={{ backgroundImage: "url('https://www.dbs-cardgame.com/images/top/mv_ultra-bout-series05.jpg?1')" }}
+            className="absolute inset-0 opacity-25 bg-cover bg-no-repeat bg-center mix-blend-lighten pointer-events-none transition-opacity duration-700 group-hover:opacity-35 animate-fade-in"
+            style={{ backgroundImage: "url('https://i.ytimg.com/vi/bgfYlWTIwnc/maxresdefault.jpg')" }}
           />
           
           {/* Ambient Glows */}
-          <div className="absolute top-0 right-0 w-48 h-48 bg-purple-500/10 rounded-full -mr-12 -mt-12 blur-3xl group-hover:bg-purple-500/25 transition-all duration-700" />
-          <div className="absolute bottom-0 left-0 w-48 h-48 bg-blue-500/10 rounded-full -ml-12 -mb-12 blur-3xl group-hover:bg-blue-500/25 transition-all duration-700" />
+          <div className="absolute top-0 right-0 w-48 h-48 bg-cyan-500/10 rounded-full -mr-12 -mt-12 blur-3xl group-hover:bg-cyan-500/25 transition-all duration-700" />
+          <div className="absolute bottom-0 left-0 w-48 h-48 bg-purple-500/10 rounded-full -ml-12 -mb-12 blur-3xl group-hover:bg-purple-500/25 transition-all duration-700" />
 
           <div className="relative z-10 w-full flex flex-row items-center justify-between gap-4">
             {/* Left Column: Sponsor & Reservation info */}
             <div className="flex flex-col items-start text-left flex-1 min-w-0">
               <div className="flex items-center gap-2 mb-2">
-                <p className="text-[9px] font-black tracking-widest text-purple-400 uppercase italic">
+                <p className="text-[9px] font-black tracking-widest text-cyan-400 uppercase italic">
                   {lang === 'es' ? 'PATROCINADOR OFICIAL' : 'OFFICIAL SPONSOR'}
                 </p>
-                <div className="h-1.5 w-1.5 bg-purple-500 rounded-full animate-ping" />
+                <div className="h-1.5 w-1.5 bg-cyan-400 rounded-full animate-ping" />
               </div>
               
               <img 
@@ -5546,47 +5588,47 @@ const Dashboard = ({
                 className="h-8 object-contain mb-3 group-hover:scale-105 transition-transform duration-500"
               />
               
-              <h3 className="text-white font-extrabold text-[#FFF] text-md sm:text-lg md:text-xl tracking-tight leading-tight uppercase mb-1.5 group-hover:text-purple-400 transition-colors truncate w-full">
-                {lang === 'es' ? '¡Reserva BT32 Chromatic Ascension!' : 'Pre-order BT32 Chromatic Ascension!'}
+              <h3 className="text-white font-extrabold text-[#FFF] text-md sm:text-lg md:text-xl tracking-tight leading-tight uppercase mb-1.5 group-hover:text-cyan-300 transition-colors truncate w-full">
+                {lang === 'es' ? '¡Reserva BT33 Ultimate Saiyan Power!' : 'Pre-order BT33 Ultimate Saiyan Power!'}
               </h3>
               
-              <p className="text-purple-400 font-extrabold text-[10px] sm:text-[11px] tracking-wider uppercase flex flex-wrap items-center gap-x-2 gap-y-1">
-                <span className="bg-purple-500/20 text-purple-400 border border-purple-500/30 px-1.5 py-0.5 rounded text-[8px] font-bold">CÓDIGO ANULIX</span>
-                <span>para un descuento</span>
+              <p className="text-cyan-300 font-extrabold text-[10px] sm:text-[11px] tracking-wider uppercase flex flex-wrap items-center gap-x-2 gap-y-1">
+                <span className="bg-cyan-500/20 text-cyan-300 border border-cyan-500/30 px-1.5 py-0.5 rounded text-[8px] font-bold">CÓDIGO ANULIX</span>
+                <span>{lang === 'es' ? 'para un descuento' : 'for a discount'}</span>
               </p>
             </div>
 
             {/* Right Column: Release Date badge */}
             <div className="flex flex-col items-end text-right shrink-0">
-              <span className="text-[9px] font-black tracking-widest text-purple-400/70 uppercase">
+              <span className="text-[9px] font-black tracking-widest text-cyan-300/70 uppercase">
                 {lang === 'es' ? 'SALIDA' : 'RELEASES'}
               </span>
-              <span className="text-white font-black text-xs sm:text-sm md:text-md tracking-tight uppercase bg-purple-500/20 text-purple-400 border border-purple-500/30 px-2.5 sm:px-3 py-1 rounded-xl shadow-[0_0_15px_rgba(168,85,247,0.15)] mt-1 whitespace-nowrap">
-                {lang === 'es' ? '27 de Noviembre' : 'November 27th'}
+              <span className="text-white font-black text-xs sm:text-sm md:text-md tracking-tight uppercase bg-cyan-500/20 text-cyan-300 border border-cyan-500/30 px-2.5 sm:px-3 py-1 rounded-xl shadow-[0_0_15px_rgba(34,211,238,0.15)] mt-1 whitespace-nowrap">
+                {lang === 'es' ? '19 de Febrero' : 'February 19th'}
               </span>
             </div>
           </div>
         </motion.a>
       ) : (
         <motion.a
-          href="https://montalfan.com/producto/dragon-ball-super-card-game-fusion-world-fb-11-brightness-of-hope-booster-box-24-sobres/"
+          href="https://montalfan.com/categoria-producto/dragon-ball-tcg-fusion-world/"
           target="_blank"
           rel="noopener noreferrer"
           initial={{ opacity: 0, scale: 0.9 }}
           animate={{ opacity: 1, scale: 1 }}
           whileHover={{ scale: 1.01 }}
           whileTap={{ scale: 0.99 }}
-          className="block bg-gradient-to-r from-amber-600/25 via-[#1A1A05]/90 to-[#0A1024]/90 rounded-2xl p-6 border border-white/10 relative overflow-hidden group shadow-2xl min-h-[140px] flex items-center"
+          className="block bg-gradient-to-r from-amber-600/25 via-[#1C1208]/90 to-[#1A0A26]/90 rounded-2xl p-6 border border-white/10 relative overflow-hidden group shadow-2xl min-h-[140px] flex items-center"
         >
           {/* Full background image spanning 100% of the banner */}
           <div 
-            className="absolute inset-0 opacity-20 bg-cover bg-no-repeat bg-center mix-blend-lighten pointer-events-none transition-opacity duration-700 group-hover:opacity-30 animate-fade-in"
-            style={{ backgroundImage: "url('https://www.dbs-cardgame.com/fw/bccard/en/news/2026/07/13/QEmqKplY9vNPu74H/EN_banner_FB11.jpg')" }}
+            className="absolute inset-0 opacity-25 bg-cover bg-no-repeat bg-center mix-blend-lighten pointer-events-none transition-opacity duration-700 group-hover:opacity-35 animate-fade-in"
+            style={{ backgroundImage: "url('https://www.dbs-cardgame.com/fw/bccard/en/news/2026/11/18/1Rbv4ETL9WXmiNks/EN_banner_ST02.jpg')" }}
           />
           
           {/* Ambient Glows */}
           <div className="absolute top-0 right-0 w-48 h-48 bg-amber-500/10 rounded-full -mr-12 -mt-12 blur-3xl group-hover:bg-amber-500/25 transition-all duration-700" />
-          <div className="absolute bottom-0 left-0 w-48 h-48 bg-sky-500/10 rounded-full -ml-12 -mb-12 blur-3xl group-hover:bg-sky-500/25 transition-all duration-700" />
+          <div className="absolute bottom-0 left-0 w-48 h-48 bg-purple-500/10 rounded-full -ml-12 -mb-12 blur-3xl group-hover:bg-purple-500/25 transition-all duration-700" />
 
           <div className="relative z-10 w-full flex flex-row items-center justify-between gap-4">
             {/* Left Column: Sponsor & Reservation info */}
@@ -5605,12 +5647,12 @@ const Dashboard = ({
               />
               
               <h3 className="text-white font-extrabold text-[#FFF] text-md sm:text-lg md:text-xl tracking-tight leading-tight uppercase mb-1.5 group-hover:text-amber-400 transition-colors truncate w-full">
-                {lang === 'es' ? '¡Reserva FB11 Brightness of Hope!' : 'Pre-order FB11 Brightness of Hope!'}
+                {lang === 'es' ? '¡Reserva ST02 Story Booster 02!' : 'Pre-order ST02 Story Booster 02!'}
               </h3>
               
               <p className="text-amber-400 font-extrabold text-[10px] sm:text-[11px] tracking-wider uppercase flex flex-wrap items-center gap-x-2 gap-y-1">
                 <span className="bg-amber-500/20 text-amber-400 border border-amber-500/30 px-1.5 py-0.5 rounded text-[8px] font-bold">CÓDIGO ANULIX</span>
-                <span>para un descuento</span>
+                <span>{lang === 'es' ? 'para un descuento' : 'for a discount'}</span>
               </p>
             </div>
 
@@ -5620,7 +5662,7 @@ const Dashboard = ({
                 {lang === 'es' ? 'SALIDA' : 'RELEASES'}
               </span>
               <span className="text-white font-black text-xs sm:text-sm md:text-md tracking-tight uppercase bg-amber-500/20 text-amber-300 border border-amber-500/30 px-2.5 sm:px-3 py-1 rounded-xl shadow-[0_0_15px_rgba(245,158,11,0.15)] mt-1 whitespace-nowrap">
-                {lang === 'es' ? '26 de Octubre' : 'October 26th'}
+                {lang === 'es' ? '15 de Enero' : 'January 15th'}
               </span>
             </div>
           </div>

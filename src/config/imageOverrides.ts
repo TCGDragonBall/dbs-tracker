@@ -2559,4 +2559,21 @@ export const IMAGE_OVERRIDES: Record<string, string> = {
   // Fusion World — Dragon Ball: Sparking! ZERO Collector's Edition
   'FS01-15_SZ': 'https://www.dbs-cardgame.com/fw/images/cards/card/en/FS01-15_p3.webp',
   'FS02-16_SZ': 'https://www.dbs-cardgame.com/fw/images/cards/card/en/FS02-16_p2.webp',
+  // Fusion World — FS13/FS14 Release Event (Jan-Feb 2027)
+  'FP-107': 'https://www.dbs-cardgame.com/fw/bccard/en/news/2026/12/04/xYEIlyQF919Y0qlF/EN_FW_FP-107_Battle_PR_dummy_s.webp',
+  'FP-114': 'https://www.dbs-cardgame.com/fw/bccard/en/news/2026/12/04/Q794R5BvaA8c5aGy/EN_FW_FP-114_Battle_PR_dummy_s.webp',
+  'FP-115': 'https://www.dbs-cardgame.com/fw/bccard/en/news/2026/12/04/H6qMOZi7H8Ob7GyW/EN_FW_FP-115_Battle_UB_WINNER_dummy_s.webp',
+  'FP-116': 'https://www.dbs-cardgame.com/fw/bccard/en/news/2026/12/04/N56bAitq6AQ4Bs3r/EN_FW_FP-116_Battle_UB_WINNER_dummy_s.webp',
+  'FP-117': 'https://www.dbs-cardgame.com/fw/bccard/en/news/2026/12/04/lS1bmeyplFjSsKlJ/EN_FW_FP-117_Battle_UB_WINNER_dummy_s.webp',
+  // Fusion World — Ultimate Battle 2027 Vol.1 (Feb 2027)
+  'FP-084': 'https://www.dbs-cardgame.com/fw/bccard/en/news/2026/11/25/mgTIbSM5Qo9WUc8a/%E3%80%90%E5%8F%82%E5%8A%A0%E8%B3%9E%E3%80%91EN_FW_FP-084_Battle_PR_dummy.webp',
+  'FP-085': 'https://www.dbs-cardgame.com/fw/bccard/en/news/2026/11/25/Ej93foFz3quZKmvB/%E3%80%90%E5%8F%82%E5%8A%A0%E8%B3%9E%E3%80%91EN_FW_FP-085_Battle_PR_dummy.webp',
+  'FP-093': 'https://www.dbs-cardgame.com/fw/bccard/en/news/2026/11/25/51FNn3bnh28aGhjW/%E3%80%90%E5%8F%82%E5%8A%A0%E8%B3%9E%E3%80%91EN_FW_FP-093_Battle_PR_dummy.webp',
+  'FP-096': 'https://www.dbs-cardgame.com/fw/bccard/en/news/2026/11/25/SuT1ARkuWPkhbjxU/%E3%80%90%E5%8F%82%E5%8A%A0%E8%B3%9E%E3%80%91EN_FW_FP-096_Battle_PR_dummy.webp',
+  'FP-118': 'https://www.dbs-cardgame.com/fw/bccard/en/news/2026/11/25/IBzWOAaWnaqjIrFw/%E3%80%90%E5%8F%82%E5%8A%A0%E8%B3%9E%E3%80%91EN_FW_FP-118_Battle_PR_dummy.webp',
+  'FB10-045_UB_27_V1_T8': 'https://www.dbs-cardgame.com/fw/images/cards/card/en/FB10-045_p2.webp',
+  'FS13-13_UB_27_V1_W': 'https://www.dbs-cardgame.com/fw/images/cards/card/en/FS13-13_p2.webp',
+  // Fusion World — ST02 Release Event (Jan 2027)
+  'FP-082': 'https://www.dbs-cardgame.com/fw/bccard/en/news/2026/11/26/6W4XmwKfmb9xCkqy/EN_FW_FP-082_Battle_PR_dummy.webp',
+  'FP-083': 'https://www.dbs-cardgame.com/fw/bccard/en/news/2026/11/26/I2HR3lNI9CyFZono/EN_FW_FP-083_Battle_PR_dummy.webp',
 };
