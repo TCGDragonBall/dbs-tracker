@@ -6,6 +6,24 @@ export interface ChangelogEntry {
 
 export const CHANGELOG: ChangelogEntry[] = [
   {
+    version: '6.3.3',
+    date: '23 de diciembre de 2026',
+    changes: [
+      {
+        es: '14 nuevas cartas promocionales y artes alternativos de Fusion World: añadidos los eventos Release Event FS13/FS14 (FP-107, FP-114 a FP-117 y Energy Marker E-213), Release Event ST02 (FP-082 y FP-083) y la nueva carpeta Ultimate Battle 2027 Vol. 1 (FS13-13 Winner, FB10-045 Top 8, FP-084, FP-085, FP-093, FP-096 y FP-118) con sus ilustraciones oficiales y nuevas carpetas en Store Events y Promos.',
+        en: '14 new Fusion World promo & alternate-art cards: added Release Event FS13/FS14 (FP-107, FP-114 to FP-117, and Energy Marker E-213), Release Event ST02 (FP-082 & FP-083), and the new Ultimate Battle 2027 Vol. 1 folder (FS13-13 Winner, FB10-045 Top 8, FP-084, FP-085, FP-093, FP-096, and FP-118) with official artwork and organized Store Events & Promos folders.'
+      },
+      {
+        es: 'Banners de portada actualizados con los próximos lanzamientos oficiales: BT33 Ultimate Saiyan Power (19 de febrero) en Masters y ST02 Story Booster 02 (15 de enero) en Fusion World.',
+        en: 'Updated homepage banners for the upcoming official releases: BT33 Ultimate Saiyan Power (February 19th) for Masters and ST02 Story Booster 02 (January 15th) for Fusion World.'
+      },
+      {
+        es: 'Correcciones menores y estabilidad: solucionado el error al cambiar entre Masters y Fusion World desde el selector inicial y desde el botón superior fijo, además de pequeñas mejoras de estabilidad al navegar entre formatos.',
+        en: 'Minor fixes & stability: fixed the error when switching between Masters and Fusion World from both the initial game selector and the persistent top-bar toggle, along with minor cross-format navigation fixes.'
+      }
+    ]
+  },
+  {
     version: '6.3.2',
     date: '22 de diciembre de 2026',
     changes: [
