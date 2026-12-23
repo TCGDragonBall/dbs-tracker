@@ -6999,13 +6999,6 @@ export default function TrackerApp() {
   });
   const [landingActiveList, setLandingActiveList] = useState<'deck_red' | 'deck_blue'>('deck_red');
 
-  const handleGameSelect = (type: 'masters' | 'fusion') => {
-    setGameType(type);
-    safeStorage.setItem('gameType', type);
-    safeStorage.setItem('lastGameSelectionDate', new Date().toDateString());
-    setShowGameSelector(false);
-  };
-
   const currentCategories = useMemo(() => {
     if (gameType === 'fusion') return FUSION_CATEGORIES;
     return MAIN_CATEGORIES;
@@ -7015,6 +7008,31 @@ export default function TrackerApp() {
     if (gameType === 'fusion') return FUSION_EXPANSION_GROUPS;
     return expansionGroups;
   }, [gameType]);
+
+  const getExpansionName = useCallback((id: string) => {
+    if (id === 'Todos') return 'Todos';
+    const findLabel = (items: any[]): string | null => {
+      for (const item of items) {
+        if (item.id === id) {
+          return typeof item.label === 'string'
+            ? item.label
+            : (item.label as any)?.[lang] || (item.label as any)?.en || id;
+        }
+        if (item.subItems) {
+          const found = findLabel(item.subItems);
+          if (found) return found;
+        }
+      }
+      return null;
+    };
+    for (const group of currentGroups) {
+      if (group.items) {
+        const found = findLabel(group.items);
+        if (found) return found;
+      }
+    }
+    return id;
+  }, [currentGroups, lang]);
 
   const updateProfileFields = async (fields: any) => {
     if (!user || isQuotaExceeded) return;
@@ -7063,6 +7081,7 @@ export default function TrackerApp() {
   const t = translations[lang];
 
   const [cards, setCards] = useState<Card[]>([]);
+  const [cardsGameType, setCardsGameType] = useState<'masters' | 'fusion' | null>(null);
 
   // Wants Lists States
   const [wantsLists, setWantsLists] = useState<WantsList[]>([]);
@@ -9050,7 +9069,10 @@ export default function TrackerApp() {
   }, [unlockedQueue, unlockedAchievement, userAchievements]);
   const [profileView, setProfileView] = useState<'main' | 'achievements' | 'turtle'>('main');
 
-  const achievementsList = useMemo(() => getAchievementsList(cards, currentGroups, gameType), [cards, currentGroups, gameType]);
+  const achievementsList = useMemo(
+    () => (cardsGameType === gameType ? getAchievementsList(cards, currentGroups, gameType) : []),
+    [cards, cardsGameType, currentGroups, gameType]
+  );
 
   const currentGameUserAchievements = useMemo(() => {
     const seen = new Set<string>();
@@ -9246,7 +9268,7 @@ export default function TrackerApp() {
   );
 
   useEffect(() => {
-    if (isInventoryLoading || !priceIndex || portfolioValuation.totalTrend <= 0) return;
+    if (isInventoryLoading || !priceIndex || cardsGameType !== gameType || portfolioValuation.totalTrend <= 0) return;
     const snapKey = `${gameType}:${portfolioValuation.totalTrend}:${portfolioValuation.totalOwnedUnique}`;
     if (lastSavedSnapKeyRef.current === snapKey) return;
 
@@ -9258,7 +9280,7 @@ export default function TrackerApp() {
         updateProfileFields({ [`portfolioHistory.${gameType}`]: next });
       }
     }
-  }, [gameType, isInventoryLoading, priceIndex, portfolioValuation, portfolioHistory, user]);
+  }, [gameType, cardsGameType, isInventoryLoading, priceIndex, portfolioValuation, portfolioHistory, user]);
 
   const [activeCelebration, setActiveCelebration] = useState<CelebrationPayload | null>(null);
   const [celebrationsEnabled, setCelebrationsEnabled] = useState<boolean>(() => {
@@ -9985,6 +10007,55 @@ export default function TrackerApp() {
     }
   });
 
+  const handleSwitchGame = useCallback((newType: 'masters' | 'fusion') => {
+    safeStorage.setItem('gameType', newType);
+    safeStorage.setItem('lastGameSelectionDate', new Date().toDateString());
+    if (newType === gameType) return;
+
+    setGameType(newType);
+    setCurrentCollectionCategory(null);
+    setCurrentCollectionSubCategory(null);
+    setExpandedCategories([]);
+    setSearchQuery('');
+    setFilters(createDefaultFilters('Todos'));
+    setSearchFilters(createDefaultFilters('Todos'));
+    setCollectionAltMode('all');
+    setSearchAltMode('all');
+    setSortBy('index');
+    setActiveWantsListId(null);
+    setWantsSearchQuery('');
+    setWantsFilterExpansion('Todos');
+    setWantsFilterColor('Todos');
+    setWantsFilterRarity('Todos');
+    setSelectedCard(null);
+    setIsMultiSelectMode(false);
+    setSelectedCardIds(new Set());
+    setStatsViewState({ subTab: 'overview', scopeId: 'all' });
+    setReturnOrigin(null);
+
+    try {
+      const raw = safeStorage.getItem(`recentSets_${newType}`);
+      const parsed = raw ? JSON.parse(raw) : [];
+      setRecentSetIds(Array.isArray(parsed) ? parsed.slice(0, 3) : []);
+    } catch {
+      setRecentSetIds([]);
+    }
+
+    const cached = PARSED_CARDS_CACHE[newType];
+    if (cached) {
+      setCards(cached);
+      setCardsGameType(newType);
+    } else {
+      setCards([]);
+      setCardsGameType(null);
+    }
+  }, [gameType]);
+
+  const handleGameSelect = useCallback((type: 'masters' | 'fusion') => {
+    handleSwitchGame(type);
+    setShowGameSelector(false);
+  }, [handleSwitchGame]);
+
   useEffect(() => {
     try {
       const raw = safeStorage.getItem(`recentSets_${gameType}`);
@@ -9996,14 +10067,21 @@ export default function TrackerApp() {
   }, [gameType]);
 
   useEffect(() => {
-    if (activeTab === 'collection' && filters.expansion !== 'Todos') {
+    if (activeTab === 'collection' && filters.expansion !== 'Todos' && cardsGameType === gameType) {
+      const expId = filters.expansion;
+      const existsInGame = currentGroups.some(g => {
+        const search = (items: any[]): boolean =>
+          items.some(it => it.id === expId || (it.subItems && search(it.subItems)));
+        return g.items ? search(g.items) : false;
+      });
+      if (!existsInGame) return;
       setRecentSetIds(prev => {
-        const next = [filters.expansion, ...prev.filter(id => id !== filters.expansion)].slice(0, 3);
+        const next = [expId, ...prev.filter(id => id !== expId)].slice(0, 3);
         safeStorage.setItem(`recentSets_${gameType}`, JSON.stringify(next));
         return next;
       });
     }
-  }, [activeTab, filters.expansion, gameType]);
+  }, [activeTab, filters.expansion, gameType, cardsGameType, currentGroups]);
 
   const openSetDirectly = useCallback((setId: string, onlyMissing = false) => {
     let parentGroupCat = '';
@@ -10074,7 +10152,7 @@ export default function TrackerApp() {
 
   // Pre-compute Dashboard "Continue collecting" & "Closest to completion" sets (only on Home tab)
   const { recentSetSummaries, almostCompleteSets } = useMemo(() => {
-    if (activeTab !== 'home' || cards.length === 0) {
+    if (activeTab !== 'home' || cards.length === 0 || cardsGameType !== gameType) {
       return { recentSetSummaries: [] as DashboardSetSummary[], almostCompleteSets: [] as DashboardSetSummary[] };
     }
 
@@ -10111,6 +10189,7 @@ export default function TrackerApp() {
     const recent: DashboardSetSummary[] = [];
     for (const id of recentSetIds) {
       const leaf = leafSetMap.get(id);
+      if (!leaf && !cachedCategoryCards.setMap.has(id) && !cachedCategoryCards.setMap.has(id + '_sub')) continue;
       const label = leaf?.label || getExpansionName(id);
       const summary = buildSummary(id, label);
       if (summary) recent.push(summary);
@@ -10130,7 +10209,7 @@ export default function TrackerApp() {
       recentSetSummaries: recent.slice(0, 3),
       almostCompleteSets: candidates.slice(0, 3),
     };
-  }, [activeTab, cards.length, currentGroups, cachedCategoryCards, exactInventoryMap, collectionGoal, recentSetIds, playerOwnedByDedupKey]);
+  }, [activeTab, cards.length, cardsGameType, gameType, currentGroups, cachedCategoryCards, exactInventoryMap, collectionGoal, recentSetIds, playerOwnedByDedupKey, getExpansionName]);
 
   // All duplicate/extra cards available for trade (Haves)
   const allHavesItems = useMemo(() => {
@@ -10346,10 +10425,17 @@ export default function TrackerApp() {
       const cached = PARSED_CARDS_CACHE[gameType];
       if (cached) {
         setCards(cached);
+        setCardsGameType(gameType);
         return;
       }
 
-      const combinedData = await loadRawCatalogData(gameType);
+      let combinedData = '';
+      try {
+        combinedData = await loadRawCatalogData(gameType);
+      } catch (err) {
+        console.error(`[CatalogLoader] Failed to load ${gameType} catalog:`, err);
+        return;
+      }
       if (cancelled) return;
 
       let parsedCards: (Card & { baseIndex?: number })[] = combinedData.split('\n').filter(line => line.trim()).map((line, i) => {
@@ -10579,8 +10665,10 @@ export default function TrackerApp() {
         return card;
       });
 
-      // Clear CARD_VARIATIONS first
-      Object.keys(CARD_VARIATIONS).forEach(key => delete CARD_VARIATIONS[key]);
+      // Clear CARD_VARIATIONS only when rebuilding Masters catalog (so switching to Fusion and back keeps Masters variations intact)
+      if (gameType === 'masters') {
+        Object.keys(CARD_VARIATIONS).forEach(key => delete CARD_VARIATIONS[key]);
+      }
 
       // Dynamically populate CARD_VARIATIONS for base cards in enabled expansions
       const foilEnabledExpansions = new Set(['BT3', 'TB1', 'BT4', 'TB2', 'BT5', 'BT6', 'BT7', 'BT8', 'BT9', 'DB1', 'DB2', 'DB3']);
@@ -10745,6 +10833,7 @@ export default function TrackerApp() {
       PARSED_CARDS_CACHE[gameType] = parsedCards;
       if (!cancelled) {
         setCards(parsedCards);
+        setCardsGameType(gameType);
       }
     };
 
@@ -10966,7 +11055,7 @@ export default function TrackerApp() {
   // Avoids old throttles that silently skipped snapshot updates, ensuring that when cards are
   // unmarked physically, their revoked achievements are 100% reliably removed from Firestore.
   useEffect(() => {
-    if (!user || cards.length === 0 || isQuotaExceeded || isInventoryLoading) return;
+    if (!user || cards.length === 0 || cardsGameType !== gameType || isQuotaExceeded || isInventoryLoading) return;
 
     const runChecks = async () => {
       if (!achievementsLoaded.current || achievementsList.length === 0) return;
@@ -11136,7 +11225,7 @@ export default function TrackerApp() {
 
     const timer = setTimeout(runChecks, 400);
     return () => clearTimeout(timer);
-  }, [inventory, cards, user, isQuotaExceeded, achievementsList, userAchievements, isInventoryLoading]);
+  }, [inventory, cards, cardsGameType, gameType, user, isQuotaExceeded, achievementsList, userAchievements, isInventoryLoading]);
 
   const handleLogin = () => {
     if (isQuotaExceeded) {
@@ -11441,23 +11530,6 @@ export default function TrackerApp() {
     } catch (error) {
       handleFirestoreError(error, OperationType.WRITE, 'inventory');
     }
-  };
-
-  const getExpansionName = (id: string) => {
-    if (id === 'Todos') return 'Todos';
-    for (const group of currentGroups) {
-      const item = group.items.find(i => i.id === id);
-      if (item) return typeof item.label === 'string' ? item.label : (item.label as any)[lang] || (item.label as any).en || item.label;
-      
-      // Check subItems
-      for (const it of group.items) {
-        if (it.subItems) {
-          const sub = it.subItems.find(s => s.id === id);
-          if (sub) return typeof sub.label === 'string' ? sub.label : (sub.label as any)[lang] || (sub.label as any).en || sub.label;
-        }
-      }
-    }
-    return id;
   };
 
   if (authLoading) return (
@@ -12581,9 +12653,7 @@ export default function TrackerApp() {
             <button 
               onClick={() => {
                 const newType = gameType === 'masters' ? 'fusion' : 'masters';
-                setGameType(newType);
-                safeStorage.setItem('gameType', newType);
-                safeStorage.setItem('lastGameSelectionDate', new Date().toDateString());
+                handleSwitchGame(newType);
               }}
               className={`${activeTab === 'collection' && (currentCollectionCategory !== null || filters.expansion !== 'Todos') ? 'hidden sm:flex' : 'flex'} items-center gap-1.5 px-3 py-1.5 rounded-full border transition-all ${
                 gameType === 'fusion' 
