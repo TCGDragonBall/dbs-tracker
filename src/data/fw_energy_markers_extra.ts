@@ -71,4 +71,28 @@ E-206_A	Energy Marker E-206 (Alt)	PR*	Marker	Multi	ENM_FW
 E-207	Energy Marker E-207	PR	Marker	Multi	ENM_FW
 E-207_A	Energy Marker E-207 (Alt)	PR*	Marker	Multi	ENM_FW
 E-213	Energy Marker E-213	PR	Marker	Multi	ENM_FW
+E-190	Energy Marker E-190 (ST02)	PR	Marker	Multi	ENM_FW
+E-190_A	Energy Marker E-190 (ST02 Alt)	PR*	Marker	Multi	ENM_FW
+E-191	Energy Marker E-191 (ST02)	PR	Marker	Multi	ENM_FW
+E-191_A	Energy Marker E-191 (ST02 Alt)	PR*	Marker	Multi	ENM_FW
+E-192	Energy Marker E-192 (ST02)	PR	Marker	Multi	ENM_FW
+E-192_A	Energy Marker E-192 (ST02 Alt)	PR*	Marker	Multi	ENM_FW
+E-193	Energy Marker E-193 (ST02)	PR	Marker	Multi	ENM_FW
+E-193_A	Energy Marker E-193 (ST02 Alt)	PR*	Marker	Multi	ENM_FW
+E-194	Energy Marker E-194 (ST02)	PR	Marker	Multi	ENM_FW
+E-194_A	Energy Marker E-194 (ST02 Alt)	PR*	Marker	Multi	ENM_FW
+E-195	Energy Marker E-195 (ST02)	PR	Marker	Multi	ENM_FW
+E-195_A	Energy Marker E-195 (ST02 Alt)	PR*	Marker	Multi	ENM_FW
+E-196	Energy Marker E-196 (ST02)	PR	Marker	Multi	ENM_FW
+E-196_A	Energy Marker E-196 (ST02 Alt)	PR*	Marker	Multi	ENM_FW
+E-197	Energy Marker E-197 (ST02)	PR	Marker	Multi	ENM_FW
+E-197_A	Energy Marker E-197 (ST02 Alt)	PR*	Marker	Multi	ENM_FW
+E-198	Energy Marker E-198 (ST02)	PR	Marker	Multi	ENM_FW
+E-198_A	Energy Marker E-198 (ST02 Alt)	PR*	Marker	Multi	ENM_FW
+E-199	Energy Marker E-199 (ST02)	PR	Marker	Multi	ENM_FW
+E-199_A	Energy Marker E-199 (ST02 Alt)	PR*	Marker	Multi	ENM_FW
+E-200	Energy Marker E-200 (ST02)	PR	Marker	Multi	ENM_FW
+E-200_A	Energy Marker E-200 (ST02 Alt)	PR*	Marker	Multi	ENM_FW
+E-201	Energy Marker E-201 (ST02)	PR	Marker	Multi	ENM_FW
+E-201_A	Energy Marker E-201 (ST02 Alt)	PR*	Marker	Multi	ENM_FW
 `;
