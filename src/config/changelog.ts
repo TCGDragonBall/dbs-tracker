@@ -6,6 +6,24 @@ export interface ChangelogEntry {
 
 export const CHANGELOG: ChangelogEntry[] = [
   {
+    version: '6.4.0',
+    date: '29 de diciembre de 2026',
+    changes: [
+      {
+        es: '¡Nueva colección completa en Fusion World — STORY BOOSTER 02 [ST02] (172 cartas)! Desbloqueada en Box con las 148 cartas principales (ST02-001 a ST02-071 con todos sus artes alternativos ★/★★ y los 4 reprints alt-art de Líderes FB01-104 y FB05-049) más los 24 Energy Markers oficiales (E-190 a E-201 en versión normal y Alt), disponibles tanto dentro de ST02 como en la sección Energy Markers.',
+        en: 'Full new Fusion World set — STORY BOOSTER 02 [ST02] (172 cards)! Unlocked under Box with all 148 main cards (ST02-001 to ST02-071 including all ★/★★ alternate arts and the 4 reprinted Leader alt-arts FB01-104 & FB05-049) plus all 24 official Energy Markers (E-190 to E-201 Normal & Alt), accessible in both ST02 and Energy Markers.'
+      },
+      {
+        es: 'Premios oficiales de World Championship 26-27 y Championship 26-27 Finals en Masters: nueva carpeta World Championship 26-27 con las 3 cartas trofeo de BT9-136 (Champion, 2nd Place y 3rd Place), añadidos los Líderes 2nd y 3rd Place de Finals 26-27 (BT31-001) en Championship 26-27 Regionals & Finals, el Championship 2026 Finals Pack completo (18 cartas + sobre sellado) y el Championship 2026 Premium Energy Marker Pack (11 Energy Markers CS26-01 a CS26-11 + sobre sellado, visibles también en Energy Markers).',
+        en: 'Official Masters World Championship 26-27 & Championship 26-27 Finals prizes: new World Championship 26-27 folder with all 3 BT9-136 trophy cards (Champion, 2nd Place, and 3rd Place), added the Finals 26-27 2nd & 3rd Place Leaders (BT31-001) under Championship 26-27 Regionals & Finals, the full Championship 2026 Finals Pack (18 cards + sealed pack), and the Championship 2026 Premium Energy Marker Pack (11 Energy Markers CS26-01 to CS26-11 + sealed pack, also listed under Energy Markers).'
+      },
+      {
+        es: 'Nuevo Judge Pack 2026 Wave 2 (JP19) en Masters: incorporadas las 10 cartas oficiales con sus ilustraciones exclusivas en Judge Packs y la nueva sección Judge Packs dentro de Sellado.',
+        en: 'New Masters Judge Pack 2026 Wave 2 (JP19): added all 10 official cards with exclusive artwork under Judge Packs, along with a new Judge Packs folder under Sealed.'
+      }
+    ]
+  },
+  {
     version: '6.3.3',
     date: '23 de diciembre de 2026',
     changes: [
