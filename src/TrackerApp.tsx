@@ -566,6 +566,14 @@ const SET_BG: Record<string, string> = {
   'MASTERS_CHAMPIONSHIP_2024_PRIZES': 'https://www.dbs-cardgame.com/images/cardlist/cardimg/BT26-060_PR02_b.png',
   'MASTERS_CHAMPIONSHIP_2025_PRIZES': 'https://www.dbs-cardgame.com/images/cardlist/cardimg/BT25-098_PR02_b.png',
   'MASTERS_CHAMPIONSHIP_2026_PRIZES': 'https://www.dbs-cardgame.com/images/cardlist/cardimg/BT31-001_PR02_b.png',
+  'MASTERS_WORLD_CHAMPIONSHIP_2026': '/assets/cards/masters_2026/BT9-136_WC26_1ST.webp',
+  'MASTERS_CHAMPIONSHIP_2026_FINALS': '/assets/cards/masters_2026/SEALED_CHAMPIONSHIP_2026_FINALS.webp',
+  'MASTERS_CHAMPIONSHIP_2026_EM': '/assets/cards/masters_2026/CH26-EM01.webp',
+  'JP19': '/assets/cards/masters_2026/SEALED_JUDGE_PACK_2026_W2.webp',
+  'MASTERS_SEALED_CHAMPIONSHIP_2026_FINALS': '/assets/cards/masters_2026/SEALED_CHAMPIONSHIP_2026_FINALS.webp',
+  'MASTERS_SEALED_CHAMPIONSHIP_2026_EM': '/assets/cards/masters_2026/SEALED_CHAMPIONSHIP_2026_EM.webp',
+  'MASTERS_SEALED_JP_FOLDER': '/assets/cards/masters_2026/SEALED_JUDGE_PACK_2026_W2.webp',
+  'MASTERS_SEALED_JUDGE_PACK_2026_W2': '/assets/cards/masters_2026/SEALED_JUDGE_PACK_2026_W2.webp',
   'MASTERS_RELEASE_TOURNAMENT_WINNERS': 'https://www.dbs-cardgame.com/images/cardlist/cardimg/BT3-005_PR.png',
   'MASTERS_GIFT_COLLECTION_2022': 'https://www.dbs-cardgame.com/images/cardlist/cardimg/BT14-029_PR02.png',
   'MASTERS_FEST_CONV_FOLDER': 'https://www.dbs-cardgame.com/images/event/exhibition-event/bcg-fest24-25/img_mv.png',
@@ -668,6 +676,10 @@ const SET_BG_POS: Record<string, string> = {
   'MASTERS_CHAMPIONSHIP_2024_PRIZES': 'bg-[50%_20%]',
   'MASTERS_CHAMPIONSHIP_2025_PRIZES': 'bg-[50%_20%]',
   'MASTERS_CHAMPIONSHIP_2026_PRIZES': 'bg-[50%_20%]',
+  'MASTERS_WORLD_CHAMPIONSHIP_2026': 'bg-[50%_20%]',
+  'MASTERS_CHAMPIONSHIP_2026_FINALS': 'bg-[50%_20%]',
+  'MASTERS_CHAMPIONSHIP_2026_EM': 'bg-[50%_20%]',
+  'JP19': 'bg-[50%_20%]',
   'MASTERS_RELEASE_TOURNAMENT_WINNERS': 'bg-[50%_20%]',
   'MASTERS_GIFT_COLLECTION_2022': 'bg-[50%_20%]',
   'FP_SPARKING_ZERO': 'bg-[50%_20%]',
@@ -772,6 +784,10 @@ const SET_BG_POS: Record<string, string> = {
   'MASTERS_SEALED_CHAMPIONSHIP_2024_FINALS': 'bg-[50%_25%]',
   'MASTERS_SEALED_CHAMPIONSHIP_2024_ZENKAI': 'bg-[50%_25%]',
   'MASTERS_SEALED_CHAMPIONSHIP_PACS_2026_V2': 'bg-[50%_25%]',
+  'MASTERS_SEALED_CHAMPIONSHIP_2026_FINALS': 'bg-[50%_25%]',
+  'MASTERS_SEALED_CHAMPIONSHIP_2026_EM': 'bg-[50%_25%]',
+  'MASTERS_SEALED_JP_FOLDER': 'bg-[50%_25%]',
+  'MASTERS_SEALED_JUDGE_PACK_2026_W2': 'bg-[50%_25%]',
   'MASTERS_SEALED_ZENKAI_TP_V10': 'bg-[50%_25%]',
   'MASTERS_SEALED_DELUXE_PACK_2025_V1': 'bg-[50%_25%]',
   'MASTERS_SEALED_ZENKAI_TP_V11': 'bg-[50%_25%]',
@@ -1139,6 +1155,7 @@ const expansionGroups: ExpansionGroup[] = [
           { id: 'JP16', label: 'Judge Pack 16', sub: 'Judge' },
           { id: 'JP17', label: 'Judge Pack 17', sub: 'Judge' },
           { id: 'JP18', label: 'Judge Pack 18', sub: 'Judge' },
+          { id: 'JP19', label: 'Judge Pack 2026 Wave 2', sub: 'Judge' },
         ]
       },
       {
@@ -1243,6 +1260,9 @@ const expansionGroups: ExpansionGroup[] = [
           { id: 'MASTERS_CHAMPIONSHIP_2025_PRIZES', label: 'Championship 2025 Regionals & Finals', sub: 'Championship' },
           { id: 'MASTERS_CHAMPIONSHIP_2026_PRIZES', label: 'Championship 26-27 Regionals & Finals', sub: 'Championship' },
           { id: 'MASTERS_CHAMPIONSHIP_PACS_2026_V2', label: 'Premium Alt-Art Card Set 2026 Vol.2', sub: 'Championship' },
+          { id: 'MASTERS_CHAMPIONSHIP_2026_FINALS', label: 'Championship 2026 Finals Pack', sub: 'Championship' },
+          { id: 'MASTERS_CHAMPIONSHIP_2026_EM', label: 'Championship 2026 Premium Energy Marker Pack', sub: 'Championship' },
+          { id: 'MASTERS_WORLD_CHAMPIONSHIP_2026', label: 'World Championship 26-27', sub: 'World Championship' },
         ]
       },
       {
@@ -1413,6 +1433,16 @@ const expansionGroups: ExpansionGroup[] = [
           { id: 'MASTERS_SEALED_CHAMPIONSHIP_2024_FINALS', label: 'Championship 2024 Finals Pack', sub: 'Championship' },
           { id: 'MASTERS_SEALED_CHAMPIONSHIP_2024_ZENKAI', label: 'Championship 2024 Finals ZENKAI Pack', sub: 'Championship' },
           { id: 'MASTERS_SEALED_CHAMPIONSHIP_PACS_2026_V2', label: 'Premium Alt-Art Card Set 2026 Vol.2', sub: 'Championship' },
+          { id: 'MASTERS_SEALED_CHAMPIONSHIP_2026_FINALS', label: 'Championship 2026 Finals Pack', sub: 'Championship' },
+          { id: 'MASTERS_SEALED_CHAMPIONSHIP_2026_EM', label: 'Championship 2026 Premium Energy Marker Pack', sub: 'Championship' },
+        ]
+      },
+      {
+        id: 'MASTERS_SEALED_JP_FOLDER',
+        label: "Judge Packs",
+        sub: "Sellado",
+        subItems: [
+          { id: 'MASTERS_SEALED_JUDGE_PACK_2026_W2', label: '2026 Wave 2 Judge Pack', sub: 'Judge' },
         ]
       },
       {
@@ -1522,7 +1552,7 @@ const FUSION_EXPANSION_GROUPS: ExpansionGroup[] = [
       { id: 'SB01', label: 'SB01: Manga booster 01', sub: 'Special Set', locked: false },
       { id: 'SB02', label: 'SB02: Manga booster 02', sub: 'Special Set', locked: false },
       { id: 'ST01', label: 'ST01: STORY BOOSTER 01', sub: 'Special Set', locked: false },
-      { id: 'ST02', label: 'ST02: STORY BOOSTER 02 (Próximamente)', sub: 'Special Set', locked: true },
+      { id: 'ST02', label: 'ST02: STORY BOOSTER 02', sub: 'Special Set', locked: false },
     ]
   },
   {
@@ -2608,6 +2638,11 @@ const SET_METADATA: Record<string, { sourceProduct: string; releaseDate?: string
   },
   'FP': { sourceProduct: 'Promotion Cards' },
   'AS2025': { sourceProduct: 'Anniversary Set 2025' },
+  'ST02': { sourceProduct: 'STORY BOOSTER 02 [ST02]' },
+  'MASTERS_WORLD_CHAMPIONSHIP_2026': { sourceProduct: 'World Championship 26-27' },
+  'MASTERS_CHAMPIONSHIP_2026_FINALS': { sourceProduct: 'Championship 2026 Finals Pack' },
+  'MASTERS_CHAMPIONSHIP_2026_EM': { sourceProduct: 'Championship 2026 Finals Premium Energy Marker Pack' },
+  'JP19': { sourceProduct: '2026 Wave 2 Judge Pack' },
 };
 
 const getDynamicPromoSource = (cardNumber: string): string | undefined => {
@@ -3485,6 +3520,83 @@ const CARD_METADATA: Record<string, { sourceProduct: string; releaseDate?: strin
   // Fusion World — ST02 Release Event (Jan 2027)
   'FP-082': { sourceProduct: 'ST02 Release Event Participation' },
   'FP-083': { sourceProduct: 'ST02 Release Event Participation' },
+  // Fusion World — STORY BOOSTER 02 [ST02] Leader Reprints & Energy Markers
+  'FB01-104_p2_ST02': { sourceProduct: 'STORY BOOSTER 02 [ST02]' },
+  'FB01-104_p3_ST02': { sourceProduct: 'STORY BOOSTER 02 [ST02] (Alt-Art)' },
+  'FB05-049_p3_ST02': { sourceProduct: 'STORY BOOSTER 02 [ST02]' },
+  'FB05-049_p4_ST02': { sourceProduct: 'STORY BOOSTER 02 [ST02] (Alt-Art)' },
+  'E-190': { sourceProduct: 'STORY BOOSTER 02 [ST02] (Energy Marker)' },
+  'E-190_A': { sourceProduct: 'STORY BOOSTER 02 [ST02] (Energy Marker Alt)' },
+  'E-191': { sourceProduct: 'STORY BOOSTER 02 [ST02] (Energy Marker)' },
+  'E-191_A': { sourceProduct: 'STORY BOOSTER 02 [ST02] (Energy Marker Alt)' },
+  'E-192': { sourceProduct: 'STORY BOOSTER 02 [ST02] (Energy Marker)' },
+  'E-192_A': { sourceProduct: 'STORY BOOSTER 02 [ST02] (Energy Marker Alt)' },
+  'E-193': { sourceProduct: 'STORY BOOSTER 02 [ST02] (Energy Marker)' },
+  'E-193_A': { sourceProduct: 'STORY BOOSTER 02 [ST02] (Energy Marker Alt)' },
+  'E-194': { sourceProduct: 'STORY BOOSTER 02 [ST02] (Energy Marker)' },
+  'E-194_A': { sourceProduct: 'STORY BOOSTER 02 [ST02] (Energy Marker Alt)' },
+  'E-195': { sourceProduct: 'STORY BOOSTER 02 [ST02] (Energy Marker)' },
+  'E-195_A': { sourceProduct: 'STORY BOOSTER 02 [ST02] (Energy Marker Alt)' },
+  'E-196': { sourceProduct: 'STORY BOOSTER 02 [ST02] (Energy Marker)' },
+  'E-196_A': { sourceProduct: 'STORY BOOSTER 02 [ST02] (Energy Marker Alt)' },
+  'E-197': { sourceProduct: 'STORY BOOSTER 02 [ST02] (Energy Marker)' },
+  'E-197_A': { sourceProduct: 'STORY BOOSTER 02 [ST02] (Energy Marker Alt)' },
+  'E-198': { sourceProduct: 'STORY BOOSTER 02 [ST02] (Energy Marker)' },
+  'E-198_A': { sourceProduct: 'STORY BOOSTER 02 [ST02] (Energy Marker Alt)' },
+  'E-199': { sourceProduct: 'STORY BOOSTER 02 [ST02] (Energy Marker)' },
+  'E-199_A': { sourceProduct: 'STORY BOOSTER 02 [ST02] (Energy Marker Alt)' },
+  'E-200': { sourceProduct: 'STORY BOOSTER 02 [ST02] (Energy Marker)' },
+  'E-200_A': { sourceProduct: 'STORY BOOSTER 02 [ST02] (Energy Marker Alt)' },
+  'E-201': { sourceProduct: 'STORY BOOSTER 02 [ST02] (Energy Marker)' },
+  'E-201_A': { sourceProduct: 'STORY BOOSTER 02 [ST02] (Energy Marker Alt)' },
+  // Masters — World Championship 26-27 & Finals 26-27
+  'BT9-136_WC26_1ST': { sourceProduct: 'World Championship 26-27 (Champion Trophy Card)' },
+  'BT9-136_WC26_2ND': { sourceProduct: 'World Championship 26-27 (2nd Place Trophy Card)' },
+  'BT9-136_WC26_3RD': { sourceProduct: 'World Championship 26-27 (3rd Place Trophy Card)' },
+  'BT31-001_CH26_2ND': { sourceProduct: 'Championship 26-27 Finals (2nd Place Leader)' },
+  'BT31-001_CH26_3RD': { sourceProduct: 'Championship 26-27 Finals (3rd Place Leader)' },
+  // Masters — Championship 2026 Finals Pack
+  'BT1-053_CH26_FP': { sourceProduct: 'Championship 2026 Finals Pack' },
+  'BT13-135_CH26_FP': { sourceProduct: 'Championship 2026 Finals Pack' },
+  'BT19-150_CH26_FP': { sourceProduct: 'Championship 2026 Finals Pack' },
+  'BT20-099_CH26_FP': { sourceProduct: 'Championship 2026 Finals Pack' },
+  'BT24-118_CH26_FP': { sourceProduct: 'Championship 2026 Finals Pack' },
+  'BT25-137_CH26_FP': { sourceProduct: 'Championship 2026 Finals Pack' },
+  'BT26-019_CH26_FP': { sourceProduct: 'Championship 2026 Finals Pack' },
+  'BT26-128_CH26_FP': { sourceProduct: 'Championship 2026 Finals Pack' },
+  'BT27-039_CH26_FP': { sourceProduct: 'Championship 2026 Finals Pack' },
+  'BT27-088_CH26_FP': { sourceProduct: 'Championship 2026 Finals Pack' },
+  'BT27-138_CH26_FP': { sourceProduct: 'Championship 2026 Finals Pack' },
+  'BT28-081_CH26_FP': { sourceProduct: 'Championship 2026 Finals Pack' },
+  'EX19-12_CH26_FP': { sourceProduct: 'Championship 2026 Finals Pack' },
+  'EX21-04_CH26_FP': { sourceProduct: 'Championship 2026 Finals Pack' },
+  'EX23-09_CH26_FP': { sourceProduct: 'Championship 2026 Finals Pack' },
+  'P-219_CH26_FP': { sourceProduct: 'Championship 2026 Finals Pack' },
+  'P-575_CH26_FP': { sourceProduct: 'Championship 2026 Finals Pack' },
+  'P-690_CH26_FP': { sourceProduct: 'Championship 2026 Finals Pack' },
+  // Masters — Championship 2026 Finals Premium Energy Marker Pack (CS26-01..CS26-11)
+  'CH26-EM01': { sourceProduct: 'Championship 2026 Finals Premium Energy Marker Pack (CS26-01)' },
+  'CH26-EM02': { sourceProduct: 'Championship 2026 Finals Premium Energy Marker Pack (CS26-02)' },
+  'CH26-EM03': { sourceProduct: 'Championship 2026 Finals Premium Energy Marker Pack (CS26-03)' },
+  'CH26-EM04': { sourceProduct: 'Championship 2026 Finals Premium Energy Marker Pack (CS26-04)' },
+  'CH26-EM05': { sourceProduct: 'Championship 2026 Finals Premium Energy Marker Pack (CS26-05)' },
+  'CH26-EM06': { sourceProduct: 'Championship 2026 Finals Premium Energy Marker Pack (CS26-06)' },
+  'CH26-EM07': { sourceProduct: 'Championship 2026 Finals Premium Energy Marker Pack (CS26-07)' },
+  'CH26-EM08': { sourceProduct: 'Championship 2026 Finals Premium Energy Marker Pack (CS26-08)' },
+  'CH26-EM09': { sourceProduct: 'Championship 2026 Finals Premium Energy Marker Pack (CS26-09)' },
+  'CH26-EM10': { sourceProduct: 'Championship 2026 Finals Premium Energy Marker Pack (CS26-10)' },
+  'CH26-EM11': { sourceProduct: 'Championship 2026 Finals Premium Energy Marker Pack (CS26-11)' },
+  // Masters — 2026 Wave 2 Judge Pack (JP19)
+  'BT21-088_JP19': { sourceProduct: '2026 Wave 2 Judge Pack' },
+  'BT27-007_JP19': { sourceProduct: '2026 Wave 2 Judge Pack' },
+  'BT27-028_JP19': { sourceProduct: '2026 Wave 2 Judge Pack' },
+  'BT27-067_JP19': { sourceProduct: '2026 Wave 2 Judge Pack' },
+  'BT27-095_JP19': { sourceProduct: '2026 Wave 2 Judge Pack' },
+  'BT28-112_JP19': { sourceProduct: '2026 Wave 2 Judge Pack' },
+  'BT28-130_JP19': { sourceProduct: '2026 Wave 2 Judge Pack' },
+  'DB1-040_JP19': { sourceProduct: '2026 Wave 2 Judge Pack' },
+  'P-652_JP19': { sourceProduct: '2026 Wave 2 Judge Pack' },
+  'P-707_JP19': { sourceProduct: '2026 Wave 2 Judge Pack' },
 };
 
 
@@ -3702,7 +3814,7 @@ const isAlternative = (cardId: string) => {
 };
 
 const isVirtualSet = (setId: string) => {
-  return ['COL01', 'COL02', 'COL03', 'COL05', 'COL08', 'PB_FOLDER', 'PB01', 'PB02', 'PB03', 'COL06', 'COL07', 'JP01', 'JP02', 'JP03', 'JP04', 'JP04_FOLDER', 'JP04_LVL2', 'JP05', 'JP05_FOLDER', 'JP05_LVL2', 'JP06', 'JP07', 'JP08', 'JP09', 'JP10', 'JP11', 'JP12', 'JP13', 'JP14', 'JP15', 'JP16', 'JP17', 'JP18', 'TP_FOLDER', 'TP01_NORMAL_VIEW', 'TP01', 'TP02', 'TP03', 'TP04', 'TP05', 'TP06', 'TP07', 'TP08', 'TP09', 'TP10', 'TP11', 'TP12', 'TP12_NORMAL_VIEW', 'TP13', 'TP13_NORMAL_VIEW', 'UB24-1', 'UB24-2', 'UB24-3', 'UB25-1', 'UB25-2', 'UB25-4', 'UB25-5', 'UB26-1', 'UB26-2', 'UB26-3', 'UB26-4', 'UB27-1', '1ST_ANNIV', '1ST_ANNIV_FOLDER', '40TH_ANNIV', '40TH_ANNIV_V2', '40TH_ANNIV_FOLDER', '40TH_ANNIV_FOLDER_MAIN', '40TH_ANNIV_VOL1_FOLDER', '40TH_ANNIV_VOL2_FOLDER', 'LP01', 'LP01_FOLDER', 'LP02', 'LP02_FOLDER', 'LP26_W1_VIEW', 'LP26_W2_VIEW', 'BCG_FEST_24', 'BCG_FEST_25', 'BCG_FEST_26', 'FP', 'AS2025', 'AS2026', 'PCC01', 'PCC02', 'PCC03', 'JEM01', 'ANNIVERSARY_FOLDER', 'SLEEVES_FOLDER', 'SLEEVES_MASTERS_FOLDER', 'PLAYMATS_FOLDER', 'CASES_MASTERS_FOLDER', 'CASE_CELEBRATIONS_2019', 'CASE_CHAMPIONSHIP_2021', 'CASE_UNIVERSAL_ONSLAUGHT_PRE', 'CASE_UNIVERSAL_ONSLAUGHT', 'SEPARATORS_MASTERS_FOLDER', 'SEP_CELEBRATIONS_2019', 'PM_CELEBRATIONS_2019', 'SL_CELEBRATIONS_2019', 'PLAYMATS_MASTERS_FOLDER', 'ANIMENEXT_2019', 'ORIGINS_2019', 'ANIME_EXPO_2019', 'OTAKON_2019', 'PM_CHAMPIONSHIP_2019', 'PM_PRE_RELEASE_UWS2', 'PM_PREMIER_TO_2020', 'PM_CHAMPIONSHIP_2020', 'PM_ONLINE_CHAMPIONS_CUP_2021', 'PM_CHAMPIONSHIP_2021', 'MASTERS_EU_INVITATION_2019', 'PREMIUM_COLLECTION_FOLDER', 'CARD_CASE_FOLDER', 'RE_SB01_FOLDER', 'RE_SB02_FOLDER', 'UB_2024_FOLDER', 'UB_2025_FOLDER', 'UB_2026_FOLDER', 'UB_2027_FOLDER', 'CH2026_FOLDER', 'CH26_W1_FOLDER', 'BCG_FEST_FOLDER', 'ENM', 'ENM_FW', 'CS01', 'CS02', 'CS03', 'COL09', 'TS01', 'TS02', 'COL10', 'COL11'].includes(setId) || setId.startsWith('FP_') || setId.startsWith('CP_') || setId.startsWith('SL') || setId.startsWith('PM') || setId.startsWith('CC-') || setId.startsWith('ACS') || setId.startsWith('CH2024_') || setId.startsWith('CH25_') || setId.startsWith('CH26_') || setId.startsWith('SP01_') || setId.startsWith('TR_') || setId.startsWith('SEALED_') || setId.startsWith('MASTERS_') || setId.startsWith('EP') || setId.startsWith('CASE-');
+  return ['COL01', 'COL02', 'COL03', 'COL05', 'COL08', 'PB_FOLDER', 'PB01', 'PB02', 'PB03', 'COL06', 'COL07', 'JP01', 'JP02', 'JP03', 'JP04', 'JP04_FOLDER', 'JP04_LVL2', 'JP05', 'JP05_FOLDER', 'JP05_LVL2', 'JP06', 'JP07', 'JP08', 'JP09', 'JP10', 'JP11', 'JP12', 'JP13', 'JP14', 'JP15', 'JP16', 'JP17', 'JP18', 'JP19', 'TP_FOLDER', 'TP01_NORMAL_VIEW', 'TP01', 'TP02', 'TP03', 'TP04', 'TP05', 'TP06', 'TP07', 'TP08', 'TP09', 'TP10', 'TP11', 'TP12', 'TP12_NORMAL_VIEW', 'TP13', 'TP13_NORMAL_VIEW', 'UB24-1', 'UB24-2', 'UB24-3', 'UB25-1', 'UB25-2', 'UB25-4', 'UB25-5', 'UB26-1', 'UB26-2', 'UB26-3', 'UB26-4', 'UB27-1', '1ST_ANNIV', '1ST_ANNIV_FOLDER', '40TH_ANNIV', '40TH_ANNIV_V2', '40TH_ANNIV_FOLDER', '40TH_ANNIV_FOLDER_MAIN', '40TH_ANNIV_VOL1_FOLDER', '40TH_ANNIV_VOL2_FOLDER', 'LP01', 'LP01_FOLDER', 'LP02', 'LP02_FOLDER', 'LP26_W1_VIEW', 'LP26_W2_VIEW', 'BCG_FEST_24', 'BCG_FEST_25', 'BCG_FEST_26', 'FP', 'AS2025', 'AS2026', 'PCC01', 'PCC02', 'PCC03', 'JEM01', 'ANNIVERSARY_FOLDER', 'SLEEVES_FOLDER', 'SLEEVES_MASTERS_FOLDER', 'PLAYMATS_FOLDER', 'CASES_MASTERS_FOLDER', 'CASE_CELEBRATIONS_2019', 'CASE_CHAMPIONSHIP_2021', 'CASE_UNIVERSAL_ONSLAUGHT_PRE', 'CASE_UNIVERSAL_ONSLAUGHT', 'SEPARATORS_MASTERS_FOLDER', 'SEP_CELEBRATIONS_2019', 'PM_CELEBRATIONS_2019', 'SL_CELEBRATIONS_2019', 'PLAYMATS_MASTERS_FOLDER', 'ANIMENEXT_2019', 'ORIGINS_2019', 'ANIME_EXPO_2019', 'OTAKON_2019', 'PM_CHAMPIONSHIP_2019', 'PM_PRE_RELEASE_UWS2', 'PM_PREMIER_TO_2020', 'PM_CHAMPIONSHIP_2020', 'PM_ONLINE_CHAMPIONS_CUP_2021', 'PM_CHAMPIONSHIP_2021', 'MASTERS_EU_INVITATION_2019', 'PREMIUM_COLLECTION_FOLDER', 'CARD_CASE_FOLDER', 'RE_SB01_FOLDER', 'RE_SB02_FOLDER', 'UB_2024_FOLDER', 'UB_2025_FOLDER', 'UB_2026_FOLDER', 'UB_2027_FOLDER', 'CH2026_FOLDER', 'CH26_W1_FOLDER', 'BCG_FEST_FOLDER', 'ENM', 'ENM_FW', 'CS01', 'CS02', 'CS03', 'COL09', 'TS01', 'TS02', 'COL10', 'COL11'].includes(setId) || setId.startsWith('FP_') || setId.startsWith('CP_') || setId.startsWith('SL') || setId.startsWith('PM') || setId.startsWith('CC-') || setId.startsWith('ACS') || setId.startsWith('CH2024_') || setId.startsWith('CH25_') || setId.startsWith('CH26_') || setId.startsWith('SP01_') || setId.startsWith('TR_') || setId.startsWith('SEALED_') || setId.startsWith('MASTERS_') || setId.startsWith('EP') || setId.startsWith('CASE-');
 };
 
 const EXPANSION_SET_TOURNAMENT_PACK = ['P-177', 'P-178', 'P-179', 'P-180', 'P-181', 'P-182', 'P-183', 'P-184', 'P-185', 'P-186'];
@@ -3875,6 +3987,19 @@ const JUDGE_PACK_15 = ['BT19-055_JP15', 'BT14-073_JP15', 'EX21-16_JP15', 'SD17-0
 const JUDGE_PACK_16 = ['BT8-022_JP16', 'BT10-088_JP16', 'EX21-15_JP16', 'BT13-020_JP16', 'BT12-115_JP16', 'BT21-051_JP16', 'P-219_JP16', 'P-159_JP16', 'BT14-135_JP16', 'P-321_JP16'];
 const JUDGE_PACK_17 = ['EX19-24_JP17', 'BT13-073_JP17', 'BT25-052_JP17', 'BT10-090_JP17', 'P-359_JP17', 'BT10-123_JP17', 'BT25-005_JP17', 'P-453_JP17', 'BT11-053_JP17', 'BT16-087_JP17'];
 const JUDGE_PACK_18 = ['DB2-097_JP18', 'BT14-007_JP18', 'BT15-033_JP18', 'BT7-110_JP18', 'BT19-049_JP18', 'P-643_JP18', 'BT24-113_JP18', 'BT15-063_JP18', 'BT7-087_JP18', 'BT24-088_JP18'];
+const JUDGE_PACK_19 = ['BT21-088_JP19', 'BT27-007_JP19', 'BT27-028_JP19', 'BT27-067_JP19', 'BT27-095_JP19', 'BT28-112_JP19', 'BT28-130_JP19', 'DB1-040_JP19', 'P-652_JP19', 'P-707_JP19'];
+const CHAMPIONSHIP_2026_FINALS_PACK = [
+  'BT1-053_CH26_FP', 'BT13-135_CH26_FP', 'BT19-150_CH26_FP', 'BT20-099_CH26_FP',
+  'BT24-118_CH26_FP', 'BT25-137_CH26_FP', 'BT26-019_CH26_FP', 'BT26-128_CH26_FP',
+  'BT27-039_CH26_FP', 'BT27-088_CH26_FP', 'BT27-138_CH26_FP', 'BT28-081_CH26_FP',
+  'EX19-12_CH26_FP', 'EX21-04_CH26_FP', 'EX23-09_CH26_FP', 'P-219_CH26_FP',
+  'P-575_CH26_FP', 'P-690_CH26_FP'
+];
+const CHAMPIONSHIP_2026_FINALS_EM_PACK = [
+  'CH26-EM01', 'CH26-EM02', 'CH26-EM03', 'CH26-EM04', 'CH26-EM05', 'CH26-EM06',
+  'CH26-EM07', 'CH26-EM08', 'CH26-EM09', 'CH26-EM10', 'CH26-EM11'
+];
+const WORLD_CHAMPIONSHIP_2026_TROPHY = ['BT9-136_WC26_1ST', 'BT9-136_WC26_2ND', 'BT9-136_WC26_3RD'];
 
 const POWER_BOOSTER_01 = ['P-112', 'P-113', 'P-114', 'P-115', 'P-116'];
 const POWER_BOOSTER_02 = ['P-119', 'P-120', 'P-121', 'P-122', 'P-123'];
@@ -4084,7 +4209,13 @@ const EXTRA_SET_CARDS: Record<string, string[]> = {
     'M-09', 'M-10', 'M-11', 'M-11_PR', 'M-12', 'M-13',
   ],
   'BT11': ['BT11-054_PR03', 'BT11-065_PR03', 'BT11-097_PR03', 'BT11-153_PR02'],
-  'SD22': ['BT10-098', 'BT10-099', 'BT10-099_PR']
+  'SD22': ['BT10-098', 'BT10-099', 'BT10-099_PR'],
+  'ST02': [
+    'E-190', 'E-190_A', 'E-191', 'E-191_A', 'E-192', 'E-192_A',
+    'E-193', 'E-193_A', 'E-194', 'E-194_A', 'E-195', 'E-195_A',
+    'E-196', 'E-196_A', 'E-197', 'E-197_A', 'E-198', 'E-198_A',
+    'E-199', 'E-199_A', 'E-200', 'E-200_A', 'E-201', 'E-201_A',
+  ]
 };
 
 const PACK_ARRAYS: Record<string, string[]> = {
@@ -4167,7 +4298,7 @@ const PACK_ARRAYS: Record<string, string[]> = {
   'MASTERS_SEALED_PB02': ['SEALED_PB02'], 
   'MASTERS_SEALED_PB03': ['SEALED_PB03'],
   'MASTERS_SEALED_CHAMPIONSHIP_FOLDER': [
-    'SEALED_CHAMPIONSHIP_2018', 'SEALED_CHAMPIONSHIP_2019', 'SEALED_CHAMPIONSHIP_2020_V1', 'SEALED_CHAMPIONSHIP_2020_V2', 'SEALED_CHAMPIONSHIP_2021_V1', 'SEALED_CHAMPIONSHIP_2021_V2', 'SEALED_CHAMPIONSHIP_2021_V3', 'SEALED_CHAMPIONSHIP_2022_V1', 'SEALED_CHAMPIONSHIP_2022_V2', 'SEALED_CHAMPIONSHIP_2022_V3', 'SEALED_CHAMPIONSHIP_2022_CEL', 'SEALED_CHAMPIONSHIP_2022_FP', 'SEALED_CHAMPIONSHIP_2022_ZS', 'SEALED_CHAMPIONSHIP_2023_CEL', 'SEALED_CHAMPIONSHIP_2023_ZENKAI', 'SEALED_CHAMPIONSHIP_2024_FINALS', 'SEALED_CHAMPIONSHIP_2024_ZENKAI', 'SEALED_CHAMPIONSHIP_PACS_2026_V2'
+    'SEALED_CHAMPIONSHIP_2018', 'SEALED_CHAMPIONSHIP_2019', 'SEALED_CHAMPIONSHIP_2020_V1', 'SEALED_CHAMPIONSHIP_2020_V2', 'SEALED_CHAMPIONSHIP_2021_V1', 'SEALED_CHAMPIONSHIP_2021_V2', 'SEALED_CHAMPIONSHIP_2021_V3', 'SEALED_CHAMPIONSHIP_2022_V1', 'SEALED_CHAMPIONSHIP_2022_V2', 'SEALED_CHAMPIONSHIP_2022_V3', 'SEALED_CHAMPIONSHIP_2022_CEL', 'SEALED_CHAMPIONSHIP_2022_FP', 'SEALED_CHAMPIONSHIP_2022_ZS', 'SEALED_CHAMPIONSHIP_2023_CEL', 'SEALED_CHAMPIONSHIP_2023_ZENKAI', 'SEALED_CHAMPIONSHIP_2024_FINALS', 'SEALED_CHAMPIONSHIP_2024_ZENKAI', 'SEALED_CHAMPIONSHIP_PACS_2026_V2', 'SEALED_CHAMPIONSHIP_2026_FINALS', 'SEALED_CHAMPIONSHIP_2026_EM'
   ],
   'MASTERS_SEALED_CHAMPIONSHIP_2018': ['SEALED_CHAMPIONSHIP_2018'], 
   'MASTERS_SEALED_CHAMPIONSHIP_2019': ['SEALED_CHAMPIONSHIP_2019'],
@@ -4187,6 +4318,10 @@ const PACK_ARRAYS: Record<string, string[]> = {
   'MASTERS_SEALED_CHAMPIONSHIP_2024_FINALS': ['SEALED_CHAMPIONSHIP_2024_FINALS'],
   'MASTERS_SEALED_CHAMPIONSHIP_2024_ZENKAI': ['SEALED_CHAMPIONSHIP_2024_ZENKAI'],
   'MASTERS_SEALED_CHAMPIONSHIP_PACS_2026_V2': ['SEALED_CHAMPIONSHIP_PACS_2026_V2'],
+  'MASTERS_SEALED_CHAMPIONSHIP_2026_FINALS': ['SEALED_CHAMPIONSHIP_2026_FINALS'],
+  'MASTERS_SEALED_CHAMPIONSHIP_2026_EM': ['SEALED_CHAMPIONSHIP_2026_EM'],
+  'MASTERS_SEALED_JP_FOLDER': ['SEALED_JUDGE_PACK_2026_W2'],
+  'MASTERS_SEALED_JUDGE_PACK_2026_W2': ['SEALED_JUDGE_PACK_2026_W2'],
 
   'SLEEVES_MASTERS_FOLDER': ['COL11', 'SL_CELEBRATIONS_2019'],
   'COL11': ['SL-M01', 'SL-OR2019', 'SL-MM-01'],
@@ -4327,9 +4462,12 @@ const PACK_ARRAYS: Record<string, string[]> = {
   'MASTERS_CHAMPIONSHIP_2026_PRIZES': [
     'BT22-116_PR', 'BT27-139_PR', 'EX24-01_PR02',
     'BT26-049_CH26_W2_T16', 'BT28-078_CH26_GLD2',
-    'BT26-031_PR02', 'BT29-149_PR', 'BT31-001_PR02',
+    'BT26-031_PR02', 'BT29-149_PR', 'BT31-001_PR02', 'BT31-001_CH26_2ND', 'BT31-001_CH26_3RD',
   ],
   'MASTERS_CHAMPIONSHIP_PACS_2026_V2': CHAMPIONSHIP_PACS_2026_V2,
+  'MASTERS_CHAMPIONSHIP_2026_FINALS': CHAMPIONSHIP_2026_FINALS_PACK,
+  'MASTERS_CHAMPIONSHIP_2026_EM': CHAMPIONSHIP_2026_FINALS_EM_PACK,
+  'MASTERS_WORLD_CHAMPIONSHIP_2026': WORLD_CHAMPIONSHIP_2026_TROPHY,
   'MASTERS_GIFT_COLLECTION_2022': ['BT10-088_GC22', 'BT14-029_PR02', 'BT15-119_SPR02'],
   'MASTERS_RELEASE_TOURNAMENT_WINNERS': [
     'BT1-010_PR', 'BT1-045_PR', 'BT1-069_PR', 'BT1-100_PR',
@@ -4371,7 +4509,7 @@ const PACK_ARRAYS: Record<string, string[]> = {
   JEP01: FUSION_JUDGE_EVENT_PACK_01, JEP02: FUSION_JUDGE_EVENT_PACK_02, JEP03: FUSION_JUDGE_EVENT_PACK_03, JEP04: FUSION_JUDGE_EVENT_PACK_04, JEP05: FUSION_JUDGE_EVENT_PACK_05,
   EP01: EVENT_PACK_01, EP02: EVENT_PACK_02, EP03: EVENT_PACK_03, EP04: EVENT_PACK_04, EP05: EVENT_PACK_05, EP06: EVENT_PACK_06, EP07: EVENT_PACK_07, EP08: EVENT_PACK_08, EP09: EVENT_PACK_09, EP10: EVENT_PACK_10, EP11: EVENT_PACK_11, EP12: EVENT_PACK_12, EP13: EVENT_PACK_13, EP14: EVENT_PACK_14, EP15: EVENT_PACK_15, EP16: EVENT_PACK_16, EP17: EVENT_PACK_17, EP18: EVENT_PACK_18, EP19: EVENT_PACK_19,
   PB_FOLDER: [...POWER_BOOSTER_01, ...POWER_BOOSTER_02, ...POWER_BOOSTER_03], PB01: POWER_BOOSTER_01, PB02: POWER_BOOSTER_02, PB03: POWER_BOOSTER_03,
-  JP01: JUDGE_PACK_01, JP02: JUDGE_PACK_02, JP03: JUDGE_PACK_03, JP04_FOLDER: JUDGE_PACK_04, JP04: JUDGE_PACK_04, JP04_LVL2: JUDGE_PACK_04_L2, JP05_FOLDER: JUDGE_PACK_05, JP05: JUDGE_PACK_05, JP05_LVL2: JUDGE_PACK_05_L2, JP06: JUDGE_PACK_06, JP07: JUDGE_PACK_07, JP08: JUDGE_PACK_08, JP09: JUDGE_PACK_09, JP10: JUDGE_PACK_10, JP11: JUDGE_PACK_11, JP12: JUDGE_PACK_12, JP13: JUDGE_PACK_13, JP14: JUDGE_PACK_14, JP15: JUDGE_PACK_15, JP16: JUDGE_PACK_16, JP17: JUDGE_PACK_17, JP18: JUDGE_PACK_18,
+  JP01: JUDGE_PACK_01, JP02: JUDGE_PACK_02, JP03: JUDGE_PACK_03, JP04_FOLDER: JUDGE_PACK_04, JP04: JUDGE_PACK_04, JP04_LVL2: JUDGE_PACK_04_L2, JP05_FOLDER: JUDGE_PACK_05, JP05: JUDGE_PACK_05, JP05_LVL2: JUDGE_PACK_05_L2, JP06: JUDGE_PACK_06, JP07: JUDGE_PACK_07, JP08: JUDGE_PACK_08, JP09: JUDGE_PACK_09, JP10: JUDGE_PACK_10, JP11: JUDGE_PACK_11, JP12: JUDGE_PACK_12, JP13: JUDGE_PACK_13, JP14: JUDGE_PACK_14, JP15: JUDGE_PACK_15, JP16: JUDGE_PACK_16, JP17: JUDGE_PACK_17, JP18: JUDGE_PACK_18, JP19: JUDGE_PACK_19,
   TP01: [...TOURNAMENT_PACK_01_NORMAL, ...TOURNAMENT_PACK_01_WINNER],
   TP02: [...TOURNAMENT_PACK_02_NORMAL, ...TOURNAMENT_PACK_02_WINNER],
   TP03: [...TOURNAMENT_PACK_03_NORMAL, ...TOURNAMENT_PACK_03_WINNER],
@@ -4573,6 +4711,7 @@ const ALL_JUDGE_PACK_IDS = new Set<string>([
   ...JUDGE_PACK_01, ...JUDGE_PACK_02, ...JUDGE_PACK_03, ...JUDGE_PACK_04, ...JUDGE_PACK_05,
   ...JUDGE_PACK_06, ...JUDGE_PACK_07, ...JUDGE_PACK_08, ...JUDGE_PACK_09, ...JUDGE_PACK_10,
   ...JUDGE_PACK_11, ...JUDGE_PACK_12, ...JUDGE_PACK_13, ...JUDGE_PACK_14, ...JUDGE_PACK_15,
+  ...JUDGE_PACK_16, ...JUDGE_PACK_17, ...JUDGE_PACK_18, ...JUDGE_PACK_19,
 ]);
 
 const SERIAL_CARD_IDS = new Set<string>([
