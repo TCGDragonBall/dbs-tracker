@@ -647,7 +647,29 @@ const SET_BG: Record<string, string> = {
   'BOX-ACS02': 'https://dragonball.center/files/module_dbc/objetos/59/21tt146524.jpg',
   'BOX-AS2025': 'https://dragonball.center/files/module_dbc/objetos/64/x4sa154655.jpg',
   'BOX-AS2026': 'https://dragonball.center/files/module_dbc/objetos/57/uemj172501.jpg',
-  'LOADER-AS2026': 'https://dragonball.center/files/module_dbc/objetos/101/bgez172503.jpg'
+  'LOADER-AS2026': 'https://dragonball.center/files/module_dbc/objetos/101/bgez172503.jpg',
+  // Masters — Accessories Block 2 Playmats Folders
+  'PM_MASTERS_SPECIAL_FOLDER': 'https://dragonball.center/files/module_dbc/objetos/131/p0bb153437.png',
+  'PM_MASTERS_CONV2019_FOLDER': 'https://dragonball.center/files/module_dbc/objetos/83/ks3e117035.png',
+  'PM_MASTERS_CH_2019_2021_FOLDER': 'https://dragonball.center/files/module_dbc/objetos/94/45di116590.jpg',
+  'PM_MASTERS_CH_2022_2025_FOLDER': 'https://dragonball.center/files/module_dbc/objetos/140/7o3j166651.jpg',
+  'PM_CELEBRATIONS_2019': 'https://dragonball.center/files/module_dbc/objetos/83/ks3e117035.png',
+  'ORIGINS_2019': 'https://dragonball.center/files/module_dbc/objetos/2/jei0116301.png',
+  'ANIME_EXPO_2019': 'https://dragonball.center/files/module_dbc/objetos/128/eifa116371.png',
+  'OTAKON_2019': 'https://dragonball.center/files/module_dbc/objetos/74/oesq116392.jpg',
+  'PM_CHAMPIONSHIP_2020': 'https://dragonball.center/files/module_dbc/objetos/146/rv8s117320.jpg',
+  'PM_CHAMPIONSHIP_2021': 'https://dragonball.center/files/module_dbc/objetos/128/55vv116510.jpg',
+  'PM_WORLD_CHAMPIONSHIP_2021': 'https://dragonball.center/files/module_dbc/objetos/94/45di116590.jpg',
+  'PM_CHAMPIONSHIP_2022_REGIONALS': 'https://dragonball.center/files/module_dbc/objetos/89/gcqv117169.jpg',
+  'PM_CHAMPIONSHIP_2022_FINALS': 'https://dragonball.center/files/module_dbc/objetos/76/wv10123095.jpg',
+  'PM_WORLD_CHAMPIONSHIP_2022': 'https://dragonball.center/files/module_dbc/objetos/35/cgsf126047.jpg',
+  'PM_CHAMPIONSHIP_2023_REGIONALS': 'https://dragonball.center/files/module_dbc/objetos/105/edhv129161.jpg',
+  'PM_CHAMPIONSHIP_2023_FINALS': 'https://dragonball.center/files/module_dbc/objetos/91/vgoq139313.jpg',
+  'PM_WORLD_CHAMPIONSHIP_2023': 'https://dragonball.center/files/module_dbc/objetos/115/k69b139312.png',
+  'PM_CHAMPIONSHIP_2024_REGIONALS': 'https://dragonball.center/files/module_dbc/objetos/72/wxbd141919.jpg',
+  'PM_WORLD_CHAMPIONSHIP_2024': 'https://dragonball.center/files/module_dbc/objetos/112/vtn2153973.jpg',
+  'PM_CHAMPIONSHIP_2025_REGIONALS': 'https://dragonball.center/files/module_dbc/objetos/120/cbas158207.jpg',
+  'PM_WORLD_CHAMPIONSHIP_2025': 'https://dragonball.center/files/module_dbc/objetos/140/7o3j166651.jpg'
 };
 
 const SET_BG_POS: Record<string, string> = {
@@ -1332,33 +1354,54 @@ const expansionGroups: ExpansionGroup[] = [
       { 
         id: 'PLAYMATS_MASTERS_FOLDER', 
         label: 'Tapetes', 
-        sub: 'Accessories', 
+        sub: 'Accesorios', 
         locked: false,
         subItems: [
-
-          { id: 'PM_CELEBRATIONS_2019', label: 'Celebrations 2019', sub: 'Eventos' },
-          { id: 'PM_CHAMPIONSHIP_2019', label: 'Championship 2019', sub: 'Eventos' },
-          { id: 'PM_CHAMPIONSHIP_2020', label: 'Championship 2020', sub: 'Eventos' },
-          { id: 'PM_ONLINE_CHAMPIONS_CUP_2021', label: 'Online Champions Cup 2021', sub: 'Eventos' },
-          { id: 'PM_CHAMPIONSHIP_2021', label: 'Championship 2021', sub: 'Eventos' },
-          { id: 'PM_WORLD_CHAMPIONSHIP_2021', label: '2021 World Championship', sub: 'Eventos' },
-          { id: 'PM_DBSCG_FEST', label: 'DBSCG Fest', sub: 'Eventos' },
-          { id: 'PM_CHAMPIONSHIP_2022_REGIONALS', label: 'Championship 2022 Regionals', sub: 'Eventos' },
-          { id: 'PM_CHAMPIONSHIP_2022_FINALS', label: 'Championship 2022 Finals', sub: 'Eventos' },
-          { id: 'PM_WORLD_CHAMPIONSHIP_2022', label: '2022 World Championship', sub: 'Eventos' },
-          { id: 'PM_CHAMPIONSHIP_2023_REGIONALS', label: 'Championship 2023 Regionals', sub: 'Eventos' },
-          { id: 'PM_CHAMPIONSHIP_2023_FINALS', label: 'Championship 2023 Finals', sub: 'Eventos' },
-          { id: 'PM_WORLD_CHAMPIONSHIP_2023', label: '2023 World Championship', sub: 'Eventos' },
-          { id: 'PM_CHAMPIONSHIP_2024_REGIONALS', label: 'Championship 2024 Regionals', sub: 'Eventos' },
-          { id: 'PM_WORLD_CHAMPIONSHIP_2024', label: '2024 World Championship', sub: 'Eventos' },
-          { id: 'PM_CHAMPIONSHIP_2025_REGIONALS', label: 'Championship 2025 Regionals', sub: 'Eventos' },
-          { id: 'PM_WORLD_CHAMPIONSHIP_2025', label: '2025 World Championship', sub: 'Eventos' },
-          { id: 'PM_PREMIER_TO_2020', label: 'Premier TO Online Event 2020', sub: 'Eventos' },
-          { id: 'PM_PRE_RELEASE_UWS2', label: 'UWS2 Pre Release Tournament', sub: 'Eventos' },
-          { id: 'ANIMENEXT_2019', label: 'AnimeNEXT 2019', sub: 'Eventos' },
-          { id: 'ORIGINS_2019', label: 'Origins 2019', sub: 'Eventos' },
-          { id: 'ANIME_EXPO_2019', label: 'Anime Expo 2019', sub: 'Eventos' },
-          { id: 'OTAKON_2019', label: 'Otakon 2019', sub: 'Eventos' }
+          {
+            id: 'PM_MASTERS_SPECIAL_FOLDER',
+            label: 'Oficiales & Especiales',
+            sub: '2019–2025'
+          },
+          {
+            id: 'PM_MASTERS_CONV2019_FOLDER',
+            label: 'Convenciones & Celebrations 2019',
+            sub: '2019',
+            subItems: [
+              { id: 'ANIMENEXT_2019', label: 'AnimeNEXT 2019', sub: '2019' },
+              { id: 'ORIGINS_2019', label: 'Origins Game Fair 2019', sub: '2019' },
+              { id: 'ANIME_EXPO_2019', label: 'Anime Expo 2019', sub: '2019' },
+              { id: 'OTAKON_2019', label: 'Otakon 2019', sub: '2019' },
+              { id: 'PM_CELEBRATIONS_2019', label: 'Celebrations 2019', sub: '2019' }
+            ]
+          },
+          {
+            id: 'PM_MASTERS_CH_2019_2021_FOLDER',
+            label: 'Championship & Worlds 2019–2021',
+            sub: '2019–2021',
+            subItems: [
+              { id: 'PM_CHAMPIONSHIP_2019', label: 'Championship 2019 & Finals', sub: '2019' },
+              { id: 'PM_CHAMPIONSHIP_2020', label: 'Championship 2020', sub: '2020' },
+              { id: 'PM_CHAMPIONSHIP_2021', label: 'Championship 2021', sub: '2021' },
+              { id: 'PM_WORLD_CHAMPIONSHIP_2021', label: 'World Championship 2021', sub: '2021' }
+            ]
+          },
+          {
+            id: 'PM_MASTERS_CH_2022_2025_FOLDER',
+            label: 'Championship & Worlds 2022–2025',
+            sub: '2022–2025',
+            subItems: [
+              { id: 'PM_CHAMPIONSHIP_2022_REGIONALS', label: 'Championship 2022 Regionals', sub: '2022' },
+              { id: 'PM_CHAMPIONSHIP_2022_FINALS', label: 'Championship 2022 Finals', sub: '2022' },
+              { id: 'PM_WORLD_CHAMPIONSHIP_2022', label: 'World Championship 2022', sub: '2022' },
+              { id: 'PM_CHAMPIONSHIP_2023_REGIONALS', label: 'Championship 2023 Regionals', sub: '2023' },
+              { id: 'PM_CHAMPIONSHIP_2023_FINALS', label: 'Championship 2023 Finals', sub: '2023' },
+              { id: 'PM_WORLD_CHAMPIONSHIP_2023', label: 'World Championship 2023', sub: '2023' },
+              { id: 'PM_CHAMPIONSHIP_2024_REGIONALS', label: 'Championship 2024 Regionals', sub: '2024' },
+              { id: 'PM_WORLD_CHAMPIONSHIP_2024', label: 'World Championship 2024', sub: '2024' },
+              { id: 'PM_CHAMPIONSHIP_2025_REGIONALS', label: 'Championship 2025 Regionals', sub: '2025' },
+              { id: 'PM_WORLD_CHAMPIONSHIP_2025', label: 'World Championship 2025', sub: '2025' }
+            ]
+          }
         ]
       },
 
@@ -2668,6 +2711,29 @@ const SET_METADATA: Record<string, { sourceProduct: string; releaseDate?: string
   'BOX-AS2025': { sourceProduct: '1st Anniversary Set (2025)', description: 'Storage Box con acabado Foil-Stamped incluida en el 1st Anniversary Set.' },
   'BOX-AS2026': { sourceProduct: '2nd Anniversary Set (2026)', description: 'Storage Box especial incluida en el 2nd Anniversary Set.' },
   'LOADER-AS2026': { sourceProduct: '2nd Anniversary Set (2026)', description: 'Set de 5 Card Loaders rígidos especiales incluidos en el 2nd Anniversary Set.' },
+  // Masters — Accessories Block 2 Playmats & Folders
+  'PM_MASTERS_SPECIAL_FOLDER': { sourceProduct: 'Masters — Tapetes Oficiales & Especiales (2019–2025)' },
+  'PM_MASTERS_CONV2019_FOLDER': { sourceProduct: 'Masters — Convenciones & Celebrations 2019' },
+  'PM_MASTERS_CH_2019_2021_FOLDER': { sourceProduct: 'Masters — Championship & Worlds (2019–2021)' },
+  'PM_MASTERS_CH_2022_2025_FOLDER': { sourceProduct: 'Masters — Championship & Worlds (2022–2025)' },
+  'PM-STORE-CEL19': { sourceProduct: 'Store Celebrations (2019)', description: 'Tapete oficial promocional entregado en los eventos Store Celebrations 2019.' },
+  'PM-40TH-ANNIV': { sourceProduct: 'Official Playmat 40th Anniversary ver. (2025)', description: 'Tapete oficial conmemorativo del 40º Aniversario de Dragon Ball.' },
+  'PM-OT2019-16': { sourceProduct: 'Otakon 2019 — Single Tournament (1st Place)' },
+  'PM-OT2019-17': { sourceProduct: 'Otakon 2019 — Single Tournament (2nd Place)' },
+  'PM-OT2019-18': { sourceProduct: 'Otakon 2019 — Single Tournament (3rd Place)' },
+  'PM-OT2019-19': { sourceProduct: 'Otakon 2019 — Single Tournament (Top 16)' },
+  'PM-OT2019-20': { sourceProduct: 'Otakon 2019 — Single Tournament (Participation)' },
+  'PM-CM19-10': { sourceProduct: 'Championship 2019 Regionals — July (Top 50%)' },
+  'PM-CM19-11': { sourceProduct: 'Championship 2019 Regionals — September (Top 50%)' },
+  'PM-CM19-12': { sourceProduct: 'Championship 2019 Finals — Judge Pack Vol.7 (Level 1)' },
+  'PM-CM19-13': { sourceProduct: 'Championship 2019 Finals — Judge Pack Vol.7 (Level 2)' },
+  'PM-CEL19-18': { sourceProduct: 'Celebrations 2019 — Charlotte (Limited 60)' },
+  'PM-CEL19-19': { sourceProduct: 'Celebrations 2019 — Chicago (Limited 60)' },
+  'PM-CEL19-20': { sourceProduct: 'Celebrations 2019 — Orlando (Limited 60)' },
+  'PM-CEL19-21': { sourceProduct: 'Celebrations 2019 — San Diego (Limited 60)' },
+  'PM-CEL19-22': { sourceProduct: 'Celebrations 2019 — Judge Level 1' },
+  'PM-CEL19-23': { sourceProduct: 'Celebrations 2019 — Judge Level 2' },
+  'PM-CM23-10': { sourceProduct: 'Championship 2023 Final Championship (Participation non-NA ver.)' },
   // Card Specific Metadata
   'FB03-011_BCGF': { 
     sourceProduct: 'Bandai Card Games Fest 24', 
@@ -4437,10 +4503,45 @@ const PACK_ARRAYS: Record<string, string[]> = {
   'CASE_UNIVERSAL_ONSLAUGHT': ['CASE-UO-01'],
   'SEPARATORS_MASTERS_FOLDER': ['SEP_CELEBRATIONS_2019'],
   'SEP_CELEBRATIONS_2019': ['SEP-CEL19-01', 'SEP-CEL19-02', 'SEP-CEL19-03', 'SEP-CEL19-04', 'SEP-CEL19-05'],
-  'PM_CELEBRATIONS_2019': ['PM-CEL19-01', 'PM-CEL19-02', 'PM-CEL19-03', 'PM-CEL19-04', 'PM-CEL19-05', 'PM-CEL19-06', 'PM-CEL19-07', 'PM-CEL19-08', 'PM-CEL19-09', 'PM-CEL19-10', 'PM-CEL19-11', 'PM-CEL19-12', 'PM-CEL19-13', 'PM-CEL19-14', 'PM-CEL19-15', 'PM-CEL19-16', 'PM-CEL19-17'],
+  'PM_CELEBRATIONS_2019': ['PM-CEL19-01', 'PM-CEL19-02', 'PM-CEL19-03', 'PM-CEL19-04', 'PM-CEL19-05', 'PM-CEL19-06', 'PM-CEL19-07', 'PM-CEL19-08', 'PM-CEL19-09', 'PM-CEL19-10', 'PM-CEL19-11', 'PM-CEL19-12', 'PM-CEL19-13', 'PM-CEL19-14', 'PM-CEL19-15', 'PM-CEL19-16', 'PM-CEL19-17', 'PM-CEL19-18', 'PM-CEL19-19', 'PM-CEL19-20', 'PM-CEL19-21', 'PM-CEL19-22', 'PM-CEL19-23'],
   'SL_CELEBRATIONS_2019': ['SL-CEL19-01'],
-  'PLAYMATS_MASTERS_FOLDER': ['PM_CELEBRATIONS_2019', 'PM_CHAMPIONSHIP_2019', 'ANIMENEXT_2019', 'ORIGINS_2019', 'ANIME_EXPO_2019', 'OTAKON_2019', 'PM_PRE_RELEASE_UWS2', 'PM_PREMIER_TO_2020', 'PM_CHAMPIONSHIP_2020', 'PM_ONLINE_CHAMPIONS_CUP_2021', 'PM_CHAMPIONSHIP_2021', 'PM_WORLD_CHAMPIONSHIP_2021', 'PM_DBSCG_FEST', 'PM_CHAMPIONSHIP_2022_REGIONALS', 'PM_CHAMPIONSHIP_2022_FINALS', 'PM_WORLD_CHAMPIONSHIP_2022', 'PM_CHAMPIONSHIP_2023_REGIONALS', 'PM_CHAMPIONSHIP_2023_FINALS', 'PM_WORLD_CHAMPIONSHIP_2023', 'PM_CHAMPIONSHIP_2024_REGIONALS', 'PM_WORLD_CHAMPIONSHIP_2024', 'PM_CHAMPIONSHIP_2025_REGIONALS', 'PM_WORLD_CHAMPIONSHIP_2025'],
-  'PM_CHAMPIONSHIP_2019': ['PM-CM19-01', 'PM-CM19-02', 'PM-CM19-03', 'PM-CM19-04', 'PM-CM19-05', 'PM-CM19-06', 'PM-CM19-07', 'PM-CM19-08', 'PM-CM19-09'],
+  'PM_MASTERS_SPECIAL_FOLDER': ['PM-STORE-CEL19', 'PM-UWS2-01', 'PM-PTO20-01', 'PM-PTO20-02', 'PM-OCC21-01', 'PM-FEST-01', 'PM-40TH-ANNIV'],
+  'PM_MASTERS_CONV2019_FOLDER': [
+    'PM-AN2019-01', 'PM-AN2019-02', 'PM-AN2019-03', 'PM-AN2019-04', 'PM-AN2019-05',
+    'PM-OR2019-01', 'PM-OR2019-02', 'PM-OR2019-03', 'PM-OR2019-04', 'PM-OR2019-05', 'PM-OR2019-06', 'PM-OR2019-07', 'PM-OR2019-08', 'PM-OR2019-09', 'PM-OR2019-10', 'PM-OR2019-11', 'PM-OR2019-12', 'PM-OR2019-13', 'PM-OR2019-14', 'PM-OR2019-15', 'PM-OR2019-16', 'PM-OR2019-17', 'PM-OR2019-18', 'PM-OR2019-19', 'PM-OR2019-20', 'PM-OR2019-21', 'PM-OR2019-22',
+    'PM-AX2019-01', 'PM-AX2019-02',
+    'PM-OT2019-01', 'PM-OT2019-02', 'PM-OT2019-03', 'PM-OT2019-04', 'PM-OT2019-05', 'PM-OT2019-06', 'PM-OT2019-07', 'PM-OT2019-08', 'PM-OT2019-09', 'PM-OT2019-10', 'PM-OT2019-11', 'PM-OT2019-12', 'PM-OT2019-13', 'PM-OT2019-14', 'PM-OT2019-15', 'PM-OT2019-16', 'PM-OT2019-17', 'PM-OT2019-18', 'PM-OT2019-19', 'PM-OT2019-20',
+    'PM-CEL19-01', 'PM-CEL19-02', 'PM-CEL19-03', 'PM-CEL19-04', 'PM-CEL19-05', 'PM-CEL19-06', 'PM-CEL19-07', 'PM-CEL19-08', 'PM-CEL19-09', 'PM-CEL19-10', 'PM-CEL19-11', 'PM-CEL19-12', 'PM-CEL19-13', 'PM-CEL19-14', 'PM-CEL19-15', 'PM-CEL19-16', 'PM-CEL19-17', 'PM-CEL19-18', 'PM-CEL19-19', 'PM-CEL19-20', 'PM-CEL19-21', 'PM-CEL19-22', 'PM-CEL19-23'
+  ],
+  'PM_MASTERS_CH_2019_2021_FOLDER': [
+    'PM-CM19-01', 'PM-CM19-02', 'PM-CM19-10', 'PM-CM19-03', 'PM-CM19-04', 'PM-CM19-11', 'PM-CM19-05', 'PM-CM19-06', 'PM-CM19-07', 'PM-CM19-08', 'PM-CM19-09', 'PM-CM19-12', 'PM-CM19-13',
+    'PM-CM20-01', 'PM-CM20-02', 'PM-CM20-03', 'PM-CM20-04', 'PM-CM20-05',
+    'PM-CM21-01', 'PM-CM21-02', 'PM-CM21-03', 'PM-CM21-04', 'PM-CM21-05', 'PM-CM21-06', 'PM-CM21-07', 'PM-CM21-08', 'PM-CM21-09',
+    'PM-WC21-01'
+  ],
+  'PM_MASTERS_CH_2022_2025_FOLDER': [
+    'PM-CM22-01', 'PM-CM22-02', 'PM-CM22-03', 'PM-CM22-04', 'PM-CM22-05', 'PM-CM22-06', 'PM-CM22-07', 'PM-CM22-08', 'PM-WC22-01',
+    'PM-CM23-01', 'PM-CM23-02', 'PM-CM23-03', 'PM-CM23-04', 'PM-CM23-05', 'PM-CM23-06', 'PM-CM23-07', 'PM-CM23-08', 'PM-CM23-10', 'PM-CM23-09', 'PM-WC23-01',
+    'PM-CM24-01', 'PM-WC24-01',
+    'PM-CM25-01', 'PM-CM25-02', 'PM-WC25-01'
+  ],
+  'PLAYMATS_MASTERS_FOLDER': [
+    'PM-STORE-CEL19', 'PM-UWS2-01', 'PM-PTO20-01', 'PM-PTO20-02', 'PM-OCC21-01', 'PM-FEST-01', 'PM-40TH-ANNIV',
+    'PM-AN2019-01', 'PM-AN2019-02', 'PM-AN2019-03', 'PM-AN2019-04', 'PM-AN2019-05',
+    'PM-OR2019-01', 'PM-OR2019-02', 'PM-OR2019-03', 'PM-OR2019-04', 'PM-OR2019-05', 'PM-OR2019-06', 'PM-OR2019-07', 'PM-OR2019-08', 'PM-OR2019-09', 'PM-OR2019-10', 'PM-OR2019-11', 'PM-OR2019-12', 'PM-OR2019-13', 'PM-OR2019-14', 'PM-OR2019-15', 'PM-OR2019-16', 'PM-OR2019-17', 'PM-OR2019-18', 'PM-OR2019-19', 'PM-OR2019-20', 'PM-OR2019-21', 'PM-OR2019-22',
+    'PM-AX2019-01', 'PM-AX2019-02',
+    'PM-OT2019-01', 'PM-OT2019-02', 'PM-OT2019-03', 'PM-OT2019-04', 'PM-OT2019-05', 'PM-OT2019-06', 'PM-OT2019-07', 'PM-OT2019-08', 'PM-OT2019-09', 'PM-OT2019-10', 'PM-OT2019-11', 'PM-OT2019-12', 'PM-OT2019-13', 'PM-OT2019-14', 'PM-OT2019-15', 'PM-OT2019-16', 'PM-OT2019-17', 'PM-OT2019-18', 'PM-OT2019-19', 'PM-OT2019-20',
+    'PM-CEL19-01', 'PM-CEL19-02', 'PM-CEL19-03', 'PM-CEL19-04', 'PM-CEL19-05', 'PM-CEL19-06', 'PM-CEL19-07', 'PM-CEL19-08', 'PM-CEL19-09', 'PM-CEL19-10', 'PM-CEL19-11', 'PM-CEL19-12', 'PM-CEL19-13', 'PM-CEL19-14', 'PM-CEL19-15', 'PM-CEL19-16', 'PM-CEL19-17', 'PM-CEL19-18', 'PM-CEL19-19', 'PM-CEL19-20', 'PM-CEL19-21', 'PM-CEL19-22', 'PM-CEL19-23',
+    'PM-CM19-01', 'PM-CM19-02', 'PM-CM19-10', 'PM-CM19-03', 'PM-CM19-04', 'PM-CM19-11', 'PM-CM19-05', 'PM-CM19-06', 'PM-CM19-07', 'PM-CM19-08', 'PM-CM19-09', 'PM-CM19-12', 'PM-CM19-13',
+    'PM-CM20-01', 'PM-CM20-02', 'PM-CM20-03', 'PM-CM20-04', 'PM-CM20-05',
+    'PM-CM21-01', 'PM-CM21-02', 'PM-CM21-03', 'PM-CM21-04', 'PM-CM21-05', 'PM-CM21-06', 'PM-CM21-07', 'PM-CM21-08', 'PM-CM21-09',
+    'PM-WC21-01',
+    'PM-CM22-01', 'PM-CM22-02', 'PM-CM22-03', 'PM-CM22-04', 'PM-CM22-05', 'PM-CM22-06', 'PM-CM22-07', 'PM-CM22-08', 'PM-WC22-01',
+    'PM-CM23-01', 'PM-CM23-02', 'PM-CM23-03', 'PM-CM23-04', 'PM-CM23-05', 'PM-CM23-06', 'PM-CM23-07', 'PM-CM23-08', 'PM-CM23-10', 'PM-CM23-09', 'PM-WC23-01',
+    'PM-CM24-01', 'PM-WC24-01',
+    'PM-CM25-01', 'PM-CM25-02', 'PM-WC25-01'
+  ],
+  'PM_CHAMPIONSHIP_2019': ['PM-CM19-01', 'PM-CM19-02', 'PM-CM19-10', 'PM-CM19-03', 'PM-CM19-04', 'PM-CM19-11', 'PM-CM19-05', 'PM-CM19-06', 'PM-CM19-07', 'PM-CM19-08', 'PM-CM19-09', 'PM-CM19-12', 'PM-CM19-13'],
   'PM_PRE_RELEASE_UWS2': ['PM-UWS2-01'],
   'PM_PREMIER_TO_2020': ['PM-PTO20-01', 'PM-PTO20-02'],
   'PM_CHAMPIONSHIP_2020': ['PM-CM20-01', 'PM-CM20-02', 'PM-CM20-03', 'PM-CM20-04', 'PM-CM20-05'],
@@ -4452,13 +4553,13 @@ const PACK_ARRAYS: Record<string, string[]> = {
   'PM_CHAMPIONSHIP_2022_FINALS': ['PM-CM22-03', 'PM-CM22-04', 'PM-CM22-05', 'PM-CM22-06', 'PM-CM22-07', 'PM-CM22-08'],
   'PM_WORLD_CHAMPIONSHIP_2022': ['PM-WC22-01'],
   'PM_CHAMPIONSHIP_2023_REGIONALS': ['PM-CM23-01', 'PM-CM23-02', 'PM-CM23-03'],
-  'PM_CHAMPIONSHIP_2023_FINALS': ['PM-CM23-04', 'PM-CM23-05', 'PM-CM23-06', 'PM-CM23-07', 'PM-CM23-08', 'PM-CM23-09'],
+  'PM_CHAMPIONSHIP_2023_FINALS': ['PM-CM23-04', 'PM-CM23-05', 'PM-CM23-06', 'PM-CM23-07', 'PM-CM23-08', 'PM-CM23-10', 'PM-CM23-09'],
   'PM_WORLD_CHAMPIONSHIP_2023': ['PM-WC23-01'],
   'PM_CHAMPIONSHIP_2024_REGIONALS': ['PM-CM24-01'],
   'PM_WORLD_CHAMPIONSHIP_2024': ['PM-WC24-01'],
   'PM_CHAMPIONSHIP_2025_REGIONALS': ['PM-CM25-01', 'PM-CM25-02'],
   'PM_WORLD_CHAMPIONSHIP_2025': ['PM-WC25-01'],
-  'OTAKON_2019': ['PM-OT2019-01', 'PM-OT2019-02', 'PM-OT2019-03', 'PM-OT2019-04', 'PM-OT2019-05', 'PM-OT2019-06', 'PM-OT2019-07', 'PM-OT2019-08', 'PM-OT2019-09', 'PM-OT2019-10', 'PM-OT2019-11', 'PM-OT2019-12', 'PM-OT2019-13', 'PM-OT2019-14', 'PM-OT2019-15'],
+  'OTAKON_2019': ['PM-OT2019-01', 'PM-OT2019-02', 'PM-OT2019-03', 'PM-OT2019-04', 'PM-OT2019-05', 'PM-OT2019-06', 'PM-OT2019-07', 'PM-OT2019-08', 'PM-OT2019-09', 'PM-OT2019-10', 'PM-OT2019-11', 'PM-OT2019-12', 'PM-OT2019-13', 'PM-OT2019-14', 'PM-OT2019-15', 'PM-OT2019-16', 'PM-OT2019-17', 'PM-OT2019-18', 'PM-OT2019-19', 'PM-OT2019-20'],
   'ANIME_EXPO_2019': ['PM-AX2019-01', 'PM-AX2019-02'],
   'ANIMENEXT_2019': ['PM-AN2019-01', 'PM-AN2019-02', 'PM-AN2019-03', 'PM-AN2019-04', 'PM-AN2019-05'],
   'ORIGINS_2019': ['PM-OR2019-01', 'PM-OR2019-02', 'PM-OR2019-03', 'PM-OR2019-04', 'PM-OR2019-05', 'PM-OR2019-06', 'PM-OR2019-07', 'PM-OR2019-08', 'PM-OR2019-09', 'PM-OR2019-10', 'PM-OR2019-11', 'PM-OR2019-12', 'PM-OR2019-13', 'PM-OR2019-14', 'PM-OR2019-15', 'PM-OR2019-16', 'PM-OR2019-17', 'PM-OR2019-18', 'PM-OR2019-19', 'PM-OR2019-20', 'PM-OR2019-21', 'PM-OR2019-22'],
@@ -4476,7 +4577,7 @@ const PACK_ARRAYS: Record<string, string[]> = {
   'MASTERS_PB02': POWER_BOOSTER_02, 
   'MASTERS_PB03': [...POWER_BOOSTER_03],
   'MASTERS_CHAMPIONSHIP_2018': ['P-063', 'P-064', 'P-065', 'P-066', 'P-067'], 
-  'MASTERS_CHAMPIONSHIP_2019': ['P-036_CM19', 'P-078_CM19', 'P-091_GS', 'P-092_GS', 'P-138', 'P-139', 'P-140', 'P-141', 'P-142', 'BT7-025_CM19_1ST', 'BT7-025_CM19_METAL', 'P-092_CM19_2ND', 'P-092_CM19_METAL', 'EX3-07_CM19_3RD', 'EX3-07_CM19_METAL', 'BT7-026_CM19_METAL', 'PM-CM19-01', 'PM-CM19-02', 'PM-CM19-03', 'PM-CM19-04', 'PM-CM19-05', 'PM-CM19-06', 'PM-CM19-07', 'PM-CM19-08', 'PM-CM19-09'],
+  'MASTERS_CHAMPIONSHIP_2019': ['P-036_CM19', 'P-078_CM19', 'P-091_GS', 'P-092_GS', 'P-138', 'P-139', 'P-140', 'P-141', 'P-142', 'BT7-025_CM19_1ST', 'BT7-025_CM19_METAL', 'P-092_CM19_2ND', 'P-092_CM19_METAL', 'EX3-07_CM19_3RD', 'EX3-07_CM19_METAL', 'BT7-026_CM19_METAL', 'PM-CM19-01', 'PM-CM19-02', 'PM-CM19-03', 'PM-CM19-04', 'PM-CM19-05', 'PM-CM19-06', 'PM-CM19-07', 'PM-CM19-08', 'PM-CM19-09', 'PM-CM19-10', 'PM-CM19-11', 'PM-CM19-12', 'PM-CM19-13'],
   'MASTERS_EU_INVITATION_2019': ['BT8-066_EU19_METAL', 'BT8-067_EU19_METAL'],
   'MASTERS_CHAMPIONSHIP_25': ['UB25-5'], // Placeholder / mapped properly
   'MASTERS_CHAMPIONSHIP_2020_V1': ['P-201', 'P-202', 'P-203', 'P-204', 'P-205', 'P-206', 'P-207', 'P-208', 'P-209', 'P-210'],
