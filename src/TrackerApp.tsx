@@ -669,7 +669,27 @@ const SET_BG: Record<string, string> = {
   'PM_CHAMPIONSHIP_2024_REGIONALS': 'https://dragonball.center/files/module_dbc/objetos/72/wxbd141919.jpg',
   'PM_WORLD_CHAMPIONSHIP_2024': 'https://dragonball.center/files/module_dbc/objetos/112/vtn2153973.jpg',
   'PM_CHAMPIONSHIP_2025_REGIONALS': 'https://dragonball.center/files/module_dbc/objetos/120/cbas158207.jpg',
-  'PM_WORLD_CHAMPIONSHIP_2025': 'https://dragonball.center/files/module_dbc/objetos/140/7o3j166651.jpg'
+  'PM_WORLD_CHAMPIONSHIP_2025': 'https://dragonball.center/files/module_dbc/objetos/140/7o3j166651.jpg',
+  // Masters — Accessories Block 3 Folders (Sleeves, Deck Cases, Separators, Storage Boxes, Binders)
+  'SLEEVES_MASTERS_FOLDER': '/assets/accessories/masters/SL-EX21-02.webp',
+  'SL_MASTERS_EVENTS_FOLDER': 'https://dragonball.center/files/module_dbc/objetos/137/0izr116981.jpg',
+  'SL_MASTERS_GIFT_FOLDER': 'https://dragonball.center/files/module_dbc/objetos/32/lra5122900.jpg',
+  'SL_MASTERS_ANNIV_FOLDER': '/assets/accessories/masters/SL-EX23-01.webp',
+  'SL_MASTERS_EX06': '/assets/accessories/masters/SL-EX06-02.webp',
+  'SL_MASTERS_EX13': '/assets/accessories/masters/SL-EX13-01.webp',
+  'SL_MASTERS_EX19': '/assets/accessories/masters/SL-EX19-03.webp',
+  'SL_MASTERS_EX21': '/assets/accessories/masters/SL-EX21-02.webp',
+  'SL_MASTERS_EX23': '/assets/accessories/masters/SL-EX23-03.webp',
+  'SL_MASTERS_EX24': 'https://dragonball.center/files/module_dbc/objetos/96/uqzc146705.png',
+  'SL_MASTERS_EX25': 'https://dragonball.center/files/module_dbc/objetos/10/tk2t160818.jpg',
+  'CASES_MASTERS_FOLDER': 'https://dragonball.center/files/module_dbc/objetos/76/lakx122899.jpg',
+  'CASE_MASTERS_EVENTS_FOLDER': 'https://dragonball.center/files/module_dbc/objetos/42/gcaf116489.jpg',
+  'CASE_MASTERS_GIFT_FOLDER': 'https://dragonball.center/files/module_dbc/objetos/76/lakx122899.jpg',
+  'SEPARATORS_MASTERS_FOLDER': 'https://dragonball.center/files/module_dbc/objetos/17/99ij117054.jpg',
+  'STORAGE_BOXES_MASTERS_FOLDER': '/assets/accessories/masters/BOX-M-EX23.webp',
+  'BOX_MASTERS_EVENTS_FOLDER': 'https://dragonball.center/files/module_dbc/objetos/33/xssg117026.jpg',
+  'BOX_MASTERS_ANNIV_FOLDER': '/assets/accessories/masters/BOX-M-EX23.webp',
+  'BINDERS_MASTERS_FOLDER': '/assets/accessories/masters/BINDER-EX03.webp'
 };
 
 const SET_BG_POS: Record<string, string> = {
@@ -1408,33 +1428,61 @@ const expansionGroups: ExpansionGroup[] = [
       {
         id: 'SLEEVES_MASTERS_FOLDER',
         label: 'Fundas',
-        sub: 'Accessories',
+        sub: 'Accesorios',
         locked: false,
         subItems: [
-          { id: 'COL11', label: 'Fundas Generales', sub: 'Sleeves' },
-          { id: 'SL_CELEBRATIONS_2019', label: 'Celebrations 2019', sub: 'Eventos' }
+          { id: 'SL_MASTERS_EVENTS_FOLDER', label: 'Torneos & Eventos', sub: '2019–2022' },
+          { id: 'SL_MASTERS_GIFT_FOLDER', label: 'Gift Collections (GC-01 / GC-02)', sub: '2021–2022' },
+          {
+            id: 'SL_MASTERS_ANNIV_FOLDER',
+            label: 'Anniversary Boxes',
+            sub: '2019–2025',
+            subItems: [
+              { id: 'SL_MASTERS_EX06', label: 'Anniversary Box 2019 (EX06)', sub: '2019' },
+              { id: 'SL_MASTERS_EX13', label: 'Anniversary Box 2020 (EX13)', sub: '2020' },
+              { id: 'SL_MASTERS_EX19', label: 'Anniversary Box 2021 (EX19)', sub: '2021' },
+              { id: 'SL_MASTERS_EX21', label: '5th Anniversary Set 2022 (EX21)', sub: '2022' },
+              { id: 'SL_MASTERS_EX23', label: 'Anniversary Box 2023 (EX23)', sub: '2023' },
+              { id: 'SL_MASTERS_EX24', label: 'Anniversary Box 2024 (EX24)', sub: '2024' },
+              { id: 'SL_MASTERS_EX25', label: 'Anniversary Box 2025 (EX25)', sub: '2025' }
+            ]
+          }
         ]
       },
       {
         id: 'CASES_MASTERS_FOLDER',
-        label: 'Cases',
-        sub: 'Accessories',
+        label: 'Deck Cases',
+        sub: 'Accesorios',
         locked: false,
         subItems: [
-          { id: 'CASE_CELEBRATIONS_2019', label: 'Celebrations 2019', sub: 'Eventos' },
-          { id: 'CASE_CHAMPIONSHIP_2021', label: 'Championship 2021', sub: 'Eventos' },
-          { id: 'CASE_UNIVERSAL_ONSLAUGHT_PRE', label: 'Series 9 Pre-release', sub: 'Eventos' },
-          { id: 'CASE_UNIVERSAL_ONSLAUGHT', label: 'Universal Onslaught', sub: 'Eventos' },
+          { id: 'CASE_MASTERS_EVENTS_FOLDER', label: 'Torneos & Eventos', sub: '2019–2021' },
+          { id: 'CASE_MASTERS_GIFT_FOLDER', label: 'Gift Collections (GC-01 / GC-02)', sub: '2021–2022' }
         ]
       },
       {
         id: 'SEPARATORS_MASTERS_FOLDER',
-        label: 'Separators',
-        sub: 'Accessories',
+        label: 'Separadores',
+        sub: '2019',
         locked: false,
         subItems: [
-          { id: 'SEP_CELEBRATIONS_2019', label: 'Celebrations 2019', sub: 'Eventos' }
+          { id: 'SEP_CELEBRATIONS_2019', label: 'Celebrations 2019', sub: '2019' }
         ]
+      },
+      {
+        id: 'STORAGE_BOXES_MASTERS_FOLDER',
+        label: 'Storage Boxes',
+        sub: 'Accesorios',
+        locked: false,
+        subItems: [
+          { id: 'BOX_MASTERS_EVENTS_FOLDER', label: 'Torneos & Eventos', sub: '2019–2023' },
+          { id: 'BOX_MASTERS_ANNIV_FOLDER', label: 'Anniversary Boxes', sub: '2019–2025' }
+        ]
+      },
+      {
+        id: 'BINDERS_MASTERS_FOLDER',
+        label: 'Binders / Álbumes',
+        sub: '2018–2022',
+        locked: false
       },
     ]
   },
@@ -2734,6 +2782,44 @@ const SET_METADATA: Record<string, { sourceProduct: string; releaseDate?: string
   'PM-CEL19-22': { sourceProduct: 'Celebrations 2019 — Judge Level 1' },
   'PM-CEL19-23': { sourceProduct: 'Celebrations 2019 — Judge Level 2' },
   'PM-CM23-10': { sourceProduct: 'Championship 2023 Final Championship (Participation non-NA ver.)' },
+  // Masters — Accessories Block 3 (Sleeves, Deck Cases, Storage Boxes, Binders)
+  'SL_MASTERS_EVENTS_FOLDER': { sourceProduct: 'Masters — Fundas de Torneos & Eventos (2019–2022)' },
+  'SL_MASTERS_GIFT_FOLDER': { sourceProduct: 'Masters — Fundas Gift Collections (2021–2022)' },
+  'SL_MASTERS_ANNIV_FOLDER': { sourceProduct: 'Masters — Fundas Anniversary Boxes (2019–2025)' },
+  'SL_MASTERS_EX06': { sourceProduct: 'Special Anniversary Box 2019 [DBS-BE06]' },
+  'SL_MASTERS_EX13': { sourceProduct: 'Special Anniversary Box 2020 [DBS-BE13]' },
+  'SL_MASTERS_EX19': { sourceProduct: 'Special Anniversary Box 2021 [DBS-BE19]' },
+  'SL_MASTERS_EX21': { sourceProduct: '5th Anniversary Set 2022 [DBS-BE21]' },
+  'SL_MASTERS_EX23': { sourceProduct: 'Premium Anniversary Box 2023 [DBS-BE23]' },
+  'SL_MASTERS_EX24': { sourceProduct: 'Premium Anniversary Box 2024 [DBS-BE24]' },
+  'SL_MASTERS_EX25': { sourceProduct: 'Premium Anniversary Box 2025 [DBS-BE25]' },
+  'CASE_MASTERS_EVENTS_FOLDER': { sourceProduct: 'Masters — Deck Cases de Torneos & Eventos (2019–2021)' },
+  'CASE_MASTERS_GIFT_FOLDER': { sourceProduct: 'Masters — Deck Cases Gift Collections (2021–2022)' },
+  'STORAGE_BOXES_MASTERS_FOLDER': { sourceProduct: 'Masters — Storage Boxes (2019–2025)' },
+  'BOX_MASTERS_EVENTS_FOLDER': { sourceProduct: 'Masters — Storage Boxes de Torneos & Eventos (2019–2023)' },
+  'BOX_MASTERS_ANNIV_FOLDER': { sourceProduct: 'Masters — Storage Boxes Anniversary Boxes (2019–2025)' },
+  'BINDERS_MASTERS_FOLDER': { sourceProduct: 'Masters — Binders & Álbumes Oficiales (2018–2022)' },
+  'SL-FEST22': { sourceProduct: 'DBSCG Fest 2022', description: 'Pack de 60 fundas exclusivas entregadas en Dragon Ball Super Card Game Fest 2022.' },
+  'SL-GC01': { sourceProduct: 'Gift Collection [GC-01] (2021)', description: 'Pack de 65 fundas exclusivas incluidas en la Gift Collection [GC-01].' },
+  'SL-GC02': { sourceProduct: 'Gift Collection 2022 [GC-02]', description: 'Pack de 66 fundas exclusivas incluidas en la Gift Collection 2022 [GC-02].' },
+  'SL-GC02-Z1': { sourceProduct: 'Gift Collection 2022 [GC-02]', description: 'Pack de 7 fundas especiales para Z-Deck (diseño 1) de Gift Collection 2022.' },
+  'SL-GC02-Z2': { sourceProduct: 'Gift Collection 2022 [GC-02]', description: 'Pack de 7 fundas especiales para Z-Deck (diseño 2) de Gift Collection 2022.' },
+  'SL-GC02-Z3': { sourceProduct: 'Gift Collection 2022 [GC-02]', description: 'Pack de 7 fundas especiales para Z-Deck (diseño 3) de Gift Collection 2022.' },
+  'CASE-GC01': { sourceProduct: 'Gift Collection [GC-01] (2021)', description: 'Deck Case oficial incluido en la Gift Collection [GC-01].' },
+  'CASE-GC02': { sourceProduct: 'Gift Collection 2022 [GC-02]', description: 'Deck Case oficial incluido en la Gift Collection 2022 [GC-02].' },
+  'BOX-M-CEL19': { sourceProduct: 'Celebrations 2019', description: 'Large Storage Box promocional de Dragon Ball Super Card Game Celebrations 2019.' },
+  'BOX-M-ZENKAI': { sourceProduct: 'ZENKAI Series Store Celebration Event (2022)', description: 'Storage Box de ganador entregada en el ZENKAI Series Store Celebration Event.' },
+  'BOX-M-CM23-01': { sourceProduct: 'Championship 2023 Regionals (March–May)', description: 'Storage Box de participación (diseño 1) de Championship 2023 Regionals.' },
+  'BOX-M-CM23-02': { sourceProduct: 'Championship 2023 Regionals (March–May)', description: 'Storage Box de participación (diseño 2) de Championship 2023 Regionals.' },
+  'BOX-M-CM23-03': { sourceProduct: 'Championship 2023 Regionals (March–May)', description: 'Storage Box de participación (diseño 3) de Championship 2023 Regionals.' },
+  'BOX-M-EX21': { sourceProduct: '5th Anniversary Set [DBS-BE21] (2022)', description: 'Storage Box con acabado dorado del 5th Anniversary Set.' },
+  'BOX-M-EX23': { sourceProduct: 'Premium Anniversary Box 2023 [DBS-BE23]', description: 'Storage Box con acabado dorado de la Premium Anniversary Box 2023.' },
+  'BOX-M-EX24': { sourceProduct: 'Premium Anniversary Box 2024 [DBS-BE24]', description: 'Storage Box negra y dorada de la Premium 7th Anniversary Box 2024.' },
+  'BOX-M-EX25': { sourceProduct: 'Premium Anniversary Box 2025 [DBS-BE25]', description: 'Storage Box blanca y plateada de la Premium Anniversary Box 2025.' },
+  'BINDER-EX03': { sourceProduct: 'ULTIMATE BOX [DBS-BE03] (2018)', description: 'Álbum oficial de 9 bolsillos con estampado dorado (incluye 20 páginas) del Ultimate Box [EX03].' },
+  'BINDER-CS01': { sourceProduct: "Collector's Selection Vol.1 (2021)", description: "Álbum oficial de 9 bolsillos de Collector's Selection Vol.1." },
+  'BINDER-CS02': { sourceProduct: "Collector's Selection Vol.2 (2021)", description: "Álbum oficial de 9 bolsillos de Collector's Selection Vol.2." },
+  'BINDER-CS03': { sourceProduct: "Collector's Selection Vol.3 (2022)", description: "Álbum oficial de 9 bolsillos de Collector's Selection Vol.3." },
   // Card Specific Metadata
   'FB03-011_BCGF': { 
     sourceProduct: 'Bandai Card Games Fest 24', 
@@ -3958,7 +4044,7 @@ const isAlternative = (cardId: string) => {
 };
 
 const isVirtualSet = (setId: string) => {
-  return ['COL01', 'COL02', 'COL03', 'COL05', 'COL08', 'PB_FOLDER', 'PB01', 'PB02', 'PB03', 'COL06', 'COL07', 'JP01', 'JP02', 'JP03', 'JP04', 'JP04_FOLDER', 'JP04_LVL2', 'JP05', 'JP05_FOLDER', 'JP05_LVL2', 'JP06', 'JP07', 'JP08', 'JP09', 'JP10', 'JP11', 'JP12', 'JP13', 'JP14', 'JP15', 'JP16', 'JP17', 'JP18', 'JP19', 'TP_FOLDER', 'TP01_NORMAL_VIEW', 'TP01', 'TP02', 'TP03', 'TP04', 'TP05', 'TP06', 'TP07', 'TP08', 'TP09', 'TP10', 'TP11', 'TP12', 'TP12_NORMAL_VIEW', 'TP13', 'TP13_NORMAL_VIEW', 'UB24-1', 'UB24-2', 'UB24-3', 'UB25-1', 'UB25-2', 'UB25-4', 'UB25-5', 'UB26-1', 'UB26-2', 'UB26-3', 'UB26-4', 'UB27-1', '1ST_ANNIV', '1ST_ANNIV_FOLDER', '40TH_ANNIV', '40TH_ANNIV_V2', '40TH_ANNIV_FOLDER', '40TH_ANNIV_FOLDER_MAIN', '40TH_ANNIV_VOL1_FOLDER', '40TH_ANNIV_VOL2_FOLDER', 'LP01', 'LP01_FOLDER', 'LP02', 'LP02_FOLDER', 'LP26_W1_VIEW', 'LP26_W2_VIEW', 'BCG_FEST_24', 'BCG_FEST_25', 'BCG_FEST_26', 'FP', 'AS2025', 'AS2026', 'PCC01', 'PCC02', 'PCC03', 'JEM01', 'ANNIVERSARY_FOLDER', 'SLEEVES_FOLDER', 'SLEEVES_MASTERS_FOLDER', 'PLAYMATS_FOLDER', 'CASES_MASTERS_FOLDER', 'CASE_CELEBRATIONS_2019', 'CASE_CHAMPIONSHIP_2021', 'CASE_UNIVERSAL_ONSLAUGHT_PRE', 'CASE_UNIVERSAL_ONSLAUGHT', 'SEPARATORS_MASTERS_FOLDER', 'SEP_CELEBRATIONS_2019', 'PM_CELEBRATIONS_2019', 'SL_CELEBRATIONS_2019', 'PLAYMATS_MASTERS_FOLDER', 'ANIMENEXT_2019', 'ORIGINS_2019', 'ANIME_EXPO_2019', 'OTAKON_2019', 'PM_CHAMPIONSHIP_2019', 'PM_PRE_RELEASE_UWS2', 'PM_PREMIER_TO_2020', 'PM_CHAMPIONSHIP_2020', 'PM_ONLINE_CHAMPIONS_CUP_2021', 'PM_CHAMPIONSHIP_2021', 'MASTERS_EU_INVITATION_2019', 'PREMIUM_COLLECTION_FOLDER', 'CARD_CASE_FOLDER', 'DIVIDERS_FW_FOLDER', 'STORAGE_BOXES_FW_FOLDER', 'ACCESSORY_SETS_FW_FOLDER', 'RE_SB01_FOLDER', 'RE_SB02_FOLDER', 'UB_2024_FOLDER', 'UB_2025_FOLDER', 'UB_2026_FOLDER', 'UB_2027_FOLDER', 'CH2026_FOLDER', 'CH26_W1_FOLDER', 'BCG_FEST_FOLDER', 'ENM', 'ENM_FW', 'CS01', 'CS02', 'CS03', 'COL09', 'TS01', 'TS02', 'COL10', 'COL11'].includes(setId) || setId.startsWith('FP_') || setId.startsWith('CP_') || setId.startsWith('SL') || setId.startsWith('PM') || setId.startsWith('CC-') || setId.startsWith('CC_') || setId.startsWith('DIV-') || setId.startsWith('BOX-') || setId.startsWith('LOADER-') || setId.startsWith('ACS') || setId.startsWith('CH2024_') || setId.startsWith('CH25_') || setId.startsWith('CH26_') || setId.startsWith('SP01_') || setId.startsWith('TR_') || setId.startsWith('SEALED_') || setId.startsWith('MASTERS_') || setId.startsWith('EP') || setId.startsWith('CASE-');
+  return ['COL01', 'COL02', 'COL03', 'COL05', 'COL08', 'PB_FOLDER', 'PB01', 'PB02', 'PB03', 'COL06', 'COL07', 'JP01', 'JP02', 'JP03', 'JP04', 'JP04_FOLDER', 'JP04_LVL2', 'JP05', 'JP05_FOLDER', 'JP05_LVL2', 'JP06', 'JP07', 'JP08', 'JP09', 'JP10', 'JP11', 'JP12', 'JP13', 'JP14', 'JP15', 'JP16', 'JP17', 'JP18', 'JP19', 'TP_FOLDER', 'TP01_NORMAL_VIEW', 'TP01', 'TP02', 'TP03', 'TP04', 'TP05', 'TP06', 'TP07', 'TP08', 'TP09', 'TP10', 'TP11', 'TP12', 'TP12_NORMAL_VIEW', 'TP13', 'TP13_NORMAL_VIEW', 'UB24-1', 'UB24-2', 'UB24-3', 'UB25-1', 'UB25-2', 'UB25-4', 'UB25-5', 'UB26-1', 'UB26-2', 'UB26-3', 'UB26-4', 'UB27-1', '1ST_ANNIV', '1ST_ANNIV_FOLDER', '40TH_ANNIV', '40TH_ANNIV_V2', '40TH_ANNIV_FOLDER', '40TH_ANNIV_FOLDER_MAIN', '40TH_ANNIV_VOL1_FOLDER', '40TH_ANNIV_VOL2_FOLDER', 'LP01', 'LP01_FOLDER', 'LP02', 'LP02_FOLDER', 'LP26_W1_VIEW', 'LP26_W2_VIEW', 'BCG_FEST_24', 'BCG_FEST_25', 'BCG_FEST_26', 'FP', 'AS2025', 'AS2026', 'PCC01', 'PCC02', 'PCC03', 'JEM01', 'ANNIVERSARY_FOLDER', 'SLEEVES_FOLDER', 'SLEEVES_MASTERS_FOLDER', 'PLAYMATS_FOLDER', 'CASES_MASTERS_FOLDER', 'CASE_CELEBRATIONS_2019', 'CASE_CHAMPIONSHIP_2021', 'CASE_UNIVERSAL_ONSLAUGHT_PRE', 'CASE_UNIVERSAL_ONSLAUGHT', 'SEPARATORS_MASTERS_FOLDER', 'SEP_CELEBRATIONS_2019', 'STORAGE_BOXES_MASTERS_FOLDER', 'BINDERS_MASTERS_FOLDER', 'PM_CELEBRATIONS_2019', 'SL_CELEBRATIONS_2019', 'PLAYMATS_MASTERS_FOLDER', 'ANIMENEXT_2019', 'ORIGINS_2019', 'ANIME_EXPO_2019', 'OTAKON_2019', 'PM_CHAMPIONSHIP_2019', 'PM_PRE_RELEASE_UWS2', 'PM_PREMIER_TO_2020', 'PM_CHAMPIONSHIP_2020', 'PM_ONLINE_CHAMPIONS_CUP_2021', 'PM_CHAMPIONSHIP_2021', 'MASTERS_EU_INVITATION_2019', 'PREMIUM_COLLECTION_FOLDER', 'CARD_CASE_FOLDER', 'DIVIDERS_FW_FOLDER', 'STORAGE_BOXES_FW_FOLDER', 'ACCESSORY_SETS_FW_FOLDER', 'RE_SB01_FOLDER', 'RE_SB02_FOLDER', 'UB_2024_FOLDER', 'UB_2025_FOLDER', 'UB_2026_FOLDER', 'UB_2027_FOLDER', 'CH2026_FOLDER', 'CH26_W1_FOLDER', 'BCG_FEST_FOLDER', 'ENM', 'ENM_FW', 'CS01', 'CS02', 'CS03', 'COL09', 'TS01', 'TS02', 'COL10', 'COL11'].includes(setId) || setId.startsWith('FP_') || setId.startsWith('CP_') || setId.startsWith('SL') || setId.startsWith('PM') || setId.startsWith('CC-') || setId.startsWith('CC_') || setId.startsWith('DIV-') || setId.startsWith('BOX-') || setId.startsWith('BOX_') || setId.startsWith('BINDER-') || setId.startsWith('LOADER-') || setId.startsWith('ACS') || setId.startsWith('CH2024_') || setId.startsWith('CH25_') || setId.startsWith('CH26_') || setId.startsWith('SP01_') || setId.startsWith('TR_') || setId.startsWith('SEALED_') || setId.startsWith('MASTERS_') || setId.startsWith('EP') || setId.startsWith('CASE-') || setId.startsWith('CASE_');
 };
 
 const EXPANSION_SET_TOURNAMENT_PACK = ['P-177', 'P-178', 'P-179', 'P-180', 'P-181', 'P-182', 'P-183', 'P-184', 'P-185', 'P-186'];
@@ -4467,7 +4553,35 @@ const PACK_ARRAYS: Record<string, string[]> = {
   'MASTERS_SEALED_JP_FOLDER': ['SEALED_JUDGE_PACK_2026_W2'],
   'MASTERS_SEALED_JUDGE_PACK_2026_W2': ['SEALED_JUDGE_PACK_2026_W2'],
 
-  'SLEEVES_MASTERS_FOLDER': ['COL11', 'SL_CELEBRATIONS_2019'],
+  'SLEEVES_MASTERS_FOLDER': [
+    'SL-OR2019', 'SL-CEL19-01', 'SL-MM-01', 'SL-M01', 'SL-FEST22',
+    'SL-GC01', 'SL-GC02', 'SL-GC02-Z1', 'SL-GC02-Z2', 'SL-GC02-Z3',
+    'SL-EX06-01', 'SL-EX06-02', 'SL-EX06-03', 'SL-EX06-04',
+    'SL-EX13-01', 'SL-EX13-02', 'SL-EX13-03', 'SL-EX13-04',
+    'SL-EX19-01', 'SL-EX19-02', 'SL-EX19-03', 'SL-EX19-04',
+    'SL-EX21-01', 'SL-EX21-02', 'SL-EX21-03', 'SL-EX21-04',
+    'SL-EX23-01', 'SL-EX23-02', 'SL-EX23-03', 'SL-EX23-04',
+    'SL-EX24-01', 'SL-EX24-02', 'SL-EX24-03', 'SL-EX24-04',
+    'SL-EX25-01', 'SL-EX25-02', 'SL-EX25-03', 'SL-EX25-04'
+  ],
+  'SL_MASTERS_EVENTS_FOLDER': ['SL-OR2019', 'SL-CEL19-01', 'SL-MM-01', 'SL-M01', 'SL-FEST22'],
+  'SL_MASTERS_GIFT_FOLDER': ['SL-GC01', 'SL-GC02', 'SL-GC02-Z1', 'SL-GC02-Z2', 'SL-GC02-Z3'],
+  'SL_MASTERS_ANNIV_FOLDER': [
+    'SL-EX06-01', 'SL-EX06-02', 'SL-EX06-03', 'SL-EX06-04',
+    'SL-EX13-01', 'SL-EX13-02', 'SL-EX13-03', 'SL-EX13-04',
+    'SL-EX19-01', 'SL-EX19-02', 'SL-EX19-03', 'SL-EX19-04',
+    'SL-EX21-01', 'SL-EX21-02', 'SL-EX21-03', 'SL-EX21-04',
+    'SL-EX23-01', 'SL-EX23-02', 'SL-EX23-03', 'SL-EX23-04',
+    'SL-EX24-01', 'SL-EX24-02', 'SL-EX24-03', 'SL-EX24-04',
+    'SL-EX25-01', 'SL-EX25-02', 'SL-EX25-03', 'SL-EX25-04'
+  ],
+  'SL_MASTERS_EX06': ['SL-EX06-01', 'SL-EX06-02', 'SL-EX06-03', 'SL-EX06-04'],
+  'SL_MASTERS_EX13': ['SL-EX13-01', 'SL-EX13-02', 'SL-EX13-03', 'SL-EX13-04'],
+  'SL_MASTERS_EX19': ['SL-EX19-01', 'SL-EX19-02', 'SL-EX19-03', 'SL-EX19-04'],
+  'SL_MASTERS_EX21': ['SL-EX21-01', 'SL-EX21-02', 'SL-EX21-03', 'SL-EX21-04'],
+  'SL_MASTERS_EX23': ['SL-EX23-01', 'SL-EX23-02', 'SL-EX23-03', 'SL-EX23-04'],
+  'SL_MASTERS_EX24': ['SL-EX24-01', 'SL-EX24-02', 'SL-EX24-03', 'SL-EX24-04'],
+  'SL_MASTERS_EX25': ['SL-EX25-01', 'SL-EX25-02', 'SL-EX25-03', 'SL-EX25-04'],
   'COL11': ['SL-M01', 'SL-OR2019', 'SL-MM-01'],
   'SLEEVES_FOLDER': [
     'SL01', 'SL02', 'SL03', 'SL-ILL', 'SL-ILL-SP', 'SL04',
@@ -4496,13 +4610,30 @@ const PACK_ARRAYS: Record<string, string[]> = {
   'STORAGE_BOXES_FW_FOLDER': ['BOX-ACS01', 'BOX-ACS02', 'BOX-AS2025', 'BOX-AS2026'],
   'ACCESSORY_SETS_FW_FOLDER': ['ACS01', 'ACS02', 'LOADER-AS2026'],
 
-  'CASES_MASTERS_FOLDER': ['CASE_CELEBRATIONS_2019', 'CASE_CHAMPIONSHIP_2021', 'CASE_UNIVERSAL_ONSLAUGHT_PRE', 'CASE_UNIVERSAL_ONSLAUGHT'],
+  'CASES_MASTERS_FOLDER': ['CASE-CEL19-01', 'CASE-CEL19-02', 'CASE-S9-PRE', 'CASE-UO-01', 'CASE-CM21-01', 'CASE-GC01', 'CASE-GC02'],
+  'CASE_MASTERS_EVENTS_FOLDER': ['CASE-CEL19-01', 'CASE-CEL19-02', 'CASE-S9-PRE', 'CASE-UO-01', 'CASE-CM21-01'],
+  'CASE_MASTERS_GIFT_FOLDER': ['CASE-GC01', 'CASE-GC02'],
   'CASE_CELEBRATIONS_2019': ['CASE-CEL19-01', 'CASE-CEL19-02'],
   'CASE_CHAMPIONSHIP_2021': ['CASE-CM21-01'],
   'CASE_UNIVERSAL_ONSLAUGHT_PRE': ['CASE-S9-PRE'],
   'CASE_UNIVERSAL_ONSLAUGHT': ['CASE-UO-01'],
-  'SEPARATORS_MASTERS_FOLDER': ['SEP_CELEBRATIONS_2019'],
+  'SEPARATORS_MASTERS_FOLDER': ['SEP-CEL19-01', 'SEP-CEL19-02', 'SEP-CEL19-03', 'SEP-CEL19-04', 'SEP-CEL19-05'],
   'SEP_CELEBRATIONS_2019': ['SEP-CEL19-01', 'SEP-CEL19-02', 'SEP-CEL19-03', 'SEP-CEL19-04', 'SEP-CEL19-05'],
+  'STORAGE_BOXES_MASTERS_FOLDER': [
+    'BOX-M-CEL19', 'BOX-M-ZENKAI', 'BOX-M-CM23-01', 'BOX-M-CM23-02', 'BOX-M-CM23-03',
+    'BOX-M-EX06-01', 'BOX-M-EX06-02', 'BOX-M-EX06-03', 'BOX-M-EX06-04',
+    'BOX-M-EX13-01', 'BOX-M-EX13-02', 'BOX-M-EX13-03', 'BOX-M-EX13-04',
+    'BOX-M-EX19-01', 'BOX-M-EX19-02', 'BOX-M-EX19-03', 'BOX-M-EX19-04',
+    'BOX-M-EX21', 'BOX-M-EX23', 'BOX-M-EX24', 'BOX-M-EX25'
+  ],
+  'BOX_MASTERS_EVENTS_FOLDER': ['BOX-M-CEL19', 'BOX-M-ZENKAI', 'BOX-M-CM23-01', 'BOX-M-CM23-02', 'BOX-M-CM23-03'],
+  'BOX_MASTERS_ANNIV_FOLDER': [
+    'BOX-M-EX06-01', 'BOX-M-EX06-02', 'BOX-M-EX06-03', 'BOX-M-EX06-04',
+    'BOX-M-EX13-01', 'BOX-M-EX13-02', 'BOX-M-EX13-03', 'BOX-M-EX13-04',
+    'BOX-M-EX19-01', 'BOX-M-EX19-02', 'BOX-M-EX19-03', 'BOX-M-EX19-04',
+    'BOX-M-EX21', 'BOX-M-EX23', 'BOX-M-EX24', 'BOX-M-EX25'
+  ],
+  'BINDERS_MASTERS_FOLDER': ['BINDER-EX03', 'BINDER-CS01', 'BINDER-CS02', 'BINDER-CS03'],
   'PM_CELEBRATIONS_2019': ['PM-CEL19-01', 'PM-CEL19-02', 'PM-CEL19-03', 'PM-CEL19-04', 'PM-CEL19-05', 'PM-CEL19-06', 'PM-CEL19-07', 'PM-CEL19-08', 'PM-CEL19-09', 'PM-CEL19-10', 'PM-CEL19-11', 'PM-CEL19-12', 'PM-CEL19-13', 'PM-CEL19-14', 'PM-CEL19-15', 'PM-CEL19-16', 'PM-CEL19-17', 'PM-CEL19-18', 'PM-CEL19-19', 'PM-CEL19-20', 'PM-CEL19-21', 'PM-CEL19-22', 'PM-CEL19-23'],
   'SL_CELEBRATIONS_2019': ['SL-CEL19-01'],
   'PM_MASTERS_SPECIAL_FOLDER': ['PM-STORE-CEL19', 'PM-UWS2-01', 'PM-PTO20-01', 'PM-PTO20-02', 'PM-OCC21-01', 'PM-FEST-01', 'PM-40TH-ANNIV'],
@@ -4981,6 +5112,7 @@ const getCardTags = (card: Card) => {
   if (id.startsWith('CASE-') || id.startsWith('CC-') || card.type === 'Case') tags.push('case');
   if (id.startsWith('SEP-') || id.startsWith('DIV-') || card.type === 'Separator') tags.push('separator');
   if (id.startsWith('BOX-') || card.type === 'Storage Box') tags.push('storage-box');
+  if (id.startsWith('BINDER-') || card.type === 'Binder') tags.push('binder');
 
   cardTagsCache.set(card, tags);
   return tags;
