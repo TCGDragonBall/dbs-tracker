@@ -27,7 +27,7 @@ const EXTERNAL_EVENT_TAGS = new Set([
 // Matches external promo / event / tournament / judge / pre-release / serial / championship suffixes
 // Does NOT match native booster suffixes like _A, _AA, _A_FB05, _A_SB01, _B_SB01, _SPR, _SLR, _GDR, _AGDR, _SCR
 const EXTERNAL_VARIANT_ID_REGEX =
-  /_(PR\d*|EP\d*|JP\d*|TP\d*|RE\d*|UB\d*|CP\d*|AS\d*|ANNY|PACS\d*|GS\d*|SE\d*|CS\d+|TS\d+|LP\d+|LCP\d+|JSP\d+|JEP\d+|W)(?:_|$)/i;
+  /_(PR\d*|EP\d*|JP\d*|TP\d*|RE\d*|UB\d*|CP\d*|AS\d*|ANNY|PACS\d*|GS\d*|SE\d*|CS\d+|TS\d+|LP\d+|LCP\d+|JSP\d+|JEP\d+|FEST\d*|GC\d*|BCGF\d*|CH\d*|CM\d*|FNL\d*|WC\d*|RTW|PCC\d*|SZ|40TH|W)(?:_|$)/i;
 
 /**
  * Returns true if a card is an external Event/Tournament/Judge/Pre-Release/Championship/Serial/Anniversary
@@ -86,6 +86,12 @@ export function getTargetQuantityShared(
     cardType.includes('Marker') ||
     cardType.toLowerCase().includes('merit') ||
     cardType.includes('Playmat') ||
+    cardType.includes('Sleeve') ||
+    cardType.includes('Case') ||
+    cardType.includes('Separator') ||
+    cardType.includes('Storage Box') ||
+    cardType.includes('Accessory') ||
+    cardType.includes('Binder') ||
     rarity === 'SCR' ||
     rarity.startsWith('SCR*') ||
     rarity.startsWith('SCR★') ||

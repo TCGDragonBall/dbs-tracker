@@ -6,6 +6,32 @@ export interface ChangelogEntry {
 
 export const CHANGELOG: ChangelogEntry[] = [
   {
+    version: '6.5.0',
+    date: '30 de diciembre de 2026',
+    changes: [
+      {
+        es: 'Gran ampliación de Accesorios y Coleccionismo en Fusion World (+21 referencias oficiales): nuevos Playmats (Games Battle Hour 2024, Judge 2025, Accessories Set 01 y 02), Fundas exclusivas de Card Cases y 1st Anniversary, Card Cases (Son Goku, 1st y 2nd Anniversary en piel sintética), Separadores/Dividers, Storage Boxes y Card Loaders, con la sección Coleccionismo reorganizada por línea y año.',
+        en: 'Major Fusion World Accessories & Collectibles expansion (+21 official items): new Playmats (Games Battle Hour 2024, Judge 2025, Accessories Set 01 & 02), exclusive Card Case & 1st Anniversary Sleeves, Card Cases (Son Goku and 1st/2nd Anniversary Synthetic Leather), official Dividers, Storage Boxes, and Card Loaders, with Collectibles neatly reorganized by product line and year.'
+      },
+      {
+        es: 'Catálogo ampliado de Tapetes en Masters (+18 nuevos, 132 en total): añadidos los tapetes oficiales faltantes (Store Celebrations 2019, 40th Anniversary, Otakon 2019, Celebrations 2019, Championship 2019–2025 y Worlds 2021–2025) y mejorada a alta resolución la imagen de varios tapetes existentes.',
+        en: 'Expanded Masters Playmats catalog (+18 new, 132 total): added missing official playmats (Store Celebrations 2019, 40th Anniversary, Otakon 2019, Celebrations 2019, Championship 2019–2025, and Worlds 2021–2025) and upgraded existing playmat artwork to full resolution.'
+      },
+      {
+        es: 'Nuevas Fundas, Deck Cases, Storage Boxes y Binders en Masters (+61 accesorios oficiales): 34 fundas nuevas (todas las de Anniversary Boxes EX06–EX25, Gift Collections y torneos), Deck Cases de Gift Collections, nueva sección de Storage Boxes (21 cajas de eventos y Anniversary Boxes) y nueva sección de Binders / Álbumes oficiales (Ultimate Box EX03 y Collector’s Selection Vol. 1–3).',
+        en: 'New Masters Sleeves, Deck Cases, Storage Boxes & Binders (+61 official accessories): 34 new sleeves (all Anniversary Boxes EX06–EX25, Gift Collections, and tournaments), Gift Collection Deck Cases, new Storage Boxes section (21 event & Anniversary boxes), and new official Binders section (Ultimate Box EX03 & Collector’s Selection Vol. 1–3).'
+      },
+      {
+        es: 'Reorganización cronológica en Masters → Coleccionismo: Championship Packs, Tapetes y Fest & Convenciones ahora se organizan por Año → Eventos dentro, y Tournament Packs por Era oficial (Clásicos, Unison Warrior, Zenkai Series y Ultra Bout & Overdrive), manteniendo intacta toda tu colección guardada.',
+        en: 'Chronological reorganization in Masters → Collectibles: Championship Packs, Playmats, and Fest & Conventions are now grouped by Year → Events inside, and Tournament Packs by official Era (Classics, Unison Warrior, Zenkai Series, and Ultra Bout & Overdrive), keeping your saved collection completely intact.'
+      },
+      {
+        es: 'Variantes de eventos y promocionales junto a su carta base: corregida la agrupación y ordenación dentro de los sets estándar de Masters y Fusion World (BT, EX, SD, XD, P, FB, FS, SB y ST) para que cada carta base muestre inmediatamente a continuación todas sus versiones de Fest, Championship, Gen Con, Anniversary y promocionales.',
+        en: 'Event & promo variants grouped right next to their base card: fixed set matching and sorting across standard Masters and Fusion World sets (BT, EX, SD, XD, P, FB, FS, SB, and ST) so every base card is immediately followed by all its Fest, Championship, Gen Con, Anniversary, and promo versions.'
+      }
+    ]
+  },
+  {
     version: '6.4.0',
     date: '29 de diciembre de 2026',
     changes: [
