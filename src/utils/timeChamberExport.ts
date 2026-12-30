@@ -74,6 +74,9 @@ const EXCLUDED_MASTERS_TYPES = new Set([
   'Sealed',
   'Separator',
   'Sleeve',
+  'Storage Box',
+  'Accessory',
+  'Binder',
   'Merit',
   'Token',
 ]);

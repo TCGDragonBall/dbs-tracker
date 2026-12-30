@@ -86,6 +86,12 @@ export function getTargetQuantityShared(
     cardType.includes('Marker') ||
     cardType.toLowerCase().includes('merit') ||
     cardType.includes('Playmat') ||
+    cardType.includes('Sleeve') ||
+    cardType.includes('Case') ||
+    cardType.includes('Separator') ||
+    cardType.includes('Storage Box') ||
+    cardType.includes('Accessory') ||
+    cardType.includes('Binder') ||
     rarity === 'SCR' ||
     rarity.startsWith('SCR*') ||
     rarity.startsWith('SCR★') ||
