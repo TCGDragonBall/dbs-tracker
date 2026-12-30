@@ -4047,6 +4047,23 @@ const isVirtualSet = (setId: string) => {
   return ['COL01', 'COL02', 'COL03', 'COL05', 'COL08', 'PB_FOLDER', 'PB01', 'PB02', 'PB03', 'COL06', 'COL07', 'JP01', 'JP02', 'JP03', 'JP04', 'JP04_FOLDER', 'JP04_LVL2', 'JP05', 'JP05_FOLDER', 'JP05_LVL2', 'JP06', 'JP07', 'JP08', 'JP09', 'JP10', 'JP11', 'JP12', 'JP13', 'JP14', 'JP15', 'JP16', 'JP17', 'JP18', 'JP19', 'TP_FOLDER', 'TP01_NORMAL_VIEW', 'TP01', 'TP02', 'TP03', 'TP04', 'TP05', 'TP06', 'TP07', 'TP08', 'TP09', 'TP10', 'TP11', 'TP12', 'TP12_NORMAL_VIEW', 'TP13', 'TP13_NORMAL_VIEW', 'UB24-1', 'UB24-2', 'UB24-3', 'UB25-1', 'UB25-2', 'UB25-4', 'UB25-5', 'UB26-1', 'UB26-2', 'UB26-3', 'UB26-4', 'UB27-1', '1ST_ANNIV', '1ST_ANNIV_FOLDER', '40TH_ANNIV', '40TH_ANNIV_V2', '40TH_ANNIV_FOLDER', '40TH_ANNIV_FOLDER_MAIN', '40TH_ANNIV_VOL1_FOLDER', '40TH_ANNIV_VOL2_FOLDER', 'LP01', 'LP01_FOLDER', 'LP02', 'LP02_FOLDER', 'LP26_W1_VIEW', 'LP26_W2_VIEW', 'BCG_FEST_24', 'BCG_FEST_25', 'BCG_FEST_26', 'FP', 'AS2025', 'AS2026', 'PCC01', 'PCC02', 'PCC03', 'JEM01', 'ANNIVERSARY_FOLDER', 'SLEEVES_FOLDER', 'SLEEVES_MASTERS_FOLDER', 'PLAYMATS_FOLDER', 'CASES_MASTERS_FOLDER', 'CASE_CELEBRATIONS_2019', 'CASE_CHAMPIONSHIP_2021', 'CASE_UNIVERSAL_ONSLAUGHT_PRE', 'CASE_UNIVERSAL_ONSLAUGHT', 'SEPARATORS_MASTERS_FOLDER', 'SEP_CELEBRATIONS_2019', 'STORAGE_BOXES_MASTERS_FOLDER', 'BINDERS_MASTERS_FOLDER', 'PM_CELEBRATIONS_2019', 'SL_CELEBRATIONS_2019', 'PLAYMATS_MASTERS_FOLDER', 'ANIMENEXT_2019', 'ORIGINS_2019', 'ANIME_EXPO_2019', 'OTAKON_2019', 'PM_CHAMPIONSHIP_2019', 'PM_PRE_RELEASE_UWS2', 'PM_PREMIER_TO_2020', 'PM_CHAMPIONSHIP_2020', 'PM_ONLINE_CHAMPIONS_CUP_2021', 'PM_CHAMPIONSHIP_2021', 'MASTERS_EU_INVITATION_2019', 'PREMIUM_COLLECTION_FOLDER', 'CARD_CASE_FOLDER', 'DIVIDERS_FW_FOLDER', 'STORAGE_BOXES_FW_FOLDER', 'ACCESSORY_SETS_FW_FOLDER', 'RE_SB01_FOLDER', 'RE_SB02_FOLDER', 'UB_2024_FOLDER', 'UB_2025_FOLDER', 'UB_2026_FOLDER', 'UB_2027_FOLDER', 'CH2026_FOLDER', 'CH26_W1_FOLDER', 'BCG_FEST_FOLDER', 'ENM', 'ENM_FW', 'CS01', 'CS02', 'CS03', 'COL09', 'TS01', 'TS02', 'COL10', 'COL11'].includes(setId) || setId.startsWith('FP_') || setId.startsWith('CP_') || setId.startsWith('SL') || setId.startsWith('PM') || setId.startsWith('CC-') || setId.startsWith('CC_') || setId.startsWith('DIV-') || setId.startsWith('BOX-') || setId.startsWith('BOX_') || setId.startsWith('BINDER-') || setId.startsWith('LOADER-') || setId.startsWith('ACS') || setId.startsWith('CH2024_') || setId.startsWith('CH25_') || setId.startsWith('CH26_') || setId.startsWith('SP01_') || setId.startsWith('TR_') || setId.startsWith('SEALED_') || setId.startsWith('MASTERS_') || setId.startsWith('EP') || setId.startsWith('CASE-') || setId.startsWith('CASE_');
 };
 
+// Maps standard expansion IDs to their base cardNumber prefix so external event/promo/alt-art variants
+// appear right next to their base card inside the normal set in both Masters and Fusion World.
+const getExpansionCardPrefix = (expansionId: string, gameType: 'masters' | 'fusion'): string | null => {
+  if (gameType === 'fusion') {
+    if (/^(FB|FS|SB|ST)\d+$/.test(expansionId)) return `${expansionId}-`;
+    if (expansionId === 'FP') return 'FP-';
+    return null;
+  }
+  if (/^(BT|TB|DB|EB|SD)\d+$/.test(expansionId)) return `${expansionId}-`;
+  const expMatch = expansionId.match(/^EXP(\d+)$/);
+  if (expMatch) return `EX${expMatch[1]}-`;
+  const xdMatch = expansionId.match(/^XD(\d+)$/);
+  if (xdMatch) return `XD${xdMatch[1].padStart(2, '0')}-`;
+  if (expansionId === 'FP') return 'P-';
+  return null;
+};
+
 const EXPANSION_SET_TOURNAMENT_PACK = ['P-177', 'P-178', 'P-179', 'P-180', 'P-181', 'P-182', 'P-183', 'P-184', 'P-185', 'P-186'];
 
 const EVENT_PACK_01 = [
@@ -8982,8 +8999,9 @@ export default function TrackerApp() {
             if (wantsFilterExpansion.startsWith('FB') && !['FB10', 'FB11', 'FB12'].includes(wantsFilterExpansion) && PACK_ARRAYS[`FP_RELEASE_${wantsFilterExpansion}`]?.includes(card.id)) matchesExp = true;
             if (wantsFilterExpansion === 'SB01' && PACK_ARRAYS['RE_SB01_FOLDER']?.includes(card.id)) matchesExp = true;
           }
-          if (!matchesExp && gameType === 'fusion' && (wantsFilterExpansion.startsWith('FB') || wantsFilterExpansion.startsWith('FS') || wantsFilterExpansion.startsWith('SB'))) {
-            if (card.cardNumber?.split('_')[0].startsWith(wantsFilterExpansion + '-')) {
+          const wantsPrefix = getExpansionCardPrefix(wantsFilterExpansion, gameType);
+          if (!matchesExp && wantsPrefix && !card.id.includes('_GS')) {
+            if (card.cardNumber?.split('_')[0].startsWith(wantsPrefix)) {
               matchesExp = true;
             }
           }
@@ -10095,10 +10113,7 @@ export default function TrackerApp() {
       : undefined;
     const activeSb01Set = expansionId === 'SB01' ? PACK_SETS['RE_SB01_FOLDER'] : undefined;
     const col02Set = PACK_SETS['COL02'];
-    const isPrefixMatchableExpansion =
-      (gameType === 'fusion' && (expansionId.startsWith('FB') || expansionId.startsWith('FS') || expansionId.startsWith('SB'))) ||
-      (gameType === 'masters' && (expansionId.startsWith('BT') || expansionId.startsWith('TB') || expansionId.startsWith('DB') || expansionId.startsWith('EB')));
-    const expansionDashPrefix = expansionId + '-';
+    const expansionDashPrefix = getExpansionCardPrefix(expansionId, gameType);
 
     return (card: Card) => {
       const cardTags = getCardTags(card);
@@ -10111,12 +10126,15 @@ export default function TrackerApp() {
       if (expansionId === 'FP' && gameType === 'fusion') {
         return card.expansion === 'FP' || card.cardNumber.startsWith('FP-');
       }
+      if (expansionId === 'FP' && gameType === 'masters') {
+        return (card.expansion === 'FP' || card.cardNumber.startsWith('P-')) && !isGiant;
+      }
       if (card.expansion === expansionId && !isGiant) return true;
       if (activeExtraSet?.has(card.id)) return true;
       if (activeFpReleaseSet?.has(card.id)) return true;
       if (activeSb01Set?.has(card.id)) return true;
       if (subItemExpansionIds.size > 0 && (subItemExpansionIds.has(card.expansion) || subItemExpansionIds.has(card.id))) return true;
-      if (isPrefixMatchableExpansion) {
+      if (expansionDashPrefix && !isGiant) {
         const baseNumber = card.cardNumber.split('_')[0];
         if (baseNumber.startsWith(expansionDashPrefix)) return true;
       }
@@ -10295,6 +10313,11 @@ export default function TrackerApp() {
           }).map((e) => e.card)
         : rawMatched;
 
+    const activeExpansionPrefix =
+      activeFilters.expansion !== 'Todos'
+        ? getExpansionCardPrefix(activeFilters.expansion, gameType)
+        : null;
+
     return matched.sort((a, b) => {
       if (sortBy === 'name') return a.name.localeCompare(b.name);
 
@@ -10333,18 +10356,20 @@ export default function TrackerApp() {
           if (aIsBase && !bIsBase) return -1;
           if (!aIsBase && bIsBase) return 1;
           
-          const aSub = a.cardNumber.split('_')[1] || '';
-          const bSub = b.cardNumber.split('_')[1] || '';
+          const aSub = a.cardNumber.includes('_') ? a.cardNumber.slice(aBase.length + 1) : '';
+          const bSub = b.cardNumber.includes('_') ? b.cardNumber.slice(bBase.length + 1) : '';
           return aSub.localeCompare(bSub, undefined, { numeric: true });
         }
         
-        // Native expansion cards first
-        let aIsNative = a.expansion === activeFilters.expansion;
-        let bIsNative = b.expansion === activeFilters.expansion;
-        if (gameType === 'fusion' && activeFilters.expansion.length > 0) {
-          aIsNative = aBase.startsWith(activeFilters.expansion + '-');
-          bIsNative = bBase.startsWith(activeFilters.expansion + '-');
-        }
+        // Native expansion cards first (matched by base cardNumber prefix in BOTH Masters & Fusion World
+        // so event/fest/championship/promo variants stay grouped right next to their base card instead of
+        // being pushed to the bottom of the set)
+        const aIsNative = activeExpansionPrefix
+          ? aBase.startsWith(activeExpansionPrefix)
+          : a.expansion === activeFilters.expansion;
+        const bIsNative = activeExpansionPrefix
+          ? bBase.startsWith(activeExpansionPrefix)
+          : b.expansion === activeFilters.expansion;
         if (aIsNative && !bIsNative) return -1;
         if (!aIsNative && bIsNative) return 1;
         
@@ -10373,8 +10398,14 @@ export default function TrackerApp() {
       const bBaseIndex = (b as any).baseIndex ?? b.index;
       
       if (aBaseIndex === bBaseIndex) {
-          const aSub = a.cardNumber.split('_')[1] || '';
-          const bSub = b.cardNumber.split('_')[1] || '';
+          const aIsBase = !a.cardNumber.includes('_');
+          const bIsBase = !b.cardNumber.includes('_');
+          if (aIsBase && !bIsBase) return -1;
+          if (!aIsBase && bIsBase) return 1;
+          const aBase = a.cardNumber.split('_')[0];
+          const bBase = b.cardNumber.split('_')[0];
+          const aSub = a.cardNumber.includes('_') ? a.cardNumber.slice(aBase.length + 1) : '';
+          const bSub = b.cardNumber.includes('_') ? b.cardNumber.slice(bBase.length + 1) : '';
           if (aSub === bSub) return a.index - b.index;
           return aSub.localeCompare(bSub, undefined, { numeric: true });
       }
