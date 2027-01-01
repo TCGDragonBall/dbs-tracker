@@ -9420,7 +9420,9 @@ export default function TrackerApp() {
 
   useEffect(() => {
     if ((showChangelogOnEntry || isChangelogModalOpen) && changelogEntries.length === 0) {
-      import('./config/changelog').then((mod) => setChangelogEntries(mod.CHANGELOG));
+      import('./config/changelog')
+        .then((mod) => setChangelogEntries(mod.CHANGELOG))
+        .catch((err) => console.warn('[Changelog] Failed to load changelog module:', err));
     }
   }, [showChangelogOnEntry, isChangelogModalOpen, changelogEntries.length]);
   const [isCommunityModalOpen, setIsCommunityModalOpen] = useState(false);
@@ -9689,7 +9691,7 @@ export default function TrackerApp() {
       const collapsedCount = unlockedQueue.length + (unlockedAchievement ? 1 : 0);
       unlockedQueue.forEach(item => {
         const tierKey = item.tier !== undefined ? `${item.def.id}_tier_${item.tier}` : item.def.id;
-        localStorage.setItem(`seen_ach_${tierKey}`, 'true');
+        safeStorage.setItem(`seen_ach_${tierKey}`, 'true');
         const userAch = userAchievements.find(a => a.achievementId === item.def.id);
         if (userAch && !userAch.isSeen) {
           updateDoc(doc(db, 'achievements', userAch.id), { isSeen: true })
@@ -9709,7 +9711,7 @@ export default function TrackerApp() {
       setUnlockedQueue(prev => prev.slice(1));
       
       const tierKey = next.tier !== undefined ? `${next.def.id}_tier_${next.tier}` : next.def.id;
-      localStorage.setItem(`seen_ach_${tierKey}`, 'true');
+      safeStorage.setItem(`seen_ach_${tierKey}`, 'true');
 
       // If it was marked as unseen in DB, we should mark it as seen now
       const userAch = userAchievements.find(a => a.achievementId === next.def.id);
@@ -9893,9 +9895,11 @@ export default function TrackerApp() {
 
   useEffect(() => {
     let alive = true;
-    loadCardmarketPrices().then((idx) => {
-      if (alive && idx) setPriceIndex(idx);
-    });
+    loadCardmarketPrices()
+      .then((idx) => {
+        if (alive && idx) setPriceIndex(idx);
+      })
+      .catch((err) => console.warn('[Cardmarket] Price load failed:', err));
     return () => {
       alive = false;
     };
@@ -11562,7 +11566,7 @@ export default function TrackerApp() {
    // Identify unseen achievements for notification on login
     const unseen = userAchievements.filter(a => {
       const tierKey = a.currentTier !== undefined ? `${a.achievementId}_tier_${a.currentTier}` : a.achievementId;
-      const isLocalSeen = localStorage.getItem(`seen_ach_${tierKey}`) === 'true';
+      const isLocalSeen = safeStorage.getItem(`seen_ach_${tierKey}`) === 'true';
       
       // If it implies it was seen locally but not in DB (due to race condition), sync it
       if (a.isSeen === false && isLocalSeen) {
@@ -11590,7 +11594,7 @@ export default function TrackerApp() {
         toQueue.forEach(item => {
           batch.update(doc(db, 'achievements', item.ach.id), { isSeen: true });
           processedAchievementIds.current.add(item.tierKey);
-          localStorage.setItem(`seen_ach_${item.tierKey}`, 'true');
+          safeStorage.setItem(`seen_ach_${item.tierKey}`, 'true');
         });
         batch.commit().catch(err => {
           if (!isQuotaError(err)) console.error("Achievement batch fail", err);
@@ -11598,7 +11602,7 @@ export default function TrackerApp() {
       } else if (toQueue.length > 0) {
         toQueue.forEach(item => {
           processedAchievementIds.current.add(item.tierKey);
-          localStorage.setItem(`seen_ach_${item.tierKey}`, 'true');
+          safeStorage.setItem(`seen_ach_${item.tierKey}`, 'true');
           updateDoc(doc(db, 'achievements', item.ach.id), { isSeen: true })
             .catch(err => handleFirestoreError(err, OperationType.UPDATE, `achievements/${item.ach.id}`));
         });
@@ -11775,7 +11779,7 @@ export default function TrackerApp() {
             addingInThisRun.add(def.id);
             processedAchievementIds.current.add(tierKey);
             if (shouldCollapseBatch) {
-              localStorage.setItem(`seen_ach_${tierKey}`, 'true');
+              safeStorage.setItem(`seen_ach_${tierKey}`, 'true');
             }
             try {
               await addDoc(collection(db, 'achievements'), {
@@ -11805,7 +11809,7 @@ export default function TrackerApp() {
                 if (!processedAchievementIds.current.has(tierKeyUpdate)) {
                   processedAchievementIds.current.add(tierKeyUpdate);
                   if (shouldCollapseBatch) {
-                    localStorage.setItem(`seen_ach_${tierKeyUpdate}`, 'true');
+                    safeStorage.setItem(`seen_ach_${tierKeyUpdate}`, 'true');
                   }
                   try {
                     await updateDoc(doc(db, 'achievements', existing.id), {
