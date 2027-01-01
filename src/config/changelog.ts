@@ -6,6 +6,20 @@ export interface ChangelogEntry {
 
 export const CHANGELOG: ChangelogEntry[] = [
   {
+    version: '6.5.1',
+    date: '1 de enero de 2027',
+    changes: [
+      {
+        es: 'Corrección de estabilidad en Brave y navegadores con extensiones: solucionado el pantallazo de error («¡Ups! Algo salió mal.») provocado por scripts externos, escudos de privacidad o archivos en caché tras actualizaciones, con recuperación automática y diagnóstico técnico opcional.',
+        en: 'Stability fix for Brave & extension-heavy browsers: fixed the unexpected error screen ("Oops! Something went wrong.") triggered by browser extensions, strict privacy shields, or stale cached bundles after updates, adding automatic recovery and optional technical details.'
+      },
+      {
+        es: 'Correcciones menores: protegidos todos los accesos al almacenamiento local en modos de privacidad estrictos y corregido el icono de pestaña (favicon).',
+        en: 'Minor fixes: hardened all remaining localStorage accesses for strict privacy modes and fixed the browser tab favicon.'
+      }
+    ]
+  },
+  {
     version: '6.5.0',
     date: '30 de diciembre de 2026',
     changes: [
